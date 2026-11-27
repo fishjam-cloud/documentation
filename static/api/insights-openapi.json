@@ -737,7 +737,7 @@
                 "type": "null"
               }
             ],
-            "description": "When the peer last left or crashed. `null` if the peer never joined or we don't know when it last left, e.g. the room crashed.",
+            "description": "When the peer last left or crashed. `null` if the peer never joined or its last leave wasn't recorded.",
             "title": "Last Left At"
           },
           "metadata": {
@@ -768,7 +768,7 @@
                 "type": "null"
               }
             ],
-            "description": "Time spent in the room. `null` if the peer never joined or we don't know when it last left, e.g. the room crashed.",
+            "description": "Time spent in the room. `null` if the peer never joined or its last leave wasn't recorded.",
             "title": "Time In Room Ms"
           },
           "time_outside_ms": {
@@ -780,7 +780,7 @@
                 "type": "null"
               }
             ],
-            "description": "Time away between leaving and rejoining. `null` if the peer never joined or we don't know when it last left, e.g. the room crashed.",
+            "description": "Time away between leaving and rejoining. `null` if the peer never joined or its last leave wasn't recorded.",
             "title": "Time Outside Ms"
           },
           "reconnects": {
@@ -975,6 +975,35 @@
         "title": "PeerConnectionEventOut",
         "type": "object"
       },
+      "PeerCrashedEventOut": {
+        "properties": {
+          "timestamp": {
+            "format": "date-time",
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "type": {
+            "const": "crashed",
+            "title": "Type",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The error that crashed the peer, as free text.",
+            "title": "Reason"
+          }
+        },
+        "required": ["timestamp", "type"],
+        "title": "PeerCrashedEventOut",
+        "type": "object"
+      },
       "PeerEventsOut": {
         "properties": {
           "events": {
@@ -984,10 +1013,10 @@
                 "mapping": {
                   "connect_failed": "#/components/schemas/PeerConnectionEventOut",
                   "connected": "#/components/schemas/PeerConnectionEventOut",
-                  "crashed": "#/components/schemas/PeerPresenceEventOut",
+                  "crashed": "#/components/schemas/PeerCrashedEventOut",
                   "dropped": "#/components/schemas/PeerConnectionEventOut",
-                  "joined": "#/components/schemas/PeerPresenceEventOut",
-                  "left": "#/components/schemas/PeerPresenceEventOut",
+                  "joined": "#/components/schemas/PeerJoinedEventOut",
+                  "left": "#/components/schemas/PeerLeftEventOut",
                   "track_added": "#/components/schemas/PeerTrackEventOut",
                   "track_paused": "#/components/schemas/PeerTrackEventOut",
                   "track_removed": "#/components/schemas/PeerTrackEventOut",
@@ -997,7 +1026,13 @@
               },
               "oneOf": [
                 {
-                  "$ref": "#/components/schemas/PeerPresenceEventOut"
+                  "$ref": "#/components/schemas/PeerJoinedEventOut"
+                },
+                {
+                  "$ref": "#/components/schemas/PeerLeftEventOut"
+                },
+                {
+                  "$ref": "#/components/schemas/PeerCrashedEventOut"
                 },
                 {
                   "$ref": "#/components/schemas/PeerConnectionEventOut"
@@ -1015,7 +1050,7 @@
         "title": "PeerEventsOut",
         "type": "object"
       },
-      "PeerPresenceEventOut": {
+      "PeerJoinedEventOut": {
         "properties": {
           "timestamp": {
             "format": "date-time",
@@ -1023,30 +1058,54 @@
             "type": "string"
           },
           "type": {
-            "enum": ["joined", "left", "crashed"],
+            "const": "joined",
             "title": "Type",
-            "type": "string",
-            "x-enumDescriptions": {
-              "crashed": "The peer crashed on our side.",
-              "joined": "Joined the room.",
-              "left": "Left the room."
-            }
-          },
-          "reason": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Why the peer left or crashed, if known. Never set on `joined`.",
-            "title": "Reason"
+            "type": "string"
           }
         },
         "required": ["timestamp", "type"],
-        "title": "PeerPresenceEventOut",
+        "title": "PeerJoinedEventOut",
+        "type": "object"
+      },
+      "PeerLeftEventOut": {
+        "properties": {
+          "timestamp": {
+            "format": "date-time",
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "type": {
+            "const": "left",
+            "title": "Type",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "socket_closed",
+              "peer_removed",
+              "room_stopped",
+              "new_peer_connected",
+              "vapi_disconnected",
+              "peer_finished",
+              "room_crashed",
+              "other"
+            ],
+            "title": "Reason",
+            "type": "string",
+            "x-enumDescriptions": {
+              "new_peer_connected": "Replaced by a newer connection with its token.",
+              "other": "A reason this API version doesn't list yet.",
+              "peer_finished": "Fishjam ended the VAPI call once everyone else had left.",
+              "peer_removed": "Your backend removed the peer through the API.",
+              "room_crashed": "The room crashed while the peer was in it.",
+              "room_stopped": "The room was shut down with the peer still in it.",
+              "socket_closed": "The peer left, or its connection dropped.",
+              "vapi_disconnected": "VAPI ended the call."
+            }
+          }
+        },
+        "required": ["timestamp", "type", "reason"],
+        "title": "PeerLeftEventOut",
         "type": "object"
       },
       "PeerTrackEventOut": {
