@@ -128,7 +128,7 @@
             }
           }
         },
-        "description": "Rooms that were both created and ended inside the window, newest first.",
+        "description": "Rooms that were both created and ended between `start` and `end`, newest first.\n\nThe range can span up to 60 days. A room that is still running, or that\nstarted before `start`, isn't listed.\n\nEach room comes with why it ended, how many peers joined it, and\n`issues_count`: the number of issues across all of its peers. Use it to\nfind the rooms worth a closer look, then get the room by its `room_id`.\n\nResults are paged. `count` is the total number of matching rooms; use\n`limit` and `offset` to fetch the next page.",
         "tags": ["Rooms"],
         "security": [
           {
@@ -224,7 +224,7 @@
             }
           }
         },
-        "description": "An ended room with its peers and their issues.",
+        "description": "An ended room with its peers and their issues.\n\nEvery peer comes with its issues, its metadata, how long it spent in the\nroom and how many times it reconnected. `participant_time_ms` is the\nWebRTC participant time of the room, summed over its peers.\n\n`thresholds` holds the packet loss and round trip time limits used to flag\nthe `high_packet_loss` and `high_rtt` issues.\n\nReturns 404 if no room with this `room_id` is found.",
         "tags": ["Rooms"],
         "security": [
           {
@@ -329,8 +329,8 @@
             }
           }
         },
-        "description": "A peer of an ended room with its issues and time in the room.",
-        "tags": ["Rooms"],
+        "description": "A peer of an ended room with its issues and time in the room.\n\nThe same peer as in the room's `peers` list, on its own.",
+        "tags": ["Peers"],
         "security": [
           {
             "ManagementTokenAuth": []
@@ -434,8 +434,8 @@
             }
           }
         },
-        "description": "A peer's bitrate, packet loss and RTT over time.",
-        "tags": ["Rooms"],
+        "description": "A peer's bitrate, packet loss and RTT over time.\n\n`series` has one point per stats report, for each track kind and\ndirection: `inbound` is media the peer sent, `outbound` is media it\nreceived. `rtt` has the peer's round trip time per report.\n\nCompare the values with `thresholds` to see when the peer crossed the\nlimits behind its `high_packet_loss` and `high_rtt` issues.",
+        "tags": ["Peers"],
         "security": [
           {
             "ManagementTokenAuth": []
@@ -539,8 +539,8 @@
             }
           }
         },
-        "description": "What happened to a peer during the call, oldest first.",
-        "tags": ["Rooms"],
+        "description": "What happened to a peer during the call, oldest first.\n\nThe timeline shows when the peer joined, left or crashed, when its media\nconnection was set up, failed or dropped, and when it added, removed,\npaused or resumed tracks. A `left` event says why the peer left.",
+        "tags": ["Peers"],
         "security": [
           {
             "ManagementTokenAuth": []
@@ -1152,6 +1152,16 @@
   "servers": [
     {
       "url": "https://fishjam.io/api/v1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Rooms",
+      "description": "Rooms that ended in the last 60 days: how many issues each room had, and which of its peers had them."
+    },
+    {
+      "name": "Peers",
+      "description": "Peers of an ended room: their issues, their bitrate, packet loss and round trip time over time, and a timeline of when they joined or left, lost their connection, and changed their tracks."
     }
   ]
 }
