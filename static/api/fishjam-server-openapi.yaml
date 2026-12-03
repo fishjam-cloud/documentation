@@ -134,6 +134,15 @@ components:
         - token
       title: MoqAccess
       type: object
+    SigningKeyDetailsResponse:
+      description: Response containing signing key details
+      properties:
+        data:
+          $ref: "#/components/schemas/SigningKey"
+      required:
+        - data
+      title: SigningKeyDetailsResponse
+      type: object
     SubscribeMode:
       default: auto
       description: Configuration of peer's subscribing policy
@@ -320,6 +329,17 @@ components:
         - options
       title: PeerConfigAgent
       type: object
+    SigningKeyListResponse:
+      description: Response containing list of signing keys
+      properties:
+        data:
+          items:
+            $ref: "#/components/schemas/SigningKey"
+          type: array
+      required:
+        - data
+      title: SigningKeyListResponse
+      type: object
     VideoCodec:
       default: h264
       description: Enforces video codec for each peer in the room
@@ -328,6 +348,47 @@ components:
         - vp8
       title: VideoCodec
       type: string
+    SigningKey:
+      description: RSA key pair that signs viewer tokens of the tenant's private streams
+      properties:
+        algorithm:
+          description: Signing algorithm
+          enum:
+            - RS256
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+        fishjamManaged:
+          description: Whether Fishjam keeps the private key to issue viewer tokens through the viewer API
+          type: boolean
+        id:
+          description: Signing key ID, sent as `kid` in the header of viewer tokens
+          format: uuid
+          type: string
+        name:
+          description: Name of the signing key
+          nullable: true
+          type: string
+        privateKey:
+          description: Base64-encoded PEM private key. Returned only when the signing key is created; Fishjam doesn't store it
+          type: string
+        publicKey:
+          description: Base64-encoded PEM public key
+          type: string
+        tenantId:
+          description: ID of the tenant owning the signing key
+          type: string
+      required:
+        - id
+        - name
+        - tenantId
+        - fishjamManaged
+        - algorithm
+        - publicKey
+        - createdAt
+      title: SigningKey
+      type: object
     ViewerDetailsResponse:
       description: Response containing viewer details
       properties:
@@ -710,6 +771,17 @@ components:
         - data
       title: RoomsListingResponse
       type: object
+    SigningKeyConfig:
+      additionalProperties: false
+      description: Signing key configuration
+      properties:
+        name:
+          description: Name of the signing key
+          example: event-backend
+          maxLength: 255
+          type: string
+      title: SigningKeyConfig
+      type: object
     Stream:
       description: State of a stream
       properties:
@@ -757,7 +829,7 @@ components:
             $ref: "#/components/schemas/RecordingFile"
           type: array
         hls:
-          description: HLS playlist of the recording, playable while it is still `active`. Null until the playlist reaches the delivery bucket.
+          description: HLS playlist of the recording, playable while it is still `active`. Linked as soon as the recording is created; the playlist itself appears moments later, so the URL can briefly answer 404. Null for recordings created before playlist links were introduced.
           nullable: true
           properties:
             url:
@@ -860,7 +932,7 @@ info:
 
     You can learn more about our SDKs in our [SDK Docs](http://fishjam.swmansion.com/docs/how-to/backend/server-setup)
   title: Fishjam API
-  version: 0.32.4
+  version: 0.32.5
 openapi: 3.0.0
 paths:
   /livestream:
@@ -1136,6 +1208,18 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
           description: Stream doesn't exist
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: The Fishjam managed signing key was deleted, so viewer tokens for this stream must be signed with your own signing key
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Fishjam can't read its managed signing key, so it can't issue viewer tokens for this stream
         "503":
           content:
             application/json:
@@ -1150,7 +1234,7 @@ paths:
   /livestream/{stream_id}/viewer/{viewer_id}:
     delete:
       callbacks: {}
-      description: Delete a viewer from a stream and revoke its token.
+      description: Disconnect a viewer from a stream. Deleting a viewer of a stream with legacy viewer tokens also revokes its token. Viewer JWTs stay valid until they expire.
       operationId: delete_viewer
       parameters:
         - description: Stream id
@@ -2063,6 +2147,18 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
           description: Room doesn't exist
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: The Fishjam managed signing key was deleted, so viewer tokens for this stream must be signed with your own signing key
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Fishjam can't read its managed signing key, so it can't issue viewer tokens for this stream
         "503":
           content:
             application/json:
@@ -2074,6 +2170,127 @@ paths:
       summary: Create a viewer token
       tags:
         - Viewers
+  /signing-keys:
+    get:
+      callbacks: {}
+      description: List the signing keys of the tenant.
+      operationId: list_signing_keys
+      parameters: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SigningKeyListResponse"
+          description: Success
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Unauthorized
+      security:
+        - management_token: []
+      summary: List signing keys
+      tags:
+        - Signing Keys
+    post:
+      callbacks: {}
+      description: Generate an RSA key pair for signing viewer tokens. The private key is returned only in this response.
+      operationId: create_signing_key
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SigningKeyConfig"
+        description: Signing key configuration
+        required: false
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SigningKeyDetailsResponse"
+          description: Signing key created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Invalid request body structure
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Unauthorized
+      security:
+        - management_token: []
+      summary: Create a signing key
+      tags:
+        - Signing Keys
+  /signing-keys/{signing_key_id}:
+    delete:
+      callbacks: {}
+      description: Delete a signing key. Viewers can no longer connect with tokens signed by it, while connected viewers keep watching. Deleting the Fishjam managed key stops viewer token issuance through the viewer API for private streams.
+      operationId: delete_signing_key
+      parameters:
+        - description: Signing key ID
+          in: path
+          name: signing_key_id
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Signing key deleted
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Unauthorized
+      security:
+        - management_token: []
+      summary: Delete a signing key
+      tags:
+        - Signing Keys
+    get:
+      callbacks: {}
+      description: Get a signing key with its public key.
+      operationId: get_signing_key
+      parameters:
+        - description: Signing key ID
+          in: path
+          name: signing_key_id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SigningKeyDetailsResponse"
+          description: Success
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Signing key doesn't exist
+      security:
+        - management_token: []
+      summary: Get a signing key
+      tags:
+        - Signing Keys
   /validate:
     get:
       callbacks: {}
@@ -2144,6 +2361,23 @@ tags:
       Set free-form `metadata` when you create a recording; you can then use it to filter
       recordings when fetching them.
     name: Recordings
+  - description: |
+      RSA key pairs that sign **viewer tokens** for private streams.
+
+      Create a signing key, keep its private key on your backend and sign viewer tokens
+      locally, without calling Fishjam for each viewer. Viewers connect with these tokens
+      until they expire or until you delete the signing key.
+
+      A viewer token is a JWT signed with RS256:
+
+      - Header: `alg: RS256`, `typ: fishjam-viewer+jwt` and `kid`: the signing key ID.
+      - Claims, all required: `aud: fishjam:viewer`, `sub`: the stream ID, `jti`: the
+        viewer ID, `iat` and `exp`: Unix timestamps in seconds.
+
+      Any active signing key of your account can sign tokens for its private streams.
+      Private streams created before signed viewer tokens were available keep using legacy
+      viewer tokens.
+    name: Signing Keys
   - description: |
       Issue short-lived JWT tokens that authorize **Media over QUIC** relay
       clients to publish and/or subscribe under a scoped path.
