@@ -63,8 +63,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      # A new artifact can stay invisible to deploy-pages for up to a minute:
-      # https://github.com/actions/deploy-pages/issues/451
       - name: Wait for the artifact to be listed
         run: sleep 60
       - name: Deploy to GitHub Pages
