@@ -16,6 +16,16 @@ components:
         - data
       title: PeerRefreshTokenResponse
       type: object
+    RecordingFile:
+      description: A single media file of a recording
+      properties:
+        url:
+          description: Public URL the file is served at
+          type: string
+      required:
+        - url
+      title: RecordingFile
+      type: object
     PeerOptionsAgent:
       additionalProperties: false
       description: Options specific to the Agent peer
@@ -89,6 +99,7 @@ components:
       description: The source for the recording
       oneOf:
         - $ref: "#/components/schemas/CompositionSource"
+        - $ref: "#/components/schemas/TemplateSource"
       title: RecordingSource
       type: object
     PeerConfigWebRTC:
@@ -111,7 +122,7 @@ components:
       description: Connection details for a MoQ relay client
       properties:
         connection_url:
-          description: Relay connection URL with the JWT embedded as a `?jwt=` query parameter. Pass directly to a MoQ client SDK.
+          description: Relay connection URL scoped to the tenant UUID, with the JWT embedded as a `?jwt=` query parameter. Pass directly to a MoQ client SDK.
           example: https://relay.fishjam.io/abc123?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
           type: string
         token:
@@ -237,6 +248,7 @@ components:
       title: StreamsListingResponse
       type: object
     CompositionSource:
+      additionalProperties: false
       description: Recording source coming from composition
       properties:
         compositionURL:
@@ -265,6 +277,7 @@ components:
       description: Lifecycle status of a recording
       enum:
         - active
+        - finished
         - available
         - failed
       title: RecordingStatus
@@ -377,6 +390,13 @@ components:
           example: my-stream
           nullable: true
           type: string
+        ttl:
+          description: Token time to live in seconds. Defaults to 3600 (1 hour), maximum is 604800 (7 days). On the free tier the maximum is 3600 (1 hour).
+          example: 3600
+          maximum: 604800
+          minimum: 1
+          nullable: true
+          type: integer
       title: MoqAccessConfig
       type: object
     PeerConfig:
@@ -574,6 +594,45 @@ components:
         - subscriptions
       title: Peer
       type: object
+    TemplateSource:
+      additionalProperties: false
+      description: Recording source that renders its own scene from a template, rather than cloning an existing output of the composition
+      properties:
+        audio:
+          default: true
+          description: Whether the recording captures audio. Defaults to true.
+          type: boolean
+        compositionURL:
+          description: URL of the composition to record
+          maxLength: 255
+          nullable: false
+          pattern: ^https?://[^/]+/.*$
+          type: string
+        resolution:
+          additionalProperties: false
+          default:
+            height: 720
+            width: 1280
+          description: Resolution the scene is rendered at. Defaults to 1280x720.
+          properties:
+            height:
+              maximum: 2160
+              minimum: 2
+              multipleOf: 2
+              type: integer
+            width:
+              maximum: 3840
+              minimum: 2
+              multipleOf: 2
+              type: integer
+          required:
+            - width
+            - height
+          type: object
+      required:
+        - compositionURL
+      title: TemplateSource
+      type: object
     CompositionInfo:
       description: Composition and track forwarding state for the room
       nullable: true
@@ -606,6 +665,10 @@ components:
         apiKey:
           description: VAPI API key
           type: string
+        autoClose:
+          default: false
+          description: Ends the VAPI call when the last participant leaves the room
+          type: boolean
         callId:
           description: VAPI call ID
           pattern: ^[a-zA-Z0-9-]+$
@@ -688,6 +751,21 @@ components:
     Recording:
       description: A recording and its current lifecycle status
       properties:
+        files:
+          description: Media files of the recording, in playback order. Empty until the recording is `available`.
+          items:
+            $ref: "#/components/schemas/RecordingFile"
+          type: array
+        hls:
+          description: HLS playlist of the recording, playable while it is still `active`. Null until the playlist reaches the delivery bucket.
+          nullable: true
+          properties:
+            url:
+              description: Public URL the playlist is served at
+              type: string
+          required:
+            - url
+          type: object
         id:
           description: Assigned recording id
           type: string
@@ -704,6 +782,8 @@ components:
         - id
         - source
         - status
+        - files
+        - hls
       title: Recording
       type: object
     StreamerToken:
@@ -780,7 +860,7 @@ info:
 
     You can learn more about our SDKs in our [SDK Docs](http://fishjam.swmansion.com/docs/how-to/backend/server-setup)
   title: Fishjam API
-  version: 0.29.0
+  version: 0.32.4
 openapi: 3.0.0
 paths:
   /livestream:
@@ -958,6 +1038,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
           description: Unauthorized
+        "402":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Usage quota exceeded for free tier
         "404":
           content:
             application/json:
@@ -1038,6 +1124,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
           description: Unauthorized
+        "402":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Usage quota exceeded for free tier
         "404":
           content:
             application/json:
@@ -1124,6 +1216,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
           description: Unauthorized
+        "402":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Usage quota exceeded for free tier
         "503":
           content:
             application/json:
@@ -1138,7 +1236,7 @@ paths:
   /recordings:
     get:
       callbacks: {}
-      description: List recordings for the tenant, optionally filtered by metadata.
+      description: List recordings for the tenant, optionally filtered by metadata and status.
       operationId: list_recordings
       parameters:
         - description: Filter by metadata, e.g. `metadata[env]=prod` (nested keys allowed). Returns recordings whose metadata contains all the given pairs. Query values are compared as JSON strings, so non-string metadata values (numbers, booleans) cannot be matched.
@@ -1150,6 +1248,12 @@ paths:
             additionalProperties: true
             type: object
           style: deepObject
+        - description: Filter by lifecycle status, e.g. `status=available`.
+          in: query
+          name: status
+          required: false
+          schema:
+            $ref: "#/components/schemas/RecordingStatus"
       responses:
         "200":
           content:
@@ -1170,7 +1274,7 @@ paths:
         - Recordings
     post:
       callbacks: {}
-      description: Create a recording resource. Capturing starts synchronously, so it is returned with status `active`.
+      description: "Create a recording resource. Capturing starts synchronously, so it is returned with status `active`. A source naming an `outputId` records an output the composition already has and is sent as JSON. A template source renders its own scene and has to be sent as `multipart/form-data`: the configuration in a `config` part, the React bundle in a `template` part."
       operationId: create_recording
       parameters: []
       requestBody:
@@ -1178,6 +1282,23 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/RecordingConfig"
+          multipart/form-data:
+            encoding:
+              config:
+                contentType: application/json
+            schema:
+              properties:
+                config:
+                  $ref: "#/components/schemas/RecordingConfig"
+                template:
+                  description: The React template bundle to render, at most 1 MiB
+                  format: binary
+                  type: string
+              required:
+                - config
+                - template
+              type: object
+        description: The recording configuration, on its own or alongside a template bundle
         required: true
       responses:
         "201":
@@ -1191,7 +1312,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-          description: Invalid request structure
+          description: "Invalid request, or the composition rejected it: the composition or output does not exist, or the template bundle could not be loaded"
         "401":
           content:
             application/json:
@@ -1203,13 +1324,19 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-          description: Usage quota exceeded for free tier
+          description: Recording is not available on the free tier
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: The output is already being recorded
         "503":
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-          description: Service temporarily unavailable
+          description: The composition service could not be reached
       security:
         - management_token: []
       summary: Create a recording
@@ -1218,7 +1345,7 @@ paths:
   /recordings/{recording_id}:
     delete:
       callbacks: {}
-      description: Delete a recording by id.
+      description: Delete a recording by id. The recording disappears from the API immediately; its stored media is removed asynchronously by a background job. A recording that is still `active` cannot be deleted — wait for it to finish or fail.
       operationId: delete_recording
       parameters:
         - description: Recording ID
@@ -1236,6 +1363,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
           description: Unauthorized
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Recording is still active
         "503":
           content:
             application/json:
@@ -1280,6 +1413,48 @@ paths:
       security:
         - management_token: []
       summary: Get a recording
+      tags:
+        - Recordings
+  /recordings/{recording_id}/stop:
+    post:
+      callbacks: {}
+      description: "Request the recorder to stop capturing. Finalization is asynchronous: the recording stays `active` until the capture is finalized, then becomes `finished`. Stopping a recording that is no longer active is a no-op. Stopping a recording whose composition no longer exists, or whose recorder has already ended, is a no-op as well."
+      operationId: stop_recording
+      parameters:
+        - description: Recording ID
+          in: path
+          name: recording_id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecordingDetailsResponse"
+          description: Stop requested
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Recording doesn't exist
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Service temporarily unavailable
+      security:
+        - management_token: []
+      summary: Stop a recording
       tags:
         - Recordings
   /room:
@@ -1597,6 +1772,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
           description: Unauthorized
+        "402":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Usage quota exceeded for free tier
         "404":
           content:
             application/json:
@@ -1766,6 +1947,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
           description: Unauthorized
+        "402":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Usage quota exceeded for free tier
         "404":
           content:
             application/json:
@@ -1864,6 +2051,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
           description: Unauthorized
+        "402":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Usage quota exceeded for free tier
         "404":
           content:
             application/json:
