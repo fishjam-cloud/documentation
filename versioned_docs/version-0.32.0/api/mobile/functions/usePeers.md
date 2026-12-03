@@ -2,7 +2,7 @@
 
 > **usePeers**\<`P`, `S`\>(): `object`
 
-Defined in: [mobile-client/src/overrides/hooks.ts:126](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/mobile-client/src/overrides/hooks.ts#L126)
+Defined in: [mobile-client/src/overrides/hooks.ts:126](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/mobile-client/src/overrides/hooks.ts#L126)
 
 ## Type Parameters
 

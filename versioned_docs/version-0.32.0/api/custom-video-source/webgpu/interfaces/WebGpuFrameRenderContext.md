@@ -1,6 +1,6 @@
 # Interface: WebGpuFrameRenderContext
 
-Defined in: [packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts:8](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts#L8)
+Defined in: [packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts:8](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts#L8)
 
 Everything your render callback needs for one frame. Handed to the function you pass to
 `render(...)` inside the source hook's `onFrame` worklet; every field is valid only until that
@@ -12,7 +12,7 @@ function returns.
 
 > `optional` **cameraBindGroup**: `GPUBindGroup`
 
-Defined in: [packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts:31](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts#L31)
+Defined in: [packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts:31](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts#L31)
 
 Ready-made bind group for [cameraTexture](#cameratexture), present when the hook's
 `cameraShaderBindings` option was provided: set it at the bindings' group index and
@@ -24,7 +24,7 @@ Ready-made bind group for [cameraTexture](#cameratexture), present when the hook
 
 > **cameraHeight**: `number`
 
-Defined in: [packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts:50](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts#L50)
+Defined in: [packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts:50](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts#L50)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [packages/react-native-custom-video-source/src/webgpu/frameRenderCon
 
 > **cameraIsMirrored**: `boolean`
 
-Defined in: [packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts:52](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts#L52)
+Defined in: [packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts:52](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts#L52)
 
 Whether the camera feed is mirrored (front cameras usually are).
 
@@ -42,7 +42,7 @@ Whether the camera feed is mirrored (front cameras usually are).
 
 > **cameraTexture**: `GPUExternalTexture`
 
-Defined in: [packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts:25](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts#L25)
+Defined in: [packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts:25](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts#L25)
 
 The live camera frame as a `texture_external`, already rotated upright (and mirrored per the
 camera's mirroring). On Android it samples as raw YCbCr — sample it through
@@ -55,7 +55,7 @@ platform-correct RGB.
 
 > **cameraWidth**: `number`
 
-Defined in: [packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts:49](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts#L49)
+Defined in: [packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts:49](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts#L49)
 
 Upright (post-rotation) camera frame size, in pixels — feed it to `computeAspectFillCrop`
 together with the output aspect.
@@ -66,7 +66,7 @@ together with the output aspect.
 
 > **commandEncoder**: `GPUCommandEncoder`
 
-Defined in: [packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts:18](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts#L18)
+Defined in: [packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts:18](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts#L18)
 
 The command encoder for this frame. Encode your render/compute passes into it — the hook
 submits it (a single submit) and delivers the frame after your callback returns. Do not call
@@ -78,7 +78,7 @@ submits it (a single submit) and delivers the frame after your callback returns.
 
 > **device**: `GPUDevice`
 
-Defined in: [packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts:10](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts#L10)
+Defined in: [packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts:10](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts#L10)
 
 The device in use (the shared device, or your override).
 
@@ -88,7 +88,7 @@ The device in use (the shared device, or your override).
 
 > **outputHeight**: `number`
 
-Defined in: [packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts:44](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts#L44)
+Defined in: [packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts:44](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts#L44)
 
 ***
 
@@ -96,7 +96,7 @@ Defined in: [packages/react-native-custom-video-source/src/webgpu/frameRenderCon
 
 > **outputTexture**: `GPUTexture`
 
-Defined in: [packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts:33](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts#L33)
+Defined in: [packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts:33](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts#L33)
 
 The output texture your passes draw into; its content becomes the published video frame.
 
@@ -106,7 +106,7 @@ The output texture your passes draw into; its content becomes the published vide
 
 > **outputView**: `GPUTextureView`
 
-Defined in: [packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts:41](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts#L41)
+Defined in: [packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts:41](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts#L41)
 
 A cached, reusable default `createView()` of [outputTexture](#outputtexture). Prefer this over calling
 `outputTexture.createView()` yourself every frame: `GPUTextureView` has no `destroy()`/`release()`
@@ -120,7 +120,7 @@ the hook builds one view per slot and reuses it.
 
 > **outputWidth**: `number`
 
-Defined in: [packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts:43](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts#L43)
+Defined in: [packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts:43](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts#L43)
 
 Size of [outputTexture](#outputtexture), in pixels.
 
@@ -130,6 +130,6 @@ Size of [outputTexture](#outputtexture), in pixels.
 
 > **queue**: `GPUQueue`
 
-Defined in: [packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts:12](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts#L12)
+Defined in: [packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts:12](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-native-custom-video-source/src/webgpu/frameRenderContext.ts#L12)
 
 Shortcut for `device.queue`.

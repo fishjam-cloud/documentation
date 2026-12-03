@@ -1,6 +1,6 @@
 # Interface: UseLivestreamViewerResult
 
-Defined in: [react-client/src/hooks/useLivestreamViewer.ts:12](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/hooks/useLivestreamViewer.ts#L12)
+Defined in: [react-client/src/hooks/useLivestreamViewer.ts:12](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/hooks/useLivestreamViewer.ts#L12)
 
 ## Properties
 
@@ -8,7 +8,7 @@ Defined in: [react-client/src/hooks/useLivestreamViewer.ts:12](https://github.co
 
 > **connect**: (`config`, `url?`) => `Promise`\<`void`\>
 
-Defined in: [react-client/src/hooks/useLivestreamViewer.ts:20](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/hooks/useLivestreamViewer.ts#L20)
+Defined in: [react-client/src/hooks/useLivestreamViewer.ts:20](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/hooks/useLivestreamViewer.ts#L20)
 
 Callback to start receiving a livestream.
 If the livestream is private, provide `token`.
@@ -31,7 +31,7 @@ If the livestream is public, provide `streamId`.
 
 > **disconnect**: () => `void`
 
-Defined in: [react-client/src/hooks/useLivestreamViewer.ts:22](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/hooks/useLivestreamViewer.ts#L22)
+Defined in: [react-client/src/hooks/useLivestreamViewer.ts:22](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/hooks/useLivestreamViewer.ts#L22)
 
 Callback used to disconnect from a stream previously connected to with [connect](#connect)
 
@@ -45,7 +45,7 @@ Callback used to disconnect from a stream previously connected to with [connect]
 
 > **error**: `null` \| `LivestreamError`
 
-Defined in: [react-client/src/hooks/useLivestreamViewer.ts:24](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/hooks/useLivestreamViewer.ts#L24)
+Defined in: [react-client/src/hooks/useLivestreamViewer.ts:24](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/hooks/useLivestreamViewer.ts#L24)
 
 Any errors encountered in [connect](#connect) will be present in this field.
 
@@ -55,7 +55,7 @@ Any errors encountered in [connect](#connect) will be present in this field.
 
 > **getStatistics**: () => `Promise`\<`undefined` \| `RTCStatsReport`\>
 
-Defined in: [react-client/src/hooks/useLivestreamViewer.ts:27](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/hooks/useLivestreamViewer.ts#L27)
+Defined in: [react-client/src/hooks/useLivestreamViewer.ts:27](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/hooks/useLivestreamViewer.ts#L27)
 
 #### Returns
 
@@ -67,7 +67,7 @@ Defined in: [react-client/src/hooks/useLivestreamViewer.ts:27](https://github.co
 
 > **isConnected**: `boolean`
 
-Defined in: [react-client/src/hooks/useLivestreamViewer.ts:26](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/hooks/useLivestreamViewer.ts#L26)
+Defined in: [react-client/src/hooks/useLivestreamViewer.ts:26](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/hooks/useLivestreamViewer.ts#L26)
 
 Utility flag which indicates the current connection status
 
@@ -77,6 +77,6 @@ Utility flag which indicates the current connection status
 
 > **stream**: `null` \| `MediaStream`
 
-Defined in: [react-client/src/hooks/useLivestreamViewer.ts:14](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/hooks/useLivestreamViewer.ts#L14)
+Defined in: [react-client/src/hooks/useLivestreamViewer.ts:14](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/hooks/useLivestreamViewer.ts#L14)
 
 The received livestream media

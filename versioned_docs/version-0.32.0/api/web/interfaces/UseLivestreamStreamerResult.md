@@ -1,6 +1,6 @@
 # Interface: UseLivestreamStreamerResult
 
-Defined in: [react-client/src/hooks/useLivestreamStreamer.ts:28](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/hooks/useLivestreamStreamer.ts#L28)
+Defined in: [react-client/src/hooks/useLivestreamStreamer.ts:28](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/hooks/useLivestreamStreamer.ts#L28)
 
 ## Properties
 
@@ -8,7 +8,7 @@ Defined in: [react-client/src/hooks/useLivestreamStreamer.ts:28](https://github.
 
 > **connect**: (`inputs`, `urlOverride?`) => `Promise`\<`void`\>
 
-Defined in: [react-client/src/hooks/useLivestreamStreamer.ts:35](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/hooks/useLivestreamStreamer.ts#L35)
+Defined in: [react-client/src/hooks/useLivestreamStreamer.ts:35](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/hooks/useLivestreamStreamer.ts#L35)
 
 Callback used to start publishing the selected audio and video media streams.
 
@@ -33,7 +33,7 @@ Calling [connect](#connect) multiple times will have the effect of only publishi
 
 > **disconnect**: () => `void`
 
-Defined in: [react-client/src/hooks/useLivestreamStreamer.ts:37](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/hooks/useLivestreamStreamer.ts#L37)
+Defined in: [react-client/src/hooks/useLivestreamStreamer.ts:37](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/hooks/useLivestreamStreamer.ts#L37)
 
 Callback to stop publishing anything previously published with [connect](#connect)
 
@@ -47,7 +47,7 @@ Callback to stop publishing anything previously published with [connect](#connec
 
 > **error**: `null` \| `LivestreamError`
 
-Defined in: [react-client/src/hooks/useLivestreamStreamer.ts:39](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/hooks/useLivestreamStreamer.ts#L39)
+Defined in: [react-client/src/hooks/useLivestreamStreamer.ts:39](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/hooks/useLivestreamStreamer.ts#L39)
 
 Any errors encountered in [connect](#connect) will populate this field
 
@@ -57,6 +57,6 @@ Any errors encountered in [connect](#connect) will populate this field
 
 > **isConnected**: `boolean`
 
-Defined in: [react-client/src/hooks/useLivestreamStreamer.ts:41](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/hooks/useLivestreamStreamer.ts#L41)
+Defined in: [react-client/src/hooks/useLivestreamStreamer.ts:41](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/hooks/useLivestreamStreamer.ts#L41)
 
 Utility flag which indicates the current connection status

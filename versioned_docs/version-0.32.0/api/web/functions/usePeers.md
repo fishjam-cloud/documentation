@@ -2,7 +2,7 @@
 
 > **usePeers**\<`PeerMetadata`, `ServerMetadata`\>(): `object`
 
-Defined in: [react-client/src/hooks/usePeers.ts:115](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/hooks/usePeers.ts#L115)
+Defined in: [react-client/src/hooks/usePeers.ts:115](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/hooks/usePeers.ts#L115)
 
 Hook allows to access id, tracks and metadata of the local and remote peers.
 

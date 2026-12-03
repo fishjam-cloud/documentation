@@ -2,7 +2,7 @@
 
 > **MiddlewareResult** = `object`
 
-Defined in: [react-client/src/types/public.ts:37](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/types/public.ts#L37)
+Defined in: [react-client/src/types/public.ts:37](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/types/public.ts#L37)
 
 ## Properties
 
@@ -10,7 +10,7 @@ Defined in: [react-client/src/types/public.ts:37](https://github.com/fishjam-clo
 
 > `optional` **onClear**: () => `void`
 
-Defined in: [react-client/src/types/public.ts:37](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/types/public.ts#L37)
+Defined in: [react-client/src/types/public.ts:37](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/types/public.ts#L37)
 
 #### Returns
 
@@ -22,4 +22,4 @@ Defined in: [react-client/src/types/public.ts:37](https://github.com/fishjam-clo
 
 > **track**: `MediaStreamTrack`
 
-Defined in: [react-client/src/types/public.ts:37](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/types/public.ts#L37)
+Defined in: [react-client/src/types/public.ts:37](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/types/public.ts#L37)

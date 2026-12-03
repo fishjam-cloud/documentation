@@ -1,6 +1,6 @@
 # Interface: UseCustomAudioSourceOptions
 
-Defined in: [mobile-client/src/hooks/useCustomAudioSource.ts:20](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/mobile-client/src/hooks/useCustomAudioSource.ts#L20)
+Defined in: [mobile-client/src/hooks/useCustomAudioSource.ts:20](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/mobile-client/src/hooks/useCustomAudioSource.ts#L20)
 
 Settings for [useCustomAudioSource](../functions/useCustomAudioSource.md), fixed for the lifetime of a
 streaming session (a `startStreaming`/`stopStreaming` pair).
@@ -11,7 +11,7 @@ streaming session (a `startStreaming`/`stopStreaming` pair).
 
 > `optional` **channelCount**: `1` \| `2`
 
-Defined in: [mobile-client/src/hooks/useCustomAudioSource.ts:37](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/mobile-client/src/hooks/useCustomAudioSource.ts#L37)
+Defined in: [mobile-client/src/hooks/useCustomAudioSource.ts:37](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/mobile-client/src/hooks/useCustomAudioSource.ts#L37)
 
 `1` for mono or `2` for interleaved stereo. Defaults to `1`.
 
@@ -21,7 +21,7 @@ Defined in: [mobile-client/src/hooks/useCustomAudioSource.ts:37](https://github.
 
 > `optional` **maxBufferedDurationMs**: `number`
 
-Defined in: [mobile-client/src/hooks/useCustomAudioSource.ts:45](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/mobile-client/src/hooks/useCustomAudioSource.ts#L45)
+Defined in: [mobile-client/src/hooks/useCustomAudioSource.ts:45](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/mobile-client/src/hooks/useCustomAudioSource.ts#L45)
 
 How much pushed-but-not-yet-sent audio to hold, in milliseconds, before
 the oldest is dropped. The buffer drains in real time, so this is the
@@ -35,7 +35,7 @@ minute).
 
 > `optional` **sampleRateHz**: `number`
 
-Defined in: [mobile-client/src/hooks/useCustomAudioSource.ts:33](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/mobile-client/src/hooks/useCustomAudioSource.ts#L33)
+Defined in: [mobile-client/src/hooks/useCustomAudioSource.ts:33](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/mobile-client/src/hooks/useCustomAudioSource.ts#L33)
 
 Sample rate of the PCM you will push, in hertz. Must be a positive
 multiple of `100`. Push whatever your source produces natively — it is
@@ -47,7 +47,7 @@ resampled downstream. Defaults to `48000`.
 
 > `optional` **sourceId**: `string`
 
-Defined in: [mobile-client/src/hooks/useCustomAudioSource.ts:27](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/mobile-client/src/hooks/useCustomAudioSource.ts#L27)
+Defined in: [mobile-client/src/hooks/useCustomAudioSource.ts:27](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/mobile-client/src/hooks/useCustomAudioSource.ts#L27)
 
 Stable id identifying this custom source. Defaults to
 `"customAudioSource"`. Every hook instance that streams at the same time

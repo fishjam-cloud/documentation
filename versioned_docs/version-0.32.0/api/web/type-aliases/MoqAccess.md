@@ -2,7 +2,7 @@
 
 > **MoqAccess** = `object`
 
-Defined in: [react-client/src/hooks/useSandbox.ts:19](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/hooks/useSandbox.ts#L19)
+Defined in: [react-client/src/hooks/useSandbox.ts:19](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/hooks/useSandbox.ts#L19)
 
 ## Properties
 
@@ -10,7 +10,7 @@ Defined in: [react-client/src/hooks/useSandbox.ts:19](https://github.com/fishjam
 
 > **connectionUrl**: `string`
 
-Defined in: [react-client/src/hooks/useSandbox.ts:20](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/hooks/useSandbox.ts#L20)
+Defined in: [react-client/src/hooks/useSandbox.ts:20](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/hooks/useSandbox.ts#L20)
 
 ***
 
@@ -18,4 +18,4 @@ Defined in: [react-client/src/hooks/useSandbox.ts:20](https://github.com/fishjam
 
 > **token**: `string`
 
-Defined in: [react-client/src/hooks/useSandbox.ts:21](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/hooks/useSandbox.ts#L21)
+Defined in: [react-client/src/hooks/useSandbox.ts:21](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/hooks/useSandbox.ts#L21)

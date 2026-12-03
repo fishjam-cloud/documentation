@@ -2,7 +2,7 @@
 
 > **UseDataChannelResult** = `object`
 
-Defined in: [react-client/src/types/public.ts:99](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/types/public.ts#L99)
+Defined in: [react-client/src/types/public.ts:99](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/types/public.ts#L99)
 
 ## Properties
 
@@ -10,7 +10,7 @@ Defined in: [react-client/src/types/public.ts:99](https://github.com/fishjam-clo
 
 > **dataChannelError**: `Error` \| `null`
 
-Defined in: [react-client/src/types/public.ts:132](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/types/public.ts#L132)
+Defined in: [react-client/src/types/public.ts:132](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/types/public.ts#L132)
 
 Error that occurred during data publisher operations, or null if no error.
 
@@ -20,7 +20,7 @@ Error that occurred during data publisher operations, or null if no error.
 
 > **dataChannelLoading**: `boolean`
 
-Defined in: [react-client/src/types/public.ts:128](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/types/public.ts#L128)
+Defined in: [react-client/src/types/public.ts:128](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/types/public.ts#L128)
 
 Whether data channels are being initialized.
 
@@ -30,7 +30,7 @@ Whether data channels are being initialized.
 
 > **dataChannelReady**: `boolean`
 
-Defined in: [react-client/src/types/public.ts:124](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/types/public.ts#L124)
+Defined in: [react-client/src/types/public.ts:124](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/types/public.ts#L124)
 
 Whether data channels are connected and ready to send data.
 Resets to false on disconnect.
@@ -41,7 +41,7 @@ Resets to false on disconnect.
 
 > **initializeDataChannel**: () => `void`
 
-Defined in: [react-client/src/types/public.ts:105](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/types/public.ts#L105)
+Defined in: [react-client/src/types/public.ts:105](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/types/public.ts#L105)
 
 Initializes the data channel.
 
@@ -57,7 +57,7 @@ Requires that the fishjam client is already connected.
 
 > **publishData**: (`payload`, `options`) => `void`
 
-Defined in: [react-client/src/types/public.ts:111](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/types/public.ts#L111)
+Defined in: [react-client/src/types/public.ts:111](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/types/public.ts#L111)
 
 Sends binary data through a data channel.
 
@@ -78,7 +78,7 @@ Sends binary data through a data channel.
 
 > **subscribeData**: (`callback`, `options`) => () => `void`
 
-Defined in: [react-client/src/types/public.ts:119](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/types/public.ts#L119)
+Defined in: [react-client/src/types/public.ts:119](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/types/public.ts#L119)
 
 Subscribe to incoming data on a data channel.
 Can be called before or after channel creation.

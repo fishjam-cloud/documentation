@@ -2,7 +2,7 @@
 
 > **ForegroundServiceConfig** = `object`
 
-Defined in: [mobile-client/src/useForegroundService.ts:8](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/mobile-client/src/useForegroundService.ts#L8)
+Defined in: [mobile-client/src/useForegroundService.ts:8](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/mobile-client/src/useForegroundService.ts#L8)
 
 Configuration options for foreground service permissions.
 
@@ -14,7 +14,7 @@ A type representing the configuration for foreground service permissions.
 
 > `optional` **channelId**: `string`
 
-Defined in: [mobile-client/src/useForegroundService.ts:24](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/mobile-client/src/useForegroundService.ts#L24)
+Defined in: [mobile-client/src/useForegroundService.ts:24](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/mobile-client/src/useForegroundService.ts#L24)
 
 The id of the channel. Must be unique per package.
 
@@ -24,7 +24,7 @@ The id of the channel. Must be unique per package.
 
 > `optional` **channelName**: `string`
 
-Defined in: [mobile-client/src/useForegroundService.ts:28](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/mobile-client/src/useForegroundService.ts#L28)
+Defined in: [mobile-client/src/useForegroundService.ts:28](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/mobile-client/src/useForegroundService.ts#L28)
 
 The user visible name of the channel.
 
@@ -34,7 +34,7 @@ The user visible name of the channel.
 
 > `optional` **enableCamera**: `boolean`
 
-Defined in: [mobile-client/src/useForegroundService.ts:12](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/mobile-client/src/useForegroundService.ts#L12)
+Defined in: [mobile-client/src/useForegroundService.ts:12](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/mobile-client/src/useForegroundService.ts#L12)
 
 Indicates whether the camera is enabled for the foreground service.
 
@@ -44,7 +44,7 @@ Indicates whether the camera is enabled for the foreground service.
 
 > `optional` **enableMicrophone**: `boolean`
 
-Defined in: [mobile-client/src/useForegroundService.ts:16](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/mobile-client/src/useForegroundService.ts#L16)
+Defined in: [mobile-client/src/useForegroundService.ts:16](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/mobile-client/src/useForegroundService.ts#L16)
 
 Indicates whether the microphone is enabled for the foreground service.
 
@@ -54,7 +54,7 @@ Indicates whether the microphone is enabled for the foreground service.
 
 > `optional` **enableScreenSharing**: `boolean`
 
-Defined in: [mobile-client/src/useForegroundService.ts:20](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/mobile-client/src/useForegroundService.ts#L20)
+Defined in: [mobile-client/src/useForegroundService.ts:20](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/mobile-client/src/useForegroundService.ts#L20)
 
 Indicates whether screen sharing is enabled for the foreground service.
 
@@ -64,7 +64,7 @@ Indicates whether screen sharing is enabled for the foreground service.
 
 > `optional` **notificationContent**: `string`
 
-Defined in: [mobile-client/src/useForegroundService.ts:36](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/mobile-client/src/useForegroundService.ts#L36)
+Defined in: [mobile-client/src/useForegroundService.ts:36](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/mobile-client/src/useForegroundService.ts#L36)
 
 The text (second row) of the notification, in a standard notification.
 
@@ -74,6 +74,6 @@ The text (second row) of the notification, in a standard notification.
 
 > `optional` **notificationTitle**: `string`
 
-Defined in: [mobile-client/src/useForegroundService.ts:32](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/mobile-client/src/useForegroundService.ts#L32)
+Defined in: [mobile-client/src/useForegroundService.ts:32](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/mobile-client/src/useForegroundService.ts#L32)
 
 The title (first row) of the notification, in a standard notification.

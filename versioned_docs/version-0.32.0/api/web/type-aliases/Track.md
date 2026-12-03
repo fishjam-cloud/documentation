@@ -2,7 +2,7 @@
 
 > **Track** = `object`
 
-Defined in: [react-client/src/types/public.ts:23](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/types/public.ts#L23)
+Defined in: [react-client/src/types/public.ts:23](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/types/public.ts#L23)
 
 ## Properties
 
@@ -10,7 +10,7 @@ Defined in: [react-client/src/types/public.ts:23](https://github.com/fishjam-clo
 
 > `optional` **metadata**: `TrackMetadata`
 
-Defined in: [react-client/src/types/public.ts:26](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/types/public.ts#L26)
+Defined in: [react-client/src/types/public.ts:26](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/types/public.ts#L26)
 
 ***
 
@@ -18,7 +18,7 @@ Defined in: [react-client/src/types/public.ts:26](https://github.com/fishjam-clo
 
 > **simulcastConfig**: [`SimulcastConfig`](../interfaces/SimulcastConfig.md) \| `null`
 
-Defined in: [react-client/src/types/public.ts:27](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/types/public.ts#L27)
+Defined in: [react-client/src/types/public.ts:27](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/types/public.ts#L27)
 
 ***
 
@@ -26,7 +26,7 @@ Defined in: [react-client/src/types/public.ts:27](https://github.com/fishjam-clo
 
 > **stream**: `MediaStream` \| `null`
 
-Defined in: [react-client/src/types/public.ts:24](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/types/public.ts#L24)
+Defined in: [react-client/src/types/public.ts:24](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/types/public.ts#L24)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [react-client/src/types/public.ts:24](https://github.com/fishjam-clo
 
 > **track**: `MediaStreamTrack` \| `null`
 
-Defined in: [react-client/src/types/public.ts:28](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/types/public.ts#L28)
+Defined in: [react-client/src/types/public.ts:28](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/types/public.ts#L28)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [react-client/src/types/public.ts:28](https://github.com/fishjam-clo
 
 > **trackId**: [`TrackId`](TrackId.md)
 
-Defined in: [react-client/src/types/public.ts:25](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/types/public.ts#L25)
+Defined in: [react-client/src/types/public.ts:25](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/types/public.ts#L25)

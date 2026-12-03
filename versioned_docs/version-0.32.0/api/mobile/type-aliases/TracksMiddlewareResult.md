@@ -2,7 +2,7 @@
 
 > **TracksMiddlewareResult** = `object`
 
-Defined in: [mobile-client/src/overrides/types.ts:42](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/mobile-client/src/overrides/types.ts#L42)
+Defined in: [mobile-client/src/overrides/types.ts:42](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/mobile-client/src/overrides/types.ts#L42)
 
 ## Properties
 
@@ -10,7 +10,7 @@ Defined in: [mobile-client/src/overrides/types.ts:42](https://github.com/fishjam
 
 > **audioTrack**: [`MediaStreamTrack`](../classes/MediaStreamTrack.md) \| `null`
 
-Defined in: [mobile-client/src/overrides/types.ts:44](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/mobile-client/src/overrides/types.ts#L44)
+Defined in: [mobile-client/src/overrides/types.ts:44](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/mobile-client/src/overrides/types.ts#L44)
 
 ***
 
@@ -18,7 +18,7 @@ Defined in: [mobile-client/src/overrides/types.ts:44](https://github.com/fishjam
 
 > **onClear**: () => `void`
 
-Defined in: [mobile-client/src/overrides/types.ts:45](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/mobile-client/src/overrides/types.ts#L45)
+Defined in: [mobile-client/src/overrides/types.ts:45](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/mobile-client/src/overrides/types.ts#L45)
 
 #### Returns
 
@@ -30,4 +30,4 @@ Defined in: [mobile-client/src/overrides/types.ts:45](https://github.com/fishjam
 
 > **videoTrack**: [`MediaStreamTrack`](../classes/MediaStreamTrack.md)
 
-Defined in: [mobile-client/src/overrides/types.ts:43](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/mobile-client/src/overrides/types.ts#L43)
+Defined in: [mobile-client/src/overrides/types.ts:43](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/mobile-client/src/overrides/types.ts#L43)

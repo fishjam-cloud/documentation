@@ -2,7 +2,7 @@
 
 > **PersistLastDeviceHandlers** = `object`
 
-Defined in: [react-client/src/types/public.ts:62](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/types/public.ts#L62)
+Defined in: [react-client/src/types/public.ts:62](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/types/public.ts#L62)
 
 ## Properties
 
@@ -10,7 +10,7 @@ Defined in: [react-client/src/types/public.ts:62](https://github.com/fishjam-clo
 
 > **getLastDevice**: (`deviceType`) => `MediaDeviceInfo` \| `null`
 
-Defined in: [react-client/src/types/public.ts:63](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/types/public.ts#L63)
+Defined in: [react-client/src/types/public.ts:63](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/types/public.ts#L63)
 
 #### Parameters
 
@@ -28,7 +28,7 @@ Defined in: [react-client/src/types/public.ts:63](https://github.com/fishjam-clo
 
 > **saveLastDevice**: (`info`, `deviceType`) => `void`
 
-Defined in: [react-client/src/types/public.ts:64](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/types/public.ts#L64)
+Defined in: [react-client/src/types/public.ts:64](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/types/public.ts#L64)
 
 #### Parameters
 

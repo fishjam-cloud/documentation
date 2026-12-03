@@ -2,7 +2,7 @@
 
 > **PeerWithTracks**\<`PeerMetadata`, `ServerMetadata`, `T`\> = `object`
 
-Defined in: [react-client/src/hooks/usePeers.ts:22](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/hooks/usePeers.ts#L22)
+Defined in: [react-client/src/hooks/usePeers.ts:22](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/hooks/usePeers.ts#L22)
 
 ## Type Parameters
 
@@ -18,7 +18,7 @@ Defined in: [react-client/src/hooks/usePeers.ts:22](https://github.com/fishjam-c
 
 > `optional` **cameraTrack**: `T`
 
-Defined in: [react-client/src/hooks/usePeers.ts:26](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/hooks/usePeers.ts#L26)
+Defined in: [react-client/src/hooks/usePeers.ts:26](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/hooks/usePeers.ts#L26)
 
 ***
 
@@ -26,7 +26,7 @@ Defined in: [react-client/src/hooks/usePeers.ts:26](https://github.com/fishjam-c
 
 > **customAudioTracks**: `T`[]
 
-Defined in: [react-client/src/hooks/usePeers.ts:31](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/hooks/usePeers.ts#L31)
+Defined in: [react-client/src/hooks/usePeers.ts:31](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/hooks/usePeers.ts#L31)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [react-client/src/hooks/usePeers.ts:31](https://github.com/fishjam-c
 
 > **customVideoTracks**: `T`[]
 
-Defined in: [react-client/src/hooks/usePeers.ts:30](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/hooks/usePeers.ts#L30)
+Defined in: [react-client/src/hooks/usePeers.ts:30](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/hooks/usePeers.ts#L30)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [react-client/src/hooks/usePeers.ts:30](https://github.com/fishjam-c
 
 > **id**: [`PeerId`](PeerId.md)
 
-Defined in: [react-client/src/hooks/usePeers.ts:23](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/hooks/usePeers.ts#L23)
+Defined in: [react-client/src/hooks/usePeers.ts:23](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/hooks/usePeers.ts#L23)
 
 ***
 
@@ -50,7 +50,7 @@ Defined in: [react-client/src/hooks/usePeers.ts:23](https://github.com/fishjam-c
 
 > `optional` **metadata**: [`Metadata`](Metadata.md)\<`PeerMetadata`, `ServerMetadata`\>
 
-Defined in: [react-client/src/hooks/usePeers.ts:24](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/hooks/usePeers.ts#L24)
+Defined in: [react-client/src/hooks/usePeers.ts:24](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/hooks/usePeers.ts#L24)
 
 ***
 
@@ -58,7 +58,7 @@ Defined in: [react-client/src/hooks/usePeers.ts:24](https://github.com/fishjam-c
 
 > `optional` **microphoneTrack**: `T`
 
-Defined in: [react-client/src/hooks/usePeers.ts:27](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/hooks/usePeers.ts#L27)
+Defined in: [react-client/src/hooks/usePeers.ts:27](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/hooks/usePeers.ts#L27)
 
 ***
 
@@ -66,7 +66,7 @@ Defined in: [react-client/src/hooks/usePeers.ts:27](https://github.com/fishjam-c
 
 > `optional` **screenShareAudioTrack**: `T`
 
-Defined in: [react-client/src/hooks/usePeers.ts:29](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/hooks/usePeers.ts#L29)
+Defined in: [react-client/src/hooks/usePeers.ts:29](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/hooks/usePeers.ts#L29)
 
 ***
 
@@ -74,7 +74,7 @@ Defined in: [react-client/src/hooks/usePeers.ts:29](https://github.com/fishjam-c
 
 > `optional` **screenShareVideoTrack**: `T`
 
-Defined in: [react-client/src/hooks/usePeers.ts:28](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/hooks/usePeers.ts#L28)
+Defined in: [react-client/src/hooks/usePeers.ts:28](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/hooks/usePeers.ts#L28)
 
 ***
 
@@ -82,4 +82,4 @@ Defined in: [react-client/src/hooks/usePeers.ts:28](https://github.com/fishjam-c
 
 > **tracks**: `T`[]
 
-Defined in: [react-client/src/hooks/usePeers.ts:25](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/hooks/usePeers.ts#L25)
+Defined in: [react-client/src/hooks/usePeers.ts:25](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/hooks/usePeers.ts#L25)

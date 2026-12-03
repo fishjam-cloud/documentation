@@ -1,6 +1,6 @@
 # Interface: FishjamProviderProps
 
-Defined in: [react-client/src/FishjamProvider.tsx:27](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/FishjamProvider.tsx#L27)
+Defined in: [react-client/src/FishjamProvider.tsx:27](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/FishjamProvider.tsx#L27)
 
 ## Extends
 
@@ -12,7 +12,7 @@ Defined in: [react-client/src/FishjamProvider.tsx:27](https://github.com/fishjam
 
 > `optional` **audioConfig**: [`StreamConfig`](../type-aliases/StreamConfig.md)
 
-Defined in: [react-client/src/FishjamProvider.tsx:56](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/FishjamProvider.tsx#L56)
+Defined in: [react-client/src/FishjamProvider.tsx:56](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/FishjamProvider.tsx#L56)
 
 Configure whether to use audio simulcast and which quality layers to send if so.
 
@@ -22,7 +22,7 @@ Configure whether to use audio simulcast and which quality layers to send if so.
 
 > `optional` **bandwidthLimits**: [`BandwidthLimitsInput`](../type-aliases/BandwidthLimitsInput.md)
 
-Defined in: [react-client/src/FishjamProvider.tsx:48](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/FishjamProvider.tsx#L48)
+Defined in: [react-client/src/FishjamProvider.tsx:48](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/FishjamProvider.tsx#L48)
 
 Adjust max bandwidth limit (in kbps) for a single stream and each simulcast layer.
 Missing values default to `MAX_BANDWIDTH_LIMITS`; values above the cap are clamped to it.
@@ -33,7 +33,7 @@ Missing values default to `MAX_BANDWIDTH_LIMITS`; values above the cap are clamp
 
 > `optional` **constraints**: `Pick`\<`MediaStreamConstraints`, `"audio"` \| `"video"`\>
 
-Defined in: [react-client/src/FishjamProvider.tsx:38](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/FishjamProvider.tsx#L38)
+Defined in: [react-client/src/FishjamProvider.tsx:38](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/FishjamProvider.tsx#L38)
 
 Set preferred constraints.
 
@@ -51,7 +51,7 @@ The media stream constraints as defined by the Web API.
 
 > `optional` **debug**: `boolean`
 
-Defined in: [react-client/src/FishjamProvider.tsx:64](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/FishjamProvider.tsx#L64)
+Defined in: [react-client/src/FishjamProvider.tsx:64](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/FishjamProvider.tsx#L64)
 
 Enables Fishjam SDK's debug logs in the console.
 
@@ -61,7 +61,7 @@ Enables Fishjam SDK's debug logs in the console.
 
 > `optional` **fishjamClient**: `FishjamClient`\<`GenericMetadata`, `GenericMetadata`\>
 
-Defined in: [react-client/src/FishjamProvider.tsx:68](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/FishjamProvider.tsx#L68)
+Defined in: [react-client/src/FishjamProvider.tsx:68](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/FishjamProvider.tsx#L68)
 
 Allows to provide your own FishjamClient instance from ts-client.
 
@@ -71,7 +71,7 @@ Allows to provide your own FishjamClient instance from ts-client.
 
 > **fishjamId**: `string`
 
-Defined in: [react-client/src/FishjamProvider.tsx:60](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/FishjamProvider.tsx#L60)
+Defined in: [react-client/src/FishjamProvider.tsx:60](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/FishjamProvider.tsx#L60)
 
 You can get you Fishjam ID at https://fishjam.io/app
 
@@ -81,7 +81,7 @@ You can get you Fishjam ID at https://fishjam.io/app
 
 > `optional` **persistLastDevice**: `boolean` \| [`PersistLastDeviceHandlers`](../type-aliases/PersistLastDeviceHandlers.md)
 
-Defined in: [react-client/src/FishjamProvider.tsx:43](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/FishjamProvider.tsx#L43)
+Defined in: [react-client/src/FishjamProvider.tsx:43](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/FishjamProvider.tsx#L43)
 
 Decide if you want Fishjam SDK to persist last used device in the local storage.
 You can also provide your getter and setter by using the [PersistLastDeviceHandlers](../type-aliases/PersistLastDeviceHandlers.md) interface.
@@ -92,7 +92,7 @@ You can also provide your getter and setter by using the [PersistLastDeviceHandl
 
 > `optional` **reconnect**: `boolean` \| [`ReconnectConfig`](../type-aliases/ReconnectConfig.md)
 
-Defined in: [react-client/src/FishjamProvider.tsx:32](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/FishjamProvider.tsx#L32)
+Defined in: [react-client/src/FishjamProvider.tsx:32](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/FishjamProvider.tsx#L32)
 
 Use [ReconnectConfig](../type-aliases/ReconnectConfig.md) to adjust reconnection policy to your needs or set false it.
 Set to true by default.
@@ -103,6 +103,6 @@ Set to true by default.
 
 > `optional` **videoConfig**: [`StreamConfig`](../type-aliases/StreamConfig.md)
 
-Defined in: [react-client/src/FishjamProvider.tsx:52](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/FishjamProvider.tsx#L52)
+Defined in: [react-client/src/FishjamProvider.tsx:52](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/FishjamProvider.tsx#L52)
 
 Configure whether to use video simulcast and which quality layers to send if so.

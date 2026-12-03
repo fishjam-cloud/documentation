@@ -1,6 +1,6 @@
 # Interface: UseCustomAudioSourceResult
 
-Defined in: [mobile-client/src/hooks/useCustomAudioSource.ts:48](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/mobile-client/src/hooks/useCustomAudioSource.ts#L48)
+Defined in: [mobile-client/src/hooks/useCustomAudioSource.ts:48](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/mobile-client/src/hooks/useCustomAudioSource.ts#L48)
 
 ## Properties
 
@@ -8,7 +8,7 @@ Defined in: [mobile-client/src/hooks/useCustomAudioSource.ts:48](https://github.
 
 > **error**: `null` \| `Error`
 
-Defined in: [mobile-client/src/hooks/useCustomAudioSource.ts:70](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/mobile-client/src/hooks/useCustomAudioSource.ts#L70)
+Defined in: [mobile-client/src/hooks/useCustomAudioSource.ts:70](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/mobile-client/src/hooks/useCustomAudioSource.ts#L70)
 
 The error that failed the last `startStreaming` or `stopStreaming` call, if any.
 
@@ -18,7 +18,7 @@ The error that failed the last `startStreaming` or `stopStreaming` call, if any.
 
 > **isStreaming**: `boolean`
 
-Defined in: [mobile-client/src/hooks/useCustomAudioSource.ts:50](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/mobile-client/src/hooks/useCustomAudioSource.ts#L50)
+Defined in: [mobile-client/src/hooks/useCustomAudioSource.ts:50](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/mobile-client/src/hooks/useCustomAudioSource.ts#L50)
 
 Whether the custom audio track is currently published.
 
@@ -28,7 +28,7 @@ Whether the custom audio track is currently published.
 
 > **startStreaming**: () => `Promise`\<`void`\>
 
-Defined in: [mobile-client/src/hooks/useCustomAudioSource.ts:64](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/mobile-client/src/hooks/useCustomAudioSource.ts#L64)
+Defined in: [mobile-client/src/hooks/useCustomAudioSource.ts:64](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/mobile-client/src/hooks/useCustomAudioSource.ts#L64)
 
 Create the custom audio track and publish it. Once this resolves the
 track is registered — pushed samples are streamed to the room right away
@@ -45,7 +45,7 @@ already streaming.
 
 > **stopStreaming**: () => `Promise`\<`void`\>
 
-Defined in: [mobile-client/src/hooks/useCustomAudioSource.ts:68](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/mobile-client/src/hooks/useCustomAudioSource.ts#L68)
+Defined in: [mobile-client/src/hooks/useCustomAudioSource.ts:68](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/mobile-client/src/hooks/useCustomAudioSource.ts#L68)
 
 Unpublish and release the custom audio track. No-op when not streaming.
 
@@ -59,7 +59,7 @@ Unpublish and release the custom audio track. No-op when not streaming.
 
 > **track**: `null` \| [`CustomAudioTrack`](CustomAudioTrack.md)
 
-Defined in: [mobile-client/src/hooks/useCustomAudioSource.ts:57](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/mobile-client/src/hooks/useCustomAudioSource.ts#L57)
+Defined in: [mobile-client/src/hooks/useCustomAudioSource.ts:57](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/mobile-client/src/hooks/useCustomAudioSource.ts#L57)
 
 Push handle for the published track; `null` until streaming starts. Hand
 it to `pushAudioSamples` whenever your source produces audio. The handle

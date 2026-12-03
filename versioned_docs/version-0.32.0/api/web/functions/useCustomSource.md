@@ -2,7 +2,7 @@
 
 > **useCustomSource**\<`T`\>(`sourceId`): `object`
 
-Defined in: [react-client/src/hooks/useCustomSource.ts:11](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-client/src/hooks/useCustomSource.ts#L11)
+Defined in: [react-client/src/hooks/useCustomSource.ts:11](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-client/src/hooks/useCustomSource.ts#L11)
 
 This hook can register/deregister a custom MediaStream with Fishjam.
 

@@ -2,7 +2,7 @@
 
 > **useVisionCameraSource**\<`SourceId`\>(`sourceId`, `options`): [`UseVisionCameraSourceResult`](../interfaces/UseVisionCameraSourceResult.md)
 
-Defined in: [packages/react-native-vision-camera-source/src/useVisionCameraSource.ts:89](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-native-vision-camera-source/src/useVisionCameraSource.ts#L89)
+Defined in: [packages/react-native-vision-camera-source/src/useVisionCameraSource.ts:89](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-native-vision-camera-source/src/useVisionCameraSource.ts#L89)
 
 Publishes your VisionCamera feed to Fishjam.
 

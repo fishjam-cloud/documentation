@@ -2,7 +2,7 @@
 
 > **createCameraBindGroup**(`device`, `cameraShaderBindings`, `cameraTexture`): `GPUBindGroup`
 
-Defined in: [packages/react-native-custom-video-source/src/webgpu/cameraShaderBindings.ts:134](https://github.com/fishjam-cloud/web-client-sdk/blob/96c6fdba8ef596c5a2950583b5581264f69626b0/packages/react-native-custom-video-source/src/webgpu/cameraShaderBindings.ts#L134)
+Defined in: [packages/react-native-custom-video-source/src/webgpu/cameraShaderBindings.ts:134](https://github.com/fishjam-cloud/web-client-sdk/blob/ef6265f70d0d45f2a3dca19e7467afbd4d089e1c/packages/react-native-custom-video-source/src/webgpu/cameraShaderBindings.ts#L134)
 
 Builds the per-frame bind group for the live camera texture. The source hook already does this
 for you when you pass `cameraShaderBindings` in its options (see the render context's
