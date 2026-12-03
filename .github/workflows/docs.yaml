@@ -22,10 +22,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -56,6 +53,20 @@ jobs:
         with:
           # 👇 Specify build output path
           path: build
+
+  # Separate from build, so a failed deploy can be re-run without uploading a
+  # second artifact, which deploy-pages rejects.
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      # A new artifact can stay invisible to deploy-pages for up to a minute:
+      # https://github.com/actions/deploy-pages/issues/451
+      - name: Wait for the artifact to be listed
+        run: sleep 60
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
@@ -64,7 +75,6 @@ jobs:
   # search filters on it, so the search box returns nothing until a recrawl.
   reindex:
     needs: deploy
-    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -72,10 +82,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Reindex Algolia when a docs version is released
+      - name: Reindex Algolia when a docs version is released or on a manual run
         run: |
-          git diff --name-only ${{ github.event.before }} ${{ github.sha }} \
-            | grep -qxF versions.json || exit 0
+          if [ "${{ github.event_name }}" = "push" ]; then
+            git diff --name-only ${{ github.event.before }} ${{ github.sha }} \
+              | grep -qxF versions.json || exit 0
+          fi
           curl -sS -f -X POST \
             -u "${{ secrets.ALGOLIA_CRAWLER_USER_ID }}:${{ secrets.ALGOLIA_CRAWLER_API_KEY }}" \
             "https://crawler.algolia.com/api/1/crawlers/9bc2ab68-0ce9-4f44-9824-3a48219680b2/reindex"
