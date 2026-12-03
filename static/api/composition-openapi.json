@@ -65,6 +65,16 @@
               }
             }
           },
+          "402": {
+            "description": "Usage quota exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Request body does not match the schema.",
             "content": {
@@ -172,7 +182,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Response"
+                  "$ref": "#/components/schemas/EmptyResponse"
                 }
               }
             }
@@ -287,7 +297,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Response"
+                  "$ref": "#/components/schemas/EmptyResponse"
                 }
               }
             }
@@ -420,7 +430,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Response"
+                  "$ref": "#/components/schemas/EmptyResponse"
                 }
               }
             }
@@ -485,7 +495,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Response"
+                  "$ref": "#/components/schemas/EmptyResponse"
                 }
               }
             }
@@ -572,7 +582,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Response"
+                  "$ref": "#/components/schemas/RegisterInputResponse"
                 }
               }
             }
@@ -619,6 +629,16 @@
           },
           "500": {
             "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "RTMP publishing is not available for this composition.",
             "content": {
               "application/json": {
                 "schema": {
@@ -713,7 +733,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Response"
+                  "$ref": "#/components/schemas/EmptyResponse"
                 }
               }
             }
@@ -821,7 +841,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Response"
+                  "$ref": "#/components/schemas/EmptyResponse"
                 }
               }
             }
@@ -926,7 +946,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Response"
+                  "$ref": "#/components/schemas/EmptyResponse"
                 }
               }
             }
@@ -1023,7 +1043,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Response"
+                  "$ref": "#/components/schemas/EmptyResponse"
                 }
               }
             }
@@ -1130,7 +1150,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Response"
+                  "$ref": "#/components/schemas/EmptyResponse"
                 }
               }
             }
@@ -1237,7 +1257,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Response"
+                  "$ref": "#/components/schemas/EmptyResponse"
                 }
               }
             }
@@ -1352,7 +1372,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Response"
+                  "$ref": "#/components/schemas/EmptyResponse"
                 }
               }
             }
@@ -1378,7 +1398,7 @@
             }
           },
           "404": {
-            "description": "Composition not found.",
+            "description": "Output not found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1446,7 +1466,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Response"
+                  "$ref": "#/components/schemas/EmptyResponse"
                 }
               }
             }
@@ -1888,6 +1908,9 @@
         ],
         "description": "Easing functions are used to interpolate between two values over time.\n\nCustom easing functions can be implemented with cubic Bézier.\nThe control points are defined with `points` field by providing four numerical values: `x1`, `y1`, `x2` and `y2`. The `x1` and `x2` values have to be in the range `[0; 1]`. The cubic Bézier result is clamped to the range `[0; 1]`.\nYou can find example control point configurations [here](https://easings.net/)."
       },
+      "EmptyResponse": {
+        "type": "object"
+      },
       "FontUpload": {
         "type": "object",
         "required": ["font"],
@@ -1972,10 +1995,10 @@
           {
             "type": "object",
             "title": "ImageSpecPng",
-            "required": ["asset_type"],
+            "required": ["url", "asset_type"],
             "properties": {
               "url": {
-                "type": ["string", "null"]
+                "type": "string"
               },
               "asset_type": {
                 "type": "string",
@@ -1986,10 +2009,10 @@
           {
             "type": "object",
             "title": "ImageSpecJpeg",
-            "required": ["asset_type"],
+            "required": ["url", "asset_type"],
             "properties": {
               "url": {
-                "type": ["string", "null"]
+                "type": "string"
               },
               "asset_type": {
                 "type": "string",
@@ -2000,10 +2023,10 @@
           {
             "type": "object",
             "title": "ImageSpecSvg",
-            "required": ["asset_type"],
+            "required": ["url", "asset_type"],
             "properties": {
               "url": {
-                "type": ["string", "null"]
+                "type": "string"
               },
               "resolution": {
                 "oneOf": [
@@ -2024,10 +2047,10 @@
           {
             "type": "object",
             "title": "ImageSpecGif",
-            "required": ["asset_type"],
+            "required": ["url", "asset_type"],
             "properties": {
               "url": {
-                "type": ["string", "null"]
+                "type": "string"
               },
               "asset_type": {
                 "type": "string",
@@ -2038,10 +2061,10 @@
           {
             "type": "object",
             "title": "ImageSpecAuto",
-            "required": ["asset_type"],
+            "required": ["url", "asset_type"],
             "properties": {
               "url": {
-                "type": ["string", "null"]
+                "type": "string"
               },
               "asset_type": {
                 "type": "string",
@@ -2328,6 +2351,31 @@
           }
         ]
       },
+      "RegisterInputResponse": {
+        "type": "object",
+        "properties": {
+          "bearer_token": {
+            "type": ["string", "null"]
+          },
+          "endpoint_route": {
+            "type": ["string", "null"]
+          },
+          "video_duration_ms": {
+            "type": ["integer", "null"],
+            "format": "int64",
+            "minimum": 0
+          },
+          "audio_duration_ms": {
+            "type": ["integer", "null"],
+            "format": "int64",
+            "minimum": 0
+          },
+          "publish_url": {
+            "type": ["string", "null"]
+          }
+        },
+        "additionalProperties": false
+      },
       "RegisterOutput": {
         "oneOf": [
           {
@@ -2507,51 +2555,6 @@
           }
         }
       },
-      "Response": {
-        "oneOf": [
-          {
-            "type": "object",
-            "title": "Bearer token",
-            "required": ["bearer_token"],
-            "properties": {
-              "bearer_token": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "type": "object",
-            "title": "Media durations",
-            "properties": {
-              "video_duration_ms": {
-                "type": ["integer", "null"],
-                "format": "int64",
-                "minimum": 0
-              },
-              "audio_duration_ms": {
-                "type": ["integer", "null"],
-                "format": "int64",
-                "minimum": 0
-              }
-            }
-          },
-          {
-            "type": "object",
-            "title": "Port",
-            "properties": {
-              "port": {
-                "type": ["integer", "null"],
-                "format": "int32",
-                "minimum": 0
-              }
-            }
-          },
-          {
-            "type": "object",
-            "title": "Empty"
-          }
-        ]
-      },
       "RtmpInput": {
         "type": "object",
         "required": ["stream_key", "type"],
@@ -2600,117 +2603,6 @@
           "type": {
             "type": "string",
             "enum": ["rtmp_client"]
-          }
-        },
-        "additionalProperties": false
-      },
-      "ShaderParam": {
-        "oneOf": [
-          {
-            "type": "object",
-            "title": "ShaderParamF32",
-            "required": ["value", "type"],
-            "properties": {
-              "value": {
-                "type": "number",
-                "format": "float"
-              },
-              "type": {
-                "type": "string",
-                "enum": ["f32"]
-              }
-            }
-          },
-          {
-            "type": "object",
-            "title": "ShaderParamU32",
-            "required": ["value", "type"],
-            "properties": {
-              "value": {
-                "type": "integer",
-                "format": "int32",
-                "minimum": 0
-              },
-              "type": {
-                "type": "string",
-                "enum": ["u32"]
-              }
-            }
-          },
-          {
-            "type": "object",
-            "title": "ShaderParamI32",
-            "required": ["value", "type"],
-            "properties": {
-              "value": {
-                "type": "integer",
-                "format": "int32"
-              },
-              "type": {
-                "type": "string",
-                "enum": ["i32"]
-              }
-            }
-          },
-          {
-            "type": "object",
-            "title": "ShaderParamList",
-            "required": ["value", "type"],
-            "properties": {
-              "value": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/ShaderParam"
-                }
-              },
-              "type": {
-                "type": "string",
-                "enum": ["list"]
-              }
-            }
-          },
-          {
-            "type": "object",
-            "title": "ShaderParamStruct",
-            "required": ["value", "type"],
-            "properties": {
-              "value": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/ShaderParamStructField"
-                }
-              },
-              "type": {
-                "type": "string",
-                "enum": ["struct"]
-              }
-            }
-          }
-        ]
-      },
-      "ShaderParamStructField": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/ShaderParam"
-          },
-          {
-            "type": "object",
-            "required": ["field_name"],
-            "properties": {
-              "field_name": {
-                "type": "string"
-              }
-            }
-          }
-        ]
-      },
-      "ShaderSpec": {
-        "type": "object",
-        "required": ["source"],
-        "properties": {
-          "source": {
-            "type": "string",
-            "description": "Shader source code. Learn more."
           }
         },
         "additionalProperties": false

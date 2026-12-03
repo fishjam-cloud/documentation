@@ -2,156 +2,6 @@
 components:
   responses: {}
   schemas:
-    PeerRefreshTokenResponse:
-      description: Response containing new peer token
-      properties:
-        data:
-          properties:
-            token:
-              $ref: "#/components/schemas/AuthToken"
-          required:
-            - token
-          type: object
-      required:
-        - data
-      title: PeerRefreshTokenResponse
-      type: object
-    RecordingFile:
-      description: A single media file of a recording
-      properties:
-        url:
-          description: Public URL the file is served at
-          type: string
-      required:
-        - url
-      title: RecordingFile
-      type: object
-    PeerOptionsAgent:
-      additionalProperties: false
-      description: Options specific to the Agent peer
-      properties:
-        output:
-          $ref: "#/components/schemas/AgentOutput"
-        subscribeMode:
-          $ref: "#/components/schemas/SubscribeMode"
-      title: PeerOptionsAgent
-      type: object
-    RoomDetailsResponse:
-      description: Response containing room details
-      properties:
-        data:
-          $ref: "#/components/schemas/Room"
-      required:
-        - data
-      title: RoomDetailsResponse
-      type: object
-    RoomCreateDetailsResponse:
-      description: Response containing room details
-      properties:
-        data:
-          properties:
-            room:
-              $ref: "#/components/schemas/Room"
-          required:
-            - room
-          type: object
-      required:
-        - data
-      title: RoomCreateDetailsResponse
-      type: object
-    Room:
-      description: State of a room
-      properties:
-        compositionInfo:
-          $ref: "#/components/schemas/CompositionInfo"
-        config:
-          $ref: "#/components/schemas/RoomConfig"
-        id:
-          description: Room ID
-          example: room-1
-          type: string
-        peers:
-          description: List of all peers
-          items:
-            $ref: "#/components/schemas/Peer"
-          type: array
-      required:
-        - id
-        - config
-        - peers
-      title: Room
-      type: object
-    TrackID:
-      description: Assigned track id
-      example: 8dbd2e6b-a1e7-4670-95a2-0262aa6c6321
-      title: TrackID
-      type: string
-    PeerType:
-      description: Peer type
-      enum:
-        - webrtc
-        - agent
-        - vapi
-      example: webrtc
-      title: PeerType
-      type: string
-    RecordingSource:
-      description: The source for the recording
-      oneOf:
-        - $ref: "#/components/schemas/CompositionSource"
-        - $ref: "#/components/schemas/TemplateSource"
-      title: RecordingSource
-      type: object
-    PeerConfigWebRTC:
-      additionalProperties: false
-      description: Configuration of a webrtc peer
-      properties:
-        options:
-          $ref: "#/components/schemas/PeerOptionsWebRTC"
-        type:
-          description: Peer type
-          enum:
-            - webrtc
-          type: string
-      required:
-        - type
-        - options
-      title: PeerConfigWebRTC
-      type: object
-    MoqAccess:
-      description: Connection details for a MoQ relay client
-      properties:
-        connection_url:
-          description: Relay connection URL scoped to the tenant UUID, with the JWT embedded as a `?jwt=` query parameter. Pass directly to a MoQ client SDK.
-          example: https://relay.fishjam.io/abc123?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-          type: string
-        token:
-          description: JWT authorizing the MoQ relay connection, also embedded in `connection_url`
-          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb290IjoiZmlzaGphbSIsInB1dCI6WyJteS1zdHJlYW0iXSwiZ2V0IjpbXSwiaWF0IjoxNzEzMzYwMDAwLCJleHAiOjE3MTMzNjM2MDB9.abc123
-          type: string
-      required:
-        - connection_url
-        - token
-      title: MoqAccess
-      type: object
-    SigningKeyDetailsResponse:
-      description: Response containing signing key details
-      properties:
-        data:
-          $ref: "#/components/schemas/SigningKey"
-      required:
-        - data
-      title: SigningKeyDetailsResponse
-      type: object
-    SubscribeMode:
-      default: auto
-      description: Configuration of peer's subscribing policy
-      enum:
-        - auto
-        - manual
-      nullable: false
-      title: SubscribeMode
-      type: string
     StreamConfig:
       additionalProperties: false
       description: Stream configuration
@@ -179,6 +29,148 @@ components:
           type: string
       title: StreamConfig
       type: object
+    SigningKeyListResponse:
+      description: Response containing list of signing keys
+      properties:
+        data:
+          items:
+            $ref: "#/components/schemas/SigningKey"
+          type: array
+      required:
+        - data
+      title: SigningKeyListResponse
+      type: object
+    Viewer:
+      description: Describes viewer status
+      properties:
+        id:
+          description: Assigned viewer id
+          type: string
+        token:
+          description: Token viewer should authorize with
+          example: 5cdac726-57a3-4ecb-b1d5-72a3d62ec242
+          type: string
+      required:
+        - id
+        - token
+      title: Viewer
+      type: object
+    Subscriptions:
+      description: Describes peer's subscriptions in manual mode
+      properties:
+        peers:
+          description: List of peer IDs this peer subscribes to
+          items:
+            $ref: "#/components/schemas/PeerID"
+          type: array
+        tracks:
+          description: List of track IDs this peer subscribes to
+          items:
+            $ref: "#/components/schemas/TrackID"
+          type: array
+      required:
+        - peers
+        - tracks
+      title: Subscriptions
+      type: object
+    PeerMetadata:
+      description: Custom metadata set by the peer
+      example:
+        name: FishjamUser
+      nullable: true
+      title: PeerMetadata
+      type: object
+    PeerStatus:
+      description: Informs about the peer status
+      enum:
+        - connected
+        - disconnected
+      example: disconnected
+      title: PeerStatus
+      type: string
+    RoomType:
+      default: conference
+      description: The use-case of the room. If not provided, this defaults to conference.
+      enum:
+        - full_feature
+        - audio_only
+        - broadcaster
+        - livestream
+        - conference
+        - audio_only_livestream
+      nullable: false
+      title: RoomType
+      type: string
+    RecordingFile:
+      description: A single media file of a recording
+      properties:
+        url:
+          description: Public URL the file is served at
+          type: string
+      required:
+        - url
+      title: RecordingFile
+      type: object
+    CompositionInfo:
+      description: Composition and track forwarding state for the room
+      nullable: true
+      properties:
+        compositionUrl:
+          description: URL of the active composition
+          example: https://rtc.fishjam.io/api/composition/12asdfxcf
+          type: string
+        forwardings:
+          description: List of active track forwardings
+          items:
+            $ref: "#/components/schemas/TrackForwardingInfo"
+          type: array
+      required:
+        - compositionUrl
+        - forwardings
+      title: CompositionInfo
+      type: object
+    RoomConfig:
+      additionalProperties: false
+      description: Room configuration
+      properties:
+        batchWebhookNotifications:
+          default: false
+          description: If true, webhook notifications for this room are coalesced into a single NotificationBatch per HTTP send instead of one request per notification. VAD notifications are unaffected.
+          nullable: false
+          type: boolean
+        maxPeers:
+          description: Maximum amount of peers allowed into the room
+          example: 10
+          minimum: 0
+          nullable: true
+          type: integer
+        public:
+          default: false
+          description: True if livestream viewers can omit specifying a token.
+          nullable: false
+          type: boolean
+        roomType:
+          $ref: "#/components/schemas/RoomType"
+        videoCodec:
+          $ref: "#/components/schemas/VideoCodec"
+        webhookUrl:
+          deprecated: true
+          description: "Deprecated: configure the webhook in the Dashboard instead. URL where Fishjam notifications will be sent; overrides the Dashboard-configured webhook URL"
+          example: https://backend.address.com/fishjam-notifications-endpoint
+          nullable: true
+          pattern: ^https?://[^/]+/.*$
+          type: string
+      title: RoomConfig
+      type: object
+    SigningKeyDetailsResponse:
+      description: Response containing signing key details
+      properties:
+        data:
+          $ref: "#/components/schemas/SigningKey"
+      required:
+        - data
+      title: SigningKeyDetailsResponse
+      type: object
     Error:
       description: Error message
       properties:
@@ -195,6 +187,54 @@ components:
       example: 4a1c1164-5fb7-425d-89d7-24cdb8fff1cf
       title: PeerID
       type: string
+    PeerOptionsVapi:
+      additionalProperties: false
+      description: Options specific to the VAPI peer
+      properties:
+        apiKey:
+          description: VAPI API key
+          type: string
+        autoClose:
+          default: false
+          description: Ends the VAPI call when the last participant leaves the room
+          type: boolean
+        callId:
+          description: VAPI call ID
+          pattern: ^[a-zA-Z0-9-]+$
+          type: string
+        subscribeMode:
+          $ref: "#/components/schemas/SubscribeMode"
+      required:
+        - apiKey
+        - callId
+      title: PeerOptionsVapi
+      type: object
+    TrackMetadata:
+      description: Metadata attached to the track by the peer
+      example:
+        source: camera
+      nullable: true
+      title: TrackMetadata
+      type: object
+    WebRTCMetadata:
+      additionalProperties: true
+      description: Custom peer metadata
+      title: WebRTCMetadata
+      type: object
+    PeerRefreshTokenResponse:
+      description: Response containing new peer token
+      properties:
+        data:
+          properties:
+            token:
+              $ref: "#/components/schemas/AuthToken"
+          required:
+            - token
+          type: object
+      required:
+        - data
+      title: PeerRefreshTokenResponse
+      type: object
     PeerDetailsResponse:
       description: Response containing peer details and their token
       properties:
@@ -223,64 +263,205 @@ components:
         - data
       title: StreamerDetailsResponse
       type: object
-    AuthToken:
-      description: Token for authorizing websocket connection
-      example: 5cdac726-57a3-4ecb-b1d5-72a3d62ec242
-      title: AuthToken
-      type: string
-    AudioSampleRate:
-      default: 16000
-      description: The sample rate of the output audio
+    MoqAccessConfig:
+      additionalProperties: false
+      description: MoQ access configuration
+      properties:
+        publishPath:
+          description: Path under the root the token grants publish access to
+          example: my-stream
+          nullable: true
+          type: string
+        subscribePath:
+          description: Path under the root the token grants subscribe access to
+          example: my-stream
+          nullable: true
+          type: string
+        ttl:
+          description: Token time to live in seconds. Defaults to 3600 (1 hour), maximum is 604800 (7 days). On the free tier the maximum is 3600 (1 hour).
+          example: 3600
+          maximum: 604800
+          minimum: 1
+          nullable: true
+          type: integer
+      title: MoqAccessConfig
+      type: object
+    TrackType:
+      description: Media type carried by the track
       enum:
-        - 16000
-        - 24000
-      example: 16000
-      title: AudioSampleRate
-      type: integer
-    PeerStatus:
-      description: Informs about the peer status
-      enum:
-        - connected
-        - disconnected
-      example: disconnected
-      title: PeerStatus
+        - audio
+        - video
+      title: TrackType
       type: string
-    StreamsListingResponse:
-      description: Response containing list of all streams
+    PeerOptionsAgent:
+      additionalProperties: false
+      description: Options specific to the Agent peer
+      properties:
+        output:
+          $ref: "#/components/schemas/AgentOutput"
+        subscribeMode:
+          $ref: "#/components/schemas/SubscribeMode"
+      title: PeerOptionsAgent
+      type: object
+    RecordingSource:
+      description: The source for the recording
+      oneOf:
+        - $ref: "#/components/schemas/CompositionSource"
+        - $ref: "#/components/schemas/TemplateSource"
+      title: RecordingSource
+      type: object
+    PeerConfigWebRTC:
+      additionalProperties: false
+      description: Configuration of a webrtc peer
+      properties:
+        options:
+          $ref: "#/components/schemas/PeerOptionsWebRTC"
+        type:
+          description: Peer type
+          enum:
+            - webrtc
+          type: string
+      required:
+        - type
+        - options
+      title: PeerConfigWebRTC
+      type: object
+    RecordingDetailsResponse:
+      description: Response containing recording details
+      properties:
+        data:
+          $ref: "#/components/schemas/Recording"
+      required:
+        - data
+      title: RecordingDetailsResponse
+      type: object
+    Peer:
+      description: Describes peer status
+      properties:
+        id:
+          $ref: "#/components/schemas/PeerID"
+        metadata:
+          $ref: "#/components/schemas/PeerMetadata"
+        status:
+          $ref: "#/components/schemas/PeerStatus"
+        subscribeMode:
+          $ref: "#/components/schemas/SubscribeMode"
+        subscriptions:
+          $ref: "#/components/schemas/Subscriptions"
+        tracks:
+          description: List of all peer's tracks
+          items:
+            $ref: "#/components/schemas/Track"
+          type: array
+        type:
+          $ref: "#/components/schemas/PeerType"
+      required:
+        - id
+        - type
+        - status
+        - tracks
+        - metadata
+        - subscribeMode
+        - subscriptions
+      title: Peer
+      type: object
+    WebsocketURL:
+      description: Websocket URL to which peer has to connect
+      example: www.fishjam.org/socket/peer
+      title: WebsocketURL
+      type: string
+    TrackID:
+      description: Assigned track id
+      example: 8dbd2e6b-a1e7-4670-95a2-0262aa6c6321
+      title: TrackID
+      type: string
+    RoomsListingResponse:
+      description: Response containing list of all rooms
       properties:
         data:
           items:
-            $ref: "#/components/schemas/Stream"
+            $ref: "#/components/schemas/Room"
           type: array
       required:
         - data
-      title: StreamsListingResponse
+      title: RoomsListingResponse
       type: object
-    CompositionSource:
+    PeerOptionsWebRTC:
       additionalProperties: false
-      description: Recording source coming from composition
+      description: Options specific to the WebRTC peer
       properties:
-        compositionURL:
-          description: URL of the composition to record
-          maxLength: 255
-          nullable: false
-          pattern: ^https?://[^/]+/.*$
+        metadata:
+          $ref: "#/components/schemas/WebRTCMetadata"
+        subscribeMode:
+          $ref: "#/components/schemas/SubscribeMode"
+      title: PeerOptionsWebRTC
+      type: object
+    StreamerToken:
+      description: Streamer authorization token
+      properties:
+        token:
+          description: Token streamer should authorize with
+          example: 5cdac726-57a3-4ecb-b1d5-72a3d62ec242
           type: string
-        outputId:
-          description: Id of the output being recorded
-          maxLength: 255
-          nullable: false
-          type: string
-        scaleRatio:
-          default: 1
-          description: Scale factor for the recording relative to the source output (>0; may upscale or downscale). Defaults to 1.
-          exclusiveMinimum: true
-          minimum: 0
-          type: number
       required:
-        - compositionURL
-        - outputId
-      title: CompositionSource
+        - token
+      title: StreamerToken
+      type: object
+    PeerConfigAgent:
+      additionalProperties: false
+      description: Configuration of an agent peer
+      properties:
+        options:
+          $ref: "#/components/schemas/PeerOptionsAgent"
+        type:
+          description: Peer type
+          enum:
+            - agent
+          type: string
+      required:
+        - type
+        - options
+      title: PeerConfigAgent
+      type: object
+    Stream:
+      description: State of a stream
+      properties:
+        audioOnly:
+          description: True if stream is restricted to audio only
+          type: boolean
+        id:
+          description: Assigned stream id
+          type: string
+        public:
+          description: True if livestream viewers can omit specifying a token.
+          type: boolean
+        streamers:
+          description: List of all streamers
+          items:
+            $ref: "#/components/schemas/Streamer"
+          type: array
+        viewers:
+          description: List of all viewers
+          items:
+            $ref: "#/components/schemas/Viewer"
+          type: array
+      required:
+        - id
+        - public
+        - viewers
+        - streamers
+      title: Stream
+      type: object
+    SigningKeyConfig:
+      additionalProperties: false
+      description: Signing key configuration
+      properties:
+        name:
+          description: Name of the signing key
+          example: event-backend
+          maxLength: 255
+          type: string
+      title: SigningKeyConfig
       type: object
     RecordingStatus:
       description: Lifecycle status of a recording
@@ -313,41 +494,172 @@ components:
         - token
       title: Streamer
       type: object
-    PeerConfigAgent:
-      additionalProperties: false
-      description: Configuration of an agent peer
+    MoqAccess:
+      description: Connection details for a MoQ relay client
       properties:
-        options:
-          $ref: "#/components/schemas/PeerOptionsAgent"
-        type:
-          description: Peer type
-          enum:
-            - agent
+        connection_url:
+          description: Relay connection URL scoped to the tenant UUID, with the JWT embedded as a `?jwt=` query parameter. Pass directly to a MoQ client SDK.
+          example: https://relay.fishjam.io/abc123?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+          type: string
+        token:
+          description: JWT authorizing the MoQ relay connection, also embedded in `connection_url`
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb290IjoiZmlzaGphbSIsInB1dCI6WyJteS1zdHJlYW0iXSwiZ2V0IjpbXSwiaWF0IjoxNzEzMzYwMDAwLCJleHAiOjE3MTMzNjM2MDB9.abc123
           type: string
       required:
-        - type
-        - options
-      title: PeerConfigAgent
+        - connection_url
+        - token
+      title: MoqAccess
       type: object
-    SigningKeyListResponse:
-      description: Response containing list of signing keys
+    ViewerToken:
+      description: Viewer authorization token
+      properties:
+        token:
+          description: Token viewer should authorize with
+          example: 5cdac726-57a3-4ecb-b1d5-72a3d62ec242
+          type: string
+      required:
+        - token
+      title: ViewerToken
+      type: object
+    SubscribeMode:
+      default: auto
+      description: Configuration of peer's subscribing policy
+      enum:
+        - auto
+        - manual
+      nullable: false
+      title: SubscribeMode
+      type: string
+    AuthToken:
+      description: Token for authorizing websocket connection
+      example: 5cdac726-57a3-4ecb-b1d5-72a3d62ec242
+      title: AuthToken
+      type: string
+    StreamDetailsResponse:
+      description: Response containing stream details
+      properties:
+        data:
+          $ref: "#/components/schemas/Stream"
+      required:
+        - data
+      title: StreamDetailsResponse
+      type: object
+    StreamsListingResponse:
+      description: Response containing list of all streams
       properties:
         data:
           items:
-            $ref: "#/components/schemas/SigningKey"
+            $ref: "#/components/schemas/Stream"
           type: array
       required:
         - data
-      title: SigningKeyListResponse
+      title: StreamsListingResponse
       type: object
-    VideoCodec:
-      default: h264
-      description: Enforces video codec for each peer in the room
+    RecordingListResponse:
+      description: Response containing list of recordings
+      properties:
+        data:
+          items:
+            $ref: "#/components/schemas/Recording"
+          type: array
+      required:
+        - data
+      title: RecordingListResponse
+      type: object
+    AgentOutput:
+      additionalProperties: false
+      description: Output audio options
+      properties:
+        audioFormat:
+          $ref: "#/components/schemas/AudioFormat"
+        audioSampleRate:
+          $ref: "#/components/schemas/AudioSampleRate"
+      title: AgentOutput
+      type: object
+    TemplateSource:
+      additionalProperties: false
+      description: Recording source that renders its own scene from a template, rather than cloning an existing output of the composition
+      properties:
+        audio:
+          default: true
+          description: Whether the recording captures audio. Defaults to true.
+          type: boolean
+        compositionURL:
+          description: URL of the composition to record
+          maxLength: 255
+          nullable: false
+          pattern: ^https?://[^/]+/.*$
+          type: string
+        resolution:
+          additionalProperties: false
+          default:
+            height: 720
+            width: 1280
+          description: Resolution the scene is rendered at. Defaults to 1280x720.
+          properties:
+            height:
+              maximum: 2160
+              minimum: 2
+              multipleOf: 2
+              type: integer
+            width:
+              maximum: 3840
+              minimum: 2
+              multipleOf: 2
+              type: integer
+          required:
+            - width
+            - height
+          type: object
+      required:
+        - compositionURL
+      title: TemplateSource
+      type: object
+    Room:
+      description: State of a room
+      properties:
+        compositionInfo:
+          $ref: "#/components/schemas/CompositionInfo"
+        config:
+          $ref: "#/components/schemas/RoomConfig"
+        id:
+          description: Room ID
+          example: room-1
+          type: string
+        peers:
+          description: List of all peers
+          items:
+            $ref: "#/components/schemas/Peer"
+          type: array
+      required:
+        - id
+        - config
+        - peers
+      title: Room
+      type: object
+    RoomCreateDetailsResponse:
+      description: Response containing room details
+      properties:
+        data:
+          properties:
+            room:
+              $ref: "#/components/schemas/Room"
+          required:
+            - room
+          type: object
+      required:
+        - data
+      title: RoomCreateDetailsResponse
+      type: object
+    AudioSampleRate:
+      default: 16000
+      description: The sample rate of the output audio
       enum:
-        - h264
-        - vp8
-      title: VideoCodec
-      type: string
+        - 16000
+        - 24000
+      example: 16000
+      title: AudioSampleRate
+      type: integer
     SigningKey:
       description: RSA key pair that signs viewer tokens of the tenant's private streams
       properties:
@@ -389,6 +701,21 @@ components:
         - createdAt
       title: SigningKey
       type: object
+    RecordingConfig:
+      additionalProperties: false
+      description: Recording configuration
+      properties:
+        metadata:
+          additionalProperties: true
+          description: Free-form, user-supplied metadata used to organize and filter recordings
+          nullable: true
+          type: object
+        source:
+          $ref: "#/components/schemas/RecordingSource"
+      required:
+        - source
+      title: RecordingConfig
+      type: object
     ViewerDetailsResponse:
       description: Response containing viewer details
       properties:
@@ -397,6 +724,59 @@ components:
       required:
         - data
       title: ViewerDetailsResponse
+      type: object
+    PeerConfigVAPI:
+      additionalProperties: false
+      description: Configuration of a VAPI peer
+      properties:
+        options:
+          $ref: "#/components/schemas/PeerOptionsVapi"
+        type:
+          description: Peer type
+          enum:
+            - vapi
+          type: string
+      required:
+        - type
+        - options
+      title: PeerConfigVAPI
+      type: object
+    CompositionSource:
+      additionalProperties: false
+      description: Recording source coming from composition
+      properties:
+        compositionURL:
+          description: URL of the composition to record
+          maxLength: 255
+          nullable: false
+          pattern: ^https?://[^/]+/.*$
+          type: string
+        outputId:
+          description: Id of the output being recorded
+          maxLength: 255
+          nullable: false
+          type: string
+        scaleRatio:
+          default: 1
+          description: Scale factor for the recording relative to the source output (>0; may upscale or downscale). Defaults to 1.
+          exclusiveMinimum: true
+          minimum: 0
+          type: number
+      required:
+        - compositionURL
+        - outputId
+      title: CompositionSource
+      type: object
+    Track:
+      description: Media track of a Peer
+      properties:
+        id:
+          $ref: "#/components/schemas/TrackID"
+        metadata:
+          $ref: "#/components/schemas/TrackMetadata"
+        type:
+          $ref: "#/components/schemas/TrackType"
+      title: Track
       type: object
     TrackForwardingInfo:
       description: Information about a track forwarding for a specific peer
@@ -424,63 +804,14 @@ components:
         - inputId
       title: TrackForwardingInfo
       type: object
-    RoomType:
-      default: conference
-      description: The use-case of the room. If not provided, this defaults to conference.
+    AudioFormat:
+      default: pcm16
+      description: The format of the output audio
       enum:
-        - full_feature
-        - audio_only
-        - broadcaster
-        - livestream
-        - conference
-        - audio_only_livestream
-      nullable: false
-      title: RoomType
+        - pcm16
+      example: pcm16
+      title: AudioFormat
       type: string
-    MoqAccessConfig:
-      additionalProperties: false
-      description: MoQ access configuration
-      properties:
-        publishPath:
-          description: Path under the root the token grants publish access to
-          example: my-stream
-          nullable: true
-          type: string
-        subscribePath:
-          description: Path under the root the token grants subscribe access to
-          example: my-stream
-          nullable: true
-          type: string
-        ttl:
-          description: Token time to live in seconds. Defaults to 3600 (1 hour), maximum is 604800 (7 days). On the free tier the maximum is 3600 (1 hour).
-          example: 3600
-          maximum: 604800
-          minimum: 1
-          nullable: true
-          type: integer
-      title: MoqAccessConfig
-      type: object
-    PeerConfig:
-      description: Peer configuration
-      discriminator:
-        mapping:
-          agent: "#/components/schemas/PeerConfigAgent"
-          vapi: "#/components/schemas/PeerConfigVAPI"
-          webrtc: "#/components/schemas/PeerConfigWebRTC"
-        propertyName: type
-      oneOf:
-        - $ref: "#/components/schemas/PeerConfigWebRTC"
-        - $ref: "#/components/schemas/PeerConfigAgent"
-        - $ref: "#/components/schemas/PeerConfigVAPI"
-      title: PeerConfig
-      type: object
-    TrackMetadata:
-      description: Metadata attached to the track by the peer
-      example:
-        source: camera
-      nullable: true
-      title: TrackMetadata
-      type: object
     TrackForwarding:
       additionalProperties: false
       description: Track forwardings for a room
@@ -500,326 +831,32 @@ components:
         - compositionURL
       title: TrackForwarding
       type: object
-    PeerConfigVAPI:
-      additionalProperties: false
-      description: Configuration of a VAPI peer
-      properties:
-        options:
-          $ref: "#/components/schemas/PeerOptionsVapi"
-        type:
-          description: Peer type
-          enum:
-            - vapi
-          type: string
-      required:
-        - type
-        - options
-      title: PeerConfigVAPI
-      type: object
-    Subscriptions:
-      description: Describes peer's subscriptions in manual mode
-      properties:
-        peers:
-          description: List of peer IDs this peer subscribes to
-          items:
-            $ref: "#/components/schemas/PeerID"
-          type: array
-        tracks:
-          description: List of track IDs this peer subscribes to
-          items:
-            $ref: "#/components/schemas/TrackID"
-          type: array
-      required:
-        - peers
-        - tracks
-      title: Subscriptions
-      type: object
-    RecordingConfig:
-      additionalProperties: false
-      description: Recording configuration
-      properties:
-        metadata:
-          additionalProperties: true
-          description: Free-form, user-supplied metadata used to organize and filter recordings
-          nullable: true
-          type: object
-        source:
-          $ref: "#/components/schemas/RecordingSource"
-      required:
-        - source
-      title: RecordingConfig
-      type: object
-    WebsocketURL:
-      description: Websocket URL to which peer has to connect
-      example: www.fishjam.org/socket/peer
-      title: WebsocketURL
-      type: string
-    ViewerToken:
-      description: Viewer authorization token
-      properties:
-        token:
-          description: Token viewer should authorize with
-          example: 5cdac726-57a3-4ecb-b1d5-72a3d62ec242
-          type: string
-      required:
-        - token
-      title: ViewerToken
-      type: object
-    Viewer:
-      description: Describes viewer status
-      properties:
-        id:
-          description: Assigned viewer id
-          type: string
-        token:
-          description: Token viewer should authorize with
-          example: 5cdac726-57a3-4ecb-b1d5-72a3d62ec242
-          type: string
-      required:
-        - id
-        - token
-      title: Viewer
-      type: object
-    WebRTCMetadata:
-      additionalProperties: true
-      description: Custom peer metadata
-      title: WebRTCMetadata
-      type: object
-    RoomConfig:
-      additionalProperties: false
-      description: Room configuration
-      properties:
-        batchWebhookNotifications:
-          default: false
-          description: If true, webhook notifications for this room are coalesced into a single NotificationBatch per HTTP send instead of one request per notification. VAD notifications are unaffected.
-          nullable: false
-          type: boolean
-        maxPeers:
-          description: Maximum amount of peers allowed into the room
-          example: 10
-          minimum: 0
-          nullable: true
-          type: integer
-        public:
-          default: false
-          description: True if livestream viewers can omit specifying a token.
-          nullable: false
-          type: boolean
-        roomType:
-          $ref: "#/components/schemas/RoomType"
-        videoCodec:
-          $ref: "#/components/schemas/VideoCodec"
-        webhookUrl:
-          deprecated: true
-          description: "Deprecated: configure the webhook in the Dashboard instead. URL where Fishjam notifications will be sent; overrides the Dashboard-configured webhook URL"
-          example: https://backend.address.com/fishjam-notifications-endpoint
-          nullable: true
-          pattern: ^https?://[^/]+/.*$
-          type: string
-      title: RoomConfig
-      type: object
-    PeerMetadata:
-      description: Custom metadata set by the peer
-      example:
-        name: FishjamUser
-      nullable: true
-      title: PeerMetadata
-      type: object
-    Peer:
-      description: Describes peer status
-      properties:
-        id:
-          $ref: "#/components/schemas/PeerID"
-        metadata:
-          $ref: "#/components/schemas/PeerMetadata"
-        status:
-          $ref: "#/components/schemas/PeerStatus"
-        subscribeMode:
-          $ref: "#/components/schemas/SubscribeMode"
-        subscriptions:
-          $ref: "#/components/schemas/Subscriptions"
-        tracks:
-          description: List of all peer's tracks
-          items:
-            $ref: "#/components/schemas/Track"
-          type: array
-        type:
-          $ref: "#/components/schemas/PeerType"
-      required:
-        - id
-        - type
-        - status
-        - tracks
-        - metadata
-        - subscribeMode
-        - subscriptions
-      title: Peer
-      type: object
-    TemplateSource:
-      additionalProperties: false
-      description: Recording source that renders its own scene from a template, rather than cloning an existing output of the composition
-      properties:
-        audio:
-          default: true
-          description: Whether the recording captures audio. Defaults to true.
-          type: boolean
-        compositionURL:
-          description: URL of the composition to record
-          maxLength: 255
-          nullable: false
-          pattern: ^https?://[^/]+/.*$
-          type: string
-        resolution:
-          additionalProperties: false
-          default:
-            height: 720
-            width: 1280
-          description: Resolution the scene is rendered at. Defaults to 1280x720.
-          properties:
-            height:
-              maximum: 2160
-              minimum: 2
-              multipleOf: 2
-              type: integer
-            width:
-              maximum: 3840
-              minimum: 2
-              multipleOf: 2
-              type: integer
-          required:
-            - width
-            - height
-          type: object
-      required:
-        - compositionURL
-      title: TemplateSource
-      type: object
-    CompositionInfo:
-      description: Composition and track forwarding state for the room
-      nullable: true
-      properties:
-        compositionUrl:
-          description: URL of the active composition
-          example: https://rtc.fishjam.io/api/composition/12asdfxcf
-          type: string
-        forwardings:
-          description: List of active track forwardings
-          items:
-            $ref: "#/components/schemas/TrackForwardingInfo"
-          type: array
-      required:
-        - compositionUrl
-        - forwardings
-      title: CompositionInfo
-      type: object
-    TrackType:
-      description: Media type carried by the track
+    PeerType:
+      description: Peer type
       enum:
-        - audio
-        - video
-      title: TrackType
+        - webrtc
+        - agent
+        - vapi
+      example: webrtc
+      title: PeerType
       type: string
-    PeerOptionsVapi:
-      additionalProperties: false
-      description: Options specific to the VAPI peer
-      properties:
-        apiKey:
-          description: VAPI API key
-          type: string
-        autoClose:
-          default: false
-          description: Ends the VAPI call when the last participant leaves the room
-          type: boolean
-        callId:
-          description: VAPI call ID
-          pattern: ^[a-zA-Z0-9-]+$
-          type: string
-        subscribeMode:
-          $ref: "#/components/schemas/SubscribeMode"
-      required:
-        - apiKey
-        - callId
-      title: PeerOptionsVapi
-      type: object
-    StreamDetailsResponse:
-      description: Response containing stream details
+    RoomDetailsResponse:
+      description: Response containing room details
       properties:
         data:
-          $ref: "#/components/schemas/Stream"
+          $ref: "#/components/schemas/Room"
       required:
         - data
-      title: StreamDetailsResponse
+      title: RoomDetailsResponse
       type: object
-    PeerOptionsWebRTC:
-      additionalProperties: false
-      description: Options specific to the WebRTC peer
-      properties:
-        metadata:
-          $ref: "#/components/schemas/WebRTCMetadata"
-        subscribeMode:
-          $ref: "#/components/schemas/SubscribeMode"
-      title: PeerOptionsWebRTC
-      type: object
-    RoomsListingResponse:
-      description: Response containing list of all rooms
-      properties:
-        data:
-          items:
-            $ref: "#/components/schemas/Room"
-          type: array
-      required:
-        - data
-      title: RoomsListingResponse
-      type: object
-    SigningKeyConfig:
-      additionalProperties: false
-      description: Signing key configuration
-      properties:
-        name:
-          description: Name of the signing key
-          example: event-backend
-          maxLength: 255
-          type: string
-      title: SigningKeyConfig
-      type: object
-    Stream:
-      description: State of a stream
-      properties:
-        audioOnly:
-          description: True if stream is restricted to audio only
-          type: boolean
-        id:
-          description: Assigned stream id
-          type: string
-        public:
-          description: True if livestream viewers can omit specifying a token.
-          type: boolean
-        streamers:
-          description: List of all streamers
-          items:
-            $ref: "#/components/schemas/Streamer"
-          type: array
-        viewers:
-          description: List of all viewers
-          items:
-            $ref: "#/components/schemas/Viewer"
-          type: array
-      required:
-        - id
-        - public
-        - viewers
-        - streamers
-      title: Stream
-      type: object
-    RecordingDetailsResponse:
-      description: Response containing recording details
-      properties:
-        data:
-          $ref: "#/components/schemas/Recording"
-      required:
-        - data
-      title: RecordingDetailsResponse
-      type: object
+    VideoCodec:
+      default: h264
+      description: Enforces video codec for each peer in the room
+      enum:
+        - h264
+        - vp8
+      title: VideoCodec
+      type: string
     Recording:
       description: A recording and its current lifecycle status
       properties:
@@ -858,56 +895,19 @@ components:
         - hls
       title: Recording
       type: object
-    StreamerToken:
-      description: Streamer authorization token
-      properties:
-        token:
-          description: Token streamer should authorize with
-          example: 5cdac726-57a3-4ecb-b1d5-72a3d62ec242
-          type: string
-      required:
-        - token
-      title: StreamerToken
-      type: object
-    Track:
-      description: Media track of a Peer
-      properties:
-        id:
-          $ref: "#/components/schemas/TrackID"
-        metadata:
-          $ref: "#/components/schemas/TrackMetadata"
-        type:
-          $ref: "#/components/schemas/TrackType"
-      title: Track
-      type: object
-    AgentOutput:
-      additionalProperties: false
-      description: Output audio options
-      properties:
-        audioFormat:
-          $ref: "#/components/schemas/AudioFormat"
-        audioSampleRate:
-          $ref: "#/components/schemas/AudioSampleRate"
-      title: AgentOutput
-      type: object
-    AudioFormat:
-      default: pcm16
-      description: The format of the output audio
-      enum:
-        - pcm16
-      example: pcm16
-      title: AudioFormat
-      type: string
-    RecordingListResponse:
-      description: Response containing list of recordings
-      properties:
-        data:
-          items:
-            $ref: "#/components/schemas/Recording"
-          type: array
-      required:
-        - data
-      title: RecordingListResponse
+    PeerConfig:
+      description: Peer configuration
+      discriminator:
+        mapping:
+          agent: "#/components/schemas/PeerConfigAgent"
+          vapi: "#/components/schemas/PeerConfigVAPI"
+          webrtc: "#/components/schemas/PeerConfigWebRTC"
+        propertyName: type
+      oneOf:
+        - $ref: "#/components/schemas/PeerConfigWebRTC"
+        - $ref: "#/components/schemas/PeerConfigAgent"
+        - $ref: "#/components/schemas/PeerConfigVAPI"
+      title: PeerConfig
       type: object
   securitySchemes:
     management_token:
@@ -932,7 +932,7 @@ info:
 
     You can learn more about our SDKs in our [SDK Docs](http://fishjam.swmansion.com/docs/how-to/backend/server-setup)
   title: Fishjam API
-  version: 0.32.5
+  version: 0.32.6
 openapi: 3.0.0
 paths:
   /livestream:
