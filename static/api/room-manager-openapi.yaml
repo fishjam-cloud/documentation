@@ -1,7 +1,7 @@
 openapi: 3.0.0
 info:
   title: Fishjam Room Manager
-  version: 0.29.0
+  version: 0.31.0
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
@@ -110,6 +110,15 @@ components:
         - "false"
       default: "false"
       description: Determines if livestream is public or private
+    videoCodec:
+      type: string
+      enum:
+        - vp8
+        - h264
+      description:
+        Video codec of the room. New rooms use the server default (vp8)
+        when omitted. When joining an existing room, omitting it accepts any
+        codec, while a codec different from the room's returns 409 Conflict.
     viewerToken:
       type: object
       properties:
@@ -186,6 +195,15 @@ paths:
           description: Determines if livestream is public or private
           name: public
           in: query
+        - schema:
+            $ref: "#/components/schemas/videoCodec"
+          required: false
+          description:
+            Video codec of the room. New rooms use the server default (vp8)
+            when omitted. When joining an existing room, omitting it accepts any
+            codec, while a codec different from the room's returns 409 Conflict.
+          name: videoCodec
+          in: query
       responses:
         "200":
           description: Get peer for a given room
@@ -254,6 +272,15 @@ paths:
             only
           name: roomType
           in: query
+        - schema:
+            $ref: "#/components/schemas/videoCodec"
+          required: false
+          description:
+            Video codec of the room. New rooms use the server default (vp8)
+            when omitted. When joining an existing room, omitting it accepts any
+            codec, while a codec different from the room's returns 409 Conflict.
+          name: videoCodec
+          in: query
       responses:
         "200":
           description: Get livestream streamer token
@@ -278,6 +305,20 @@ paths:
           required: true
           name: streamName
           in: path
+        - schema:
+            type: integer
+            minimum: 1
+            maximum: 604800
+            description:
+              Token time to live in seconds. Defaults to 3600 (1 hour), maximum
+              is 604800 (7 days).
+            example: 3600
+          required: false
+          description:
+            Token time to live in seconds. Defaults to 3600 (1 hour), maximum
+            is 604800 (7 days).
+          name: ttl
+          in: query
       responses:
         "200":
           description: Get MoQ publisher access
@@ -302,6 +343,20 @@ paths:
           required: true
           name: streamName
           in: path
+        - schema:
+            type: integer
+            minimum: 1
+            maximum: 604800
+            description:
+              Token time to live in seconds. Defaults to 3600 (1 hour), maximum
+              is 604800 (7 days).
+            example: 3600
+          required: false
+          description:
+            Token time to live in seconds. Defaults to 3600 (1 hour), maximum
+            is 604800 (7 days).
+          name: ttl
+          in: query
       responses:
         "200":
           description: Get MoQ subscriber access
@@ -326,6 +381,20 @@ paths:
           required: true
           name: streamName
           in: path
+        - schema:
+            type: integer
+            minimum: 1
+            maximum: 604800
+            description:
+              Token time to live in seconds. Defaults to 3600 (1 hour), maximum
+              is 604800 (7 days).
+            example: 3600
+          required: false
+          description:
+            Token time to live in seconds. Defaults to 3600 (1 hour), maximum
+            is 604800 (7 days).
+          name: ttl
+          in: query
       responses:
         "200":
           description: Get MoQ full access
