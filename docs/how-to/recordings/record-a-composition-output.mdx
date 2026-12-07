@@ -40,7 +40,7 @@ Step 1 uses the `CompositionClient`; every recording call from Step 2 onwards is
 A recording attaches to an output, so the composition must first have an output whose scene will be recorded. Register it like any other output. Every output publishes to a destination, so the output you record is also a live stream: in this example, `main` publishes to your livestream over WHIP, with the tutorial's two inputs side by side.
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import {
@@ -162,7 +162,7 @@ The recording captures this scene and every subsequent update sent to `main`. If
 Specify the composition and the output from Step 1 in `source`:
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import { FishjamClient } from "@fishjam-cloud/js-server-sdk";

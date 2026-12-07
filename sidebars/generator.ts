@@ -60,8 +60,33 @@ export const sidebarItemsGenerator: SidebarItemsGeneratorOption = async ({
       )
     : await defaultSidebarItemsGenerator(args);
 
-  return groupItems(injectTypeDocSidebar(args.version, items));
+  return groupItems(
+    describeCategories(injectTypeDocSidebar(args.version, items), args.docs),
+  );
 };
+
+/** A category card shows the category's description, or "4 items" without
+    one. A category whose link is a page borrows that page's description. */
+function describeCategories(
+  items: NormalizedSidebar,
+  docs: Parameters<SidebarItemsGeneratorOption>[0]["docs"],
+): NormalizedSidebar {
+  return items.map((item) => {
+    if (item.type !== "category") return item;
+    const link = item.link;
+    const linked =
+      link?.type === "doc" ? docs.find((doc) => doc.id === link.id) : undefined;
+    const description =
+      typeof linked?.frontMatter.description === "string"
+        ? linked.frontMatter.description
+        : undefined;
+    return {
+      ...item,
+      description: item.description ?? description,
+      items: describeCategories(item.items, docs),
+    };
+  });
+}
 
 function injectTypeDocSidebar(
   version: SidebarItemsGeneratorVersion,
@@ -69,12 +94,12 @@ function injectTypeDocSidebar(
 ): NormalizedSidebar {
   return items.map((item) => {
     if (item.customProps?.id === "generated-api" && item.type === "category") {
+      const docs = item.items.filter((element) => element.type === "doc");
       return {
         ...item,
         items: [
           ...buildInjectedApiItems(version),
-          ...item.items.filter((element) => element.type === "doc"),
-          restApiGroup(),
+          restApiGroup(docs),
         ] as NormalizedSidebar,
       };
     }
@@ -83,8 +108,9 @@ function injectTypeDocSidebar(
   });
 }
 
-/** The REST references are rendered by Scalar, outside the docs plugin. */
-function restApiGroup(): NormalizedSidebarItem {
+/** The REST references, rendered by Scalar outside the docs plugin, after
+    the hand-written overview (api/reference.md). */
+function restApiGroup(docs: NormalizedSidebarItem[]): NormalizedSidebarItem {
   return {
     type: "category",
     label: "REST APIs",
@@ -92,6 +118,7 @@ function restApiGroup(): NormalizedSidebarItem {
     collapsed: false,
     className: "fj-sidebar-group",
     items: [
+      ...docs.map((doc) => ({ ...doc, label: "Overview" })),
       { type: "link", label: "Server API", href: "/api/rest" },
       { type: "link", label: "Composition API", href: "/api/compositions" },
       { type: "link", label: "Insights API", href: "/api/insights" },
@@ -99,53 +126,89 @@ function restApiGroup(): NormalizedSidebarItem {
   };
 }
 
-function buildInjectedApiItems(version: SidebarItemsGeneratorVersion) {
-  const injectedItems: (InjectedCategory | NormalizedSidebarItem)[] = [
-    {
-      type: "category",
-      label: "React Native SDK",
-      link: { type: "doc", id: "api/mobile/index" },
-      items: require(`${version.contentPath}/api/mobile/typedoc-sidebar.cjs`),
-    },
-    {
-      type: "category",
-      label: "React SDK",
-      link: { type: "doc", id: "api/web/index" },
-      items: require(`${version.contentPath}/api/web/typedoc-sidebar.cjs`),
-    },
-    {
-      type: "category",
-      label: "Server SDK for JS",
-      link: { type: "doc", id: "api/server/index" },
-      items: require(`${version.contentPath}/api/server/typedoc-sidebar.cjs`),
-    },
-  ];
+type Package = {
+  label: string;
+  dir: string;
+  group: string;
+  icon: string;
+  description: string;
+};
 
-  // The custom-source packages ship after 0.28, so older versioned docs
-  // don't contain their generated API trees — inject only when present.
-  const customSourceCategories: (InjectedCategory | NormalizedSidebarItem)[] =
-    [];
-  for (const { label, dir } of [
-    { label: "Video Effects", dir: "video-effects" },
-    { label: "React Native Worklets", dir: "react-native-worklets" },
-    { label: "Vision Camera Source", dir: "vision-camera-source" },
-    { label: "Custom Video Source", dir: "custom-video-source" },
-  ]) {
+/* The TypeDoc references, in sidebar order. Packages that a version does not
+   have (the media packages ship after 0.28) are left out. */
+const PACKAGES: Package[] = [
+  {
+    label: "React Native SDK",
+    dir: "mobile",
+    group: "Client SDKs",
+    icon: "phone",
+    description: "Hooks, components and types of the React Native client.",
+  },
+  {
+    label: "React SDK",
+    dir: "web",
+    group: "Client SDKs",
+    icon: "browser",
+    description: "Hooks, components and types of the React client.",
+  },
+  {
+    label: "Video Effects",
+    dir: "video-effects",
+    group: "Media packages",
+    icon: "sparkles",
+    description: "Ready-made camera effects, such as background blur.",
+  },
+  {
+    label: "React Native Worklets",
+    dir: "react-native-worklets",
+    group: "Media packages",
+    icon: "layers",
+    description: "Frame processing on the camera feed in React Native.",
+  },
+  {
+    label: "Vision Camera Source",
+    dir: "vision-camera-source",
+    group: "Media packages",
+    icon: "video",
+    description: "Publish a react-native-vision-camera feed to Fishjam.",
+  },
+  {
+    label: "Custom Video Source",
+    dir: "custom-video-source",
+    group: "Media packages",
+    icon: "plug",
+    description: "Publish video frames you produce yourself.",
+  },
+  {
+    label: "Server SDK for JS",
+    dir: "server",
+    group: "Server SDKs",
+    icon: "server",
+    description: "Rooms, peers and notifications from Node.js.",
+  },
+];
+
+function buildInjectedApiItems(version: SidebarItemsGeneratorVersion) {
+  const injectedItems: (InjectedCategory | NormalizedSidebarItem)[] = [];
+
+  for (const { label, dir, group, icon, description } of PACKAGES) {
     const sidebarModule = `${version.contentPath}/api/${dir}/typedoc-sidebar.cjs`;
-    if (fs.existsSync(sidebarModule)) {
-      customSourceCategories.push({
-        type: "category",
-        label,
-        link: { type: "doc", id: `api/${dir}/index` },
-        items: require(sidebarModule),
-      });
-    }
+    if (!fs.existsSync(sidebarModule)) continue;
+    injectedItems.push({
+      type: "category",
+      label,
+      description,
+      customProps: { group, icon },
+      link: { type: "doc", id: `api/${dir}/index` },
+      items: require(sidebarModule),
+    });
   }
-  injectedItems.splice(1, 0, ...customSourceCategories);
 
   injectedItems.push({
     type: "category",
     label: "Server SDK for Python",
+    description: "Rooms, peers and notifications from Python.",
+    customProps: { group: "Server SDKs", icon: "server" },
     items: [
       {
         type: "autogenerated",

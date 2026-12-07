@@ -212,6 +212,22 @@ section.row:has(> article > .theme-doc-card-container) > article {
   margin-bottom: 0 !important;
 }
 
+/* Sidebar groups in a card list (src/theme/DocCardList): a small heading
+   over each group's cards. */
+.fj-card-group + .fj-card-group,
+.fj-card-groups > .row + .fj-card-group {
+  margin-top: 2rem;
+}
+
+.markdown .fj-card-group__title,
+.fj-card-group__title {
+  margin: 0 0 0.875rem;
+  color: var(--colors-text-default);
+  font-size: 1.25rem;
+  font-weight: var(--font-weights-medium);
+  letter-spacing: -0.01em;
+}
+
 /* Mermaid diagrams sit on a quiet panel. */
 .docusaurus-mermaid-container {
   margin: 0 0 1.5rem;

@@ -1,8 +1,11 @@
 {
   "label": "Camera effects",
-  "position": 7,
+  "position": 8,
   "link": {
     "type": "doc",
     "id": "how-to/client/camera-effects/index"
+  },
+  "customProps": {
+    "group": "Media"
   }
 }

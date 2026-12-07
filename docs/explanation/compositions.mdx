@@ -1,8 +1,10 @@
 ---
 type: explanation
 title: Compositions
-sidebar_position: 4.5
+sidebar_position: 6
 description: Understand compositions, the Fishjam feature that mixes multiple live media streams into a single composed output in real time.
+sidebar_custom_props:
+  group: "Features"
 ---
 
 import Tabs from "@theme/Tabs";
@@ -53,7 +55,7 @@ Two defaults keep that in check. A composition auto-starts, and it cleans itself
 Delete a composition as soon as you are done with it:
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import { CompositionClient, CompositionId } from "@fishjam-cloud/js-server-sdk";

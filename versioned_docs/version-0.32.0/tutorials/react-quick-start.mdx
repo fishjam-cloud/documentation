@@ -2,6 +2,8 @@
 type: tutorial
 sidebar_position: 1
 description: Step-by-step guide to integrating Fishjam into a React web application with a working video streaming app.
+sidebar_custom_props:
+  group: "Quick starts"
 ---
 
 import TabItem from "@theme/TabItem";
@@ -27,6 +29,8 @@ A simple React web app that can join video calls and stream video between partic
 
 - React development environment set up
 - Access to [Fishjam Dashboard](https://fishjam.io/app)
+
+<Steps>
 
 ## Step 1: Install and set up
 
@@ -186,6 +190,8 @@ export function ConnectionStatus() {
   return <div>Status: {peerStatus}</div>;
 }
 ```
+
+</Steps>
 
 ## Complete example
 
