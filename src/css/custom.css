@@ -4,42 +4,58 @@
  * work well for content-centric websites.
  */
 
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap");
+/* The Fishjam design system (@fishjam-cloud/design-system on npm): DM Sans,
+   bundled into the site instead of loaded from Google Fonts, and the tokens
+   (--colors-*, --fonts-*), with their dark values under [data-theme="dark"]. */
+@import "@fishjam-cloud/design-system/fonts.css";
+@import "@fishjam-cloud/design-system/tokens.css";
 
 /* You can override the default Infima variables here. */
 
-/* matches landing site */
+/* The Infima variables read the design system's tokens. The link colour stands
+   for Infima's primary in all its shades; the tokens carry their own dark
+   values under [data-theme="dark"]. */
 :root {
-  --ifm-font-family-base: "DM Sans", sans-serif;
-  --ifm-color-primary: #dd6460; /* fishjam.orange.60 */
-  --ifm-color-primary-dark: #dd6460;
-  --ifm-color-primary-darker: #dd6460;
-  --ifm-color-primary-darkest: #dd6460;
-  --ifm-color-primary-light: #dd6460;
-  --ifm-color-primary-lighter: #dd6460;
-  --ifm-color-primary-lightest: #dd6460;
+  --ifm-font-family-base: var(--fonts-body);
+  --ifm-color-primary: var(--colors-text-link);
+  --ifm-color-primary-dark: var(--colors-text-link);
+  --ifm-color-primary-darker: var(--colors-text-link);
+  --ifm-color-primary-darkest: var(--colors-text-link);
+  --ifm-color-primary-light: var(--colors-text-link);
+  --ifm-color-primary-lighter: var(--colors-text-link);
+  --ifm-color-primary-lightest: var(--colors-text-link);
   --ifm-code-font-size: 95%;
-  --docusaurus-highlighted-code-line-bg: rgba(255, 255, 255, 0.5);
+  --docusaurus-highlighted-code-line-bg: var(--colors-alpha-white-55);
 }
 
-/* For readability concerns, you should choose a lighter palette in dark mode. */
 [data-theme="dark"] {
-  --ifm-color-primary: #dd6460; /* fishjam.orange.30 */
-  --ifm-color-primary-dark: #dd6460;
-  --ifm-color-primary-darker: #da6660;
-  --ifm-color-primary-darkest: #dd6460;
-  --ifm-color-primary-light: #fce6e1; /* fishjam.orange.20 */
-  --ifm-color-primary-lighter: #fce6e1;
-  --ifm-color-primary-lightest: #fce6e1;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+  --docusaurus-highlighted-code-line-bg: var(--colors-alpha-ink-40);
 }
 
 html[data-theme="light"] body {
-  color: #221f1c;
+  color: var(--colors-text-body);
+}
+
+/* The link colour is close to the text's, so a link inside the text is also
+   underlined and what is current takes a second cue next to the colour.
+   Docusaurus gives a link written in Markdown an empty class attribute. */
+.markdown a:is(:not([class]), [class=""]) {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.navbar__link--active {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.4em;
+}
+
+.table-of-contents__link--active {
+  font-weight: var(--ifm-font-weight-semibold);
 }
 
 html[data-theme="light"] footer.footer {
-  background-color: #fcf4e4;
+  background-color: var(--colors-fishjam-yellow-20);
 }
 
 footer.footer {
@@ -125,17 +141,17 @@ footer.footer .footer__bottom {
 }
 
 html[data-theme="light"] nav.navbar--fixed-top {
-  background-color: #fcf4e4;
+  background-color: var(--colors-fishjam-yellow-20);
 }
 
 html[data-theme="light"] header.heroBanner_src-pages-index-module {
-  background-color: #9bdcfb;
-  color: #221f1c;
+  background-color: var(--colors-fishjam-blue-30);
+  color: var(--colors-text-body);
 }
 
 .navbar__search input {
   border-radius: var(--ifm-global-radius);
-  background-color: white;
+  background-color: var(--colors-bg-surface);
 }
 
 .smalltabs {
@@ -159,22 +175,16 @@ html[data-theme="light"] header.heroBanner_src-pages-index-module {
   text-transform: unset;
 }
 
+/* Tints of the palette with ink text, as the design system's tags. The tints
+   stay light in the dark theme, so the text on them stays ink. */
 .badge--web {
-  background-color: #3578e5;
-  color: white;
+  background-color: var(--colors-fishjam-blue-30);
+  color: var(--colors-fishjam-almost-black);
 }
 
 .badge--mobile {
-  background-color: #25c2a0;
-  color: white;
-}
-
-[data-theme="dark"] .badge--web {
-  background-color: #4d8fef;
-}
-
-[data-theme="dark"] .badge--mobile {
-  background-color: #2ed9b5;
+  background-color: var(--colors-fishjam-orange-30);
+  color: var(--colors-fishjam-almost-black);
 }
 
 /* Badge in headings */
@@ -191,14 +201,14 @@ h3 .badge {
   --docsearch-sidepanel-primary: var(--ifm-color-primary);
   --docsearch-sidepanel-primary-dark: var(--ifm-color-primary-dark);
   --docsearch-sidepanel-primary-disabled: var(--ifm-color-primary-lightest);
-  --docsearch-sidepanel-white: #fff;
+  --docsearch-sidepanel-white: var(--colors-white);
 }
 
 /* Floating trigger button — keep site branding
 extra spacing keeps it from overlapping with cookies button */
 .DocSearch-SidepanelButton.floating {
-  color: white;
-  background: var(--ifm-color-primary);
+  color: var(--colors-text-inverse);
+  background: var(--colors-interactive-primary);
   right: 5rem;
 }
 
