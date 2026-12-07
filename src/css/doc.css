@@ -1,0 +1,277 @@
+/* The chrome of a doc page: reading width, the section path above the
+   title, the table of contents, the version banner, prev/next and the doc
+   footer. */
+
+/* A comfortable measure for prose; code, tables and cards share it. */
+.theme-doc-markdown,
+.theme-doc-breadcrumbs,
+.theme-doc-version-banner,
+.theme-doc-footer,
+.fj-doc-header,
+.pagination-nav,
+.theme-doc-toc-mobile,
+[class*="generatedIndexPage"] > * {
+  max-width: 48rem;
+}
+
+@media (min-width: 997px) {
+  main[class*="docMainContainer"] > .container {
+    padding-top: 2.5rem !important;
+    padding-right: 2rem;
+    padding-left: 3rem;
+  }
+}
+
+/* Section path above the title: "How-to Guides / React & React Native".
+   The home crumb and the current page are left out: the page names itself
+   in its h1. */
+.theme-doc-breadcrumbs {
+  margin-bottom: 0.75rem;
+}
+
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: var(--font-sizes-sm);
+}
+
+.breadcrumbs__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.breadcrumbs__item:first-child:has(> a[aria-label]),
+.breadcrumbs__item--active:not(:only-child) {
+  display: none;
+}
+
+.breadcrumbs__item:not(:last-child)::after {
+  margin: 0;
+  background: none;
+  color: var(--colors-text-placeholder);
+  content: "/";
+  filter: none;
+  opacity: 1;
+}
+
+.breadcrumbs__item:nth-last-child(2)::after {
+  display: none;
+}
+
+.breadcrumbs__link {
+  padding: 0;
+  border-radius: 0;
+  background: transparent !important;
+  color: var(--colors-text-muted);
+  font-size: var(--font-sizes-sm);
+  font-weight: var(--font-weights-medium);
+}
+
+a.breadcrumbs__link:hover {
+  color: var(--colors-text-default);
+  text-decoration: none;
+}
+
+.breadcrumbs__item--active .breadcrumbs__link {
+  color: var(--colors-text-default);
+}
+
+/* The version is in the navbar; the badge above every title repeats it. */
+.theme-doc-version-badge {
+  display: none;
+}
+
+/* Reading an older or unreleased version: a slim tinted bar. */
+.theme-doc-version-banner {
+  margin-bottom: 1.5rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: var(--radii-xl);
+  background: var(--fj-warning-bg);
+  color: var(--colors-text-body);
+  font-size: var(--font-sizes-sm);
+  line-height: 1.5;
+}
+
+.theme-doc-version-banner a {
+  color: var(--colors-text-default);
+  font-weight: var(--font-weights-semibold);
+  text-decoration: underline;
+}
+
+/* Table of contents. */
+.theme-doc-toc-desktop {
+  padding-left: 0.5rem;
+}
+
+.theme-doc-toc-desktop::before {
+  display: block;
+  margin: 0 0 0.75rem;
+  color: var(--colors-text-default);
+  content: "On this page";
+  font-size: var(--font-sizes-xs);
+  font-weight: var(--font-weights-semibold);
+  letter-spacing: var(--letter-spacings-wide);
+  text-transform: uppercase;
+}
+
+.table-of-contents {
+  padding: 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.table-of-contents li {
+  margin: 0;
+}
+
+.table-of-contents ul {
+  padding-left: 0.75rem;
+}
+
+.table-of-contents__link {
+  display: block;
+  margin-left: -1px;
+  padding: 0.3rem 0 0.3rem 0.875rem;
+  border-left: 1px solid transparent;
+  color: var(--colors-text-muted);
+  transition:
+    color var(--durations-fast) ease,
+    border-color var(--durations-fast) ease;
+}
+
+.table-of-contents ul .table-of-contents__link {
+  padding-left: 0.875rem;
+}
+
+.table-of-contents__link:hover {
+  color: var(--colors-text-default);
+  text-decoration: none;
+}
+
+.table-of-contents__link--active {
+  border-left-color: var(--colors-text-default);
+  color: var(--colors-text-default);
+  font-weight: var(--font-weights-medium);
+}
+
+.table-of-contents__left-border {
+  border-left: 1px solid var(--colors-border-default);
+}
+
+/* The collapsed table of contents on narrow screens. */
+.theme-doc-toc-mobile {
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--colors-border-default);
+  border-radius: var(--radii-xl);
+  background: var(--colors-bg-surface);
+}
+
+.theme-doc-toc-mobile > button {
+  padding: 0.625rem 0.875rem;
+  color: var(--colors-text-default);
+  font-size: var(--font-sizes-sm);
+  font-weight: var(--font-weights-medium);
+}
+
+.theme-doc-toc-mobile .table-of-contents {
+  padding: 0 0.875rem 0.75rem;
+}
+
+/* Doc footer: edit link and dates. */
+.theme-doc-footer {
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--colors-border-default);
+}
+
+.theme-edit-this-page {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--colors-text-muted);
+  font-size: var(--font-sizes-sm);
+}
+
+.theme-edit-this-page:hover {
+  color: var(--colors-text-default);
+  text-decoration: none;
+}
+
+.theme-edit-this-page svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-right: 0 !important;
+}
+
+/* Previous / next. */
+.pagination-nav {
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.pagination-nav__link {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--colors-border-default);
+  border-radius: var(--radii-xl);
+  transition: border-color var(--durations-fast) ease;
+}
+
+.pagination-nav__link:hover {
+  border-color: var(--colors-border-strong);
+  text-decoration: none;
+}
+
+.pagination-nav__sublabel {
+  margin-bottom: 0.25rem;
+  color: var(--colors-text-muted);
+  font-size: var(--font-sizes-xs);
+  font-weight: var(--font-weights-medium);
+}
+
+.pagination-nav__label {
+  color: var(--colors-text-default);
+  font-size: 0.9375rem;
+  font-weight: var(--font-weights-medium);
+}
+
+.pagination-nav__link--prev .pagination-nav__label::before {
+  content: "← ";
+}
+
+.pagination-nav__link--next .pagination-nav__label::after {
+  content: " →";
+}
+
+/* Category pages (generated index): title, description, cards. */
+[class*="generatedIndexPage"] header h1 {
+  margin-bottom: 0.75rem;
+}
+
+[class*="generatedIndexPage"] header p {
+  color: var(--colors-text-soft);
+  font-size: 1.0625rem;
+}
+
+/* Back to top: clear of the cookie badge in the corner. */
+.theme-back-to-top-button {
+  right: 1.25rem;
+  bottom: 4.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--colors-border-default);
+  border-radius: var(--radii-full);
+  background-color: var(--colors-bg-surface);
+  box-shadow: none;
+}
+
+.theme-back-to-top-button::after {
+  background-color: var(--colors-text-soft);
+}
+
+.theme-back-to-top-button:hover {
+  background-color: var(--fj-hover-bg);
+}

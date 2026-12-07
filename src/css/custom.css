@@ -16,6 +16,13 @@
 /* Text, headings, links, lists, tables. */
 @import "./base.css";
 
+/* Navbar, sidebar, mobile menu, footer. */
+@import "./shell.css";
+@import "./navtabs.css";
+
+/* Doc page: section path, table of contents, prev/next. */
+@import "./doc.css";
+
 /* Callouts, tabs, cards, diagrams. */
 @import "./content.css";
 
