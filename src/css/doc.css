@@ -25,8 +25,147 @@
 /* Section path above the title: "How-to Guides / React & React Native".
    The home crumb and the current page are left out: the page names itself
    in its h1. */
-.theme-doc-breadcrumbs {
+.fj-doc-header {
+  display: flex;
+  min-height: 2rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   margin-bottom: 0.75rem;
+}
+
+.theme-doc-breadcrumbs {
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+/* Page actions (src/components/PageActions): a small split button. */
+.fj-page-actions {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  margin-left: auto;
+  border: 1px solid var(--colors-border-default);
+  border-radius: var(--radii-lg);
+  background: var(--colors-bg-surface);
+}
+
+.fj-page-actions__main,
+.fj-page-actions__toggle {
+  display: inline-flex;
+  height: 1.875rem;
+  align-items: center;
+  gap: 0.375rem;
+  border: 0;
+  background: transparent;
+  color: var(--colors-text-soft);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: var(--font-weights-medium);
+  transition:
+    background-color var(--durations-fast) ease,
+    color var(--durations-fast) ease;
+}
+
+.fj-page-actions__main {
+  padding: 0 0.625rem;
+  border-radius: calc(var(--radii-lg) - 1px) 0 0 calc(var(--radii-lg) - 1px);
+}
+
+.fj-page-actions__toggle {
+  padding: 0 0.4375rem;
+  border-left: 1px solid var(--colors-border-default);
+  border-radius: 0 calc(var(--radii-lg) - 1px) calc(var(--radii-lg) - 1px) 0;
+}
+
+.fj-page-actions__main:hover,
+.fj-page-actions__toggle:hover,
+.fj-page-actions__toggle[aria-expanded="true"] {
+  background: var(--fj-hover-bg);
+  color: var(--colors-text-default);
+}
+
+.fj-page-actions__menu {
+  position: absolute;
+  z-index: calc(var(--ifm-z-index-dropdown) + 1);
+  top: calc(100% + 0.375rem);
+  right: -1px;
+  display: flex;
+  width: 17rem;
+  flex-direction: column;
+  padding: 0.375rem;
+  border: 1px solid var(--colors-border-default);
+  border-radius: var(--radii-xl);
+  background: var(--colors-bg-surface);
+  box-shadow: 0 8px 24px var(--colors-alpha-ink-12);
+}
+
+.fj-page-actions__menu[hidden] {
+  display: none;
+}
+
+.fj-page-actions__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 0.5rem 0.625rem;
+  border: 0;
+  border-radius: var(--radii-lg);
+  background: transparent;
+  color: var(--colors-text-default);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+}
+
+.fj-page-actions__item:hover {
+  background: var(--fj-hover-bg);
+  color: var(--colors-text-default);
+  text-decoration: none;
+}
+
+.fj-page-actions__icon {
+  display: inline-flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--colors-border-default);
+  border-radius: var(--radii-md, 0.375rem);
+  color: var(--colors-text-soft);
+}
+
+.fj-page-actions__text {
+  display: flex;
+  flex-direction: column;
+}
+
+.fj-page-actions__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: var(--font-sizes-sm);
+  font-weight: var(--font-weights-medium);
+  line-height: 1.4;
+}
+
+.fj-page-actions__external {
+  color: var(--colors-text-muted);
+}
+
+.fj-page-actions__hint {
+  color: var(--colors-text-muted);
+  font-size: var(--font-sizes-xs);
+  line-height: 1.4;
+}
+
+@media (max-width: 640px) {
+  .fj-page-actions__main {
+    font-size: 0;
+    gap: 0;
+  }
 }
 
 .breadcrumbs {
@@ -49,6 +188,9 @@
 }
 
 .breadcrumbs__item:not(:last-child)::after {
+  display: inline;
+  width: auto;
+  height: auto;
   margin: 0;
   background: none;
   color: var(--colors-text-placeholder);
@@ -94,6 +236,16 @@ a.breadcrumbs__link:hover {
   color: var(--colors-text-body);
   font-size: var(--font-sizes-sm);
   line-height: 1.5;
+}
+
+/* Its two sentences run as one line of text (the second sits in a div with
+   Infima's !important top margin). */
+.theme-doc-version-banner > div {
+  display: contents;
+}
+
+.theme-doc-version-banner > div + div::before {
+  content: " ";
 }
 
 .theme-doc-version-banner a {

@@ -19,6 +19,7 @@ import { createRedirects } from "./redirects";
 import { sidebarItemsGenerator } from "./sidebars/generator";
 import { fishjamInkTheme } from "./src/shiki/fishjam-ink-theme";
 import { transformerCodeMeta } from "./src/shiki/transformer-code-meta";
+import markdownPages from "./src/plugins/markdown-pages";
 
 function isErrorFromUncheckedDocs(options: { meta?: { __raw?: string } }) {
   if (options.meta?.__raw?.includes("loc=")) {
@@ -219,9 +220,22 @@ const config: Config = {
         exactOnSingleWordQuery: "word",
       },
       insights: false,
+      translations: {
+        button: {
+          buttonText: "Search or ask AI",
+          buttonAriaLabel: "Search the docs or ask AI",
+        },
+      },
       askAi: {
         assistantId: "49fdf088-e614-4b89-86c2-da8c4b566260",
         agentStudio: true,
+        // Ask AI docks beside the page, opened from the button next to the
+        // search field or with Ctrl/Cmd+I.
+        sidePanel: {
+          variant: "inline",
+          side: "right",
+          keyboardShortcuts: { "Ctrl/Cmd+I": true },
+        },
       },
     },
     footer: {
@@ -290,6 +304,8 @@ const config: Config = {
   plugins: [
     ["@docusaurus/plugin-client-redirects", { createRedirects }],
     "@docsearch/docusaurus-adapter",
+    // A .md copy of every page, for the page actions and for agents.
+    markdownPages,
     [
       "@scalar/docusaurus",
       {
