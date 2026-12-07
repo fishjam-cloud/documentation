@@ -32,6 +32,9 @@
 /* The docs' home page and the 404 page. */
 @import "./landing.css";
 
+/* The SDK reference pages written by TypeDoc. */
+@import "./api.css";
+
 /* Classes used in the content of older versions. */
 @import "./legacy.css";
 

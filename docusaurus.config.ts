@@ -1,7 +1,6 @@
 import type { Config } from "@docusaurus/types";
 import type * as Preset from "@docusaurus/preset-classic";
 import type { UserThemeConfig as DocSearchThemeConfig } from "@docsearch/docusaurus-adapter";
-import type { ScalarOptions } from "@scalar/docusaurus";
 import { BundledLanguage, bundledLanguages } from "shiki";
 import type { MDXPlugin } from "@docusaurus/mdx-loader";
 import rehypeShiki, { RehypeShikiOptions } from "@shikijs/rehype";
@@ -20,6 +19,9 @@ import { sidebarItemsGenerator } from "./sidebars/generator";
 import { fishjamInkTheme } from "./src/shiki/fishjam-ink-theme";
 import { transformerCodeMeta } from "./src/shiki/transformer-code-meta";
 import markdownPages from "./src/plugins/markdown-pages";
+import scalarPages, {
+  type ScalarPageOptions,
+} from "./src/plugins/scalar-pages";
 
 function isErrorFromUncheckedDocs(options: { meta?: { __raw?: string } }) {
   if (options.meta?.__raw?.includes("loc=")) {
@@ -152,6 +154,7 @@ const config: Config = {
             [require("@docusaurus/remark-plugin-npm2yarn"), { sync: true }],
             require("./src/remark/mark-code-tabs.mjs"),
             require("./src/remark/inject-file-path.mjs"),
+            require("./src/remark/typedoc-pages.mjs"),
           ],
           sidebarItemsGenerator,
         },
@@ -306,12 +309,13 @@ const config: Config = {
     "@docsearch/docusaurus-adapter",
     // A .md copy of every page, for the page actions and for agents.
     markdownPages,
+    // The REST references, rendered by Scalar.
     [
-      "@scalar/docusaurus",
+      scalarPages,
       {
-        label: "Server REST API",
+        id: "server-api",
+        title: "Server REST API",
         route: "/api/rest",
-        showNavLink: false,
         configuration: {
           sources: [
             {
@@ -338,15 +342,14 @@ const config: Config = {
             preferredSecurityScheme: "management_token",
           },
         },
-      } as ScalarOptions,
+      } satisfies ScalarPageOptions,
     ],
     [
-      "@scalar/docusaurus",
+      scalarPages,
       {
         id: "composition-api",
-        label: "Composition API",
+        title: "Composition API",
         route: "/api/compositions",
-        showNavLink: false,
         configuration: {
           url: "/docs/api/composition-openapi.json",
           hideSearch: true,
@@ -356,15 +359,14 @@ const config: Config = {
             preferredSecurityScheme: "BearerAuth",
           },
         },
-      } as ScalarOptions,
+      } satisfies ScalarPageOptions,
     ],
     [
-      "@scalar/docusaurus",
+      scalarPages,
       {
         id: "insights-api",
-        label: "Insights API",
+        title: "Insights API",
         route: "/api/insights",
-        showNavLink: false,
         configuration: {
           url: "/docs/api/insights-openapi.json",
           hideSearch: true,
@@ -374,7 +376,7 @@ const config: Config = {
             preferredSecurityScheme: "ManagementTokenAuth",
           },
         },
-      } as ScalarOptions,
+      } satisfies ScalarPageOptions,
     ],
     [
       "docusaurus-plugin-typedoc",

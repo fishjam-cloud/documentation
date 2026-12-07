@@ -119,9 +119,27 @@ function restApiGroup(docs: NormalizedSidebarItem[]): NormalizedSidebarItem {
     className: "fj-sidebar-group",
     items: [
       ...docs.map((doc) => ({ ...doc, label: "Overview" })),
-      { type: "link", label: "Server API", href: "/api/rest" },
-      { type: "link", label: "Composition API", href: "/api/compositions" },
-      { type: "link", label: "Insights API", href: "/api/insights" },
+      {
+        type: "link",
+        label: "Server API",
+        href: "/api/rest",
+        description: "Rooms, peers, livestreams and recordings over HTTP.",
+        customProps: { icon: "api" },
+      },
+      {
+        type: "link",
+        label: "Composition API",
+        href: "/api/compositions",
+        description: "Real-time video compositing: inputs, outputs, renderers.",
+        customProps: { icon: "api" },
+      },
+      {
+        type: "link",
+        label: "Insights API",
+        href: "/api/insights",
+        description: "Rooms of the last 60 days and the issues of their peers.",
+        customProps: { icon: "api" },
+      },
     ],
   };
 }
