@@ -243,6 +243,12 @@ section.row:has(> article > .theme-doc-card-container) > article {
   height: auto;
 }
 
+/* The architecture drawing brings its own white ground: rounded like the
+   panels around it. */
+.markdown img[src*="architecture"] {
+  border-radius: var(--radii-xl);
+}
+
 /* <Steps> (src/components/Steps): numbered markers on a line. */
 .fj-steps {
   --fj-step-size: 1.75rem;

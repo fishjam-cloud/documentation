@@ -1,16 +1,22 @@
 /* "Build with AI": an ink band, like the code cards, with the install
    command ready to copy. */
 .callout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 1.5rem 2.5rem;
   margin: 3rem 0;
   padding: 2rem 2.25rem;
   border: 1px solid var(--fj-code-border);
   border-radius: var(--radii-2xl);
   background: var(--fj-code-bg);
   color: var(--colors-fishjam-grey-30);
+  container-type: inline-size;
+}
+
+/* Text and command side by side when the band is wide enough, whatever
+   the page around it (full-width home page or a doc column). */
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.5rem 2.5rem;
 }
 
 .body {
@@ -128,10 +134,9 @@
   transition: transform var(--durations-fast) ease;
 }
 
-@media (max-width: 860px) {
-  .callout {
+@container (max-width: 46rem) {
+  .inner {
     grid-template-columns: 1fr;
-    padding: 1.5rem 1.25rem;
   }
 
   .heading {
@@ -144,5 +149,11 @@
 
   .commandText {
     flex: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .callout {
+    padding: 1.5rem 1.25rem;
   }
 }

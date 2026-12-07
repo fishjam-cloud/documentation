@@ -175,9 +175,12 @@ const config: Config = {
 
   themeConfig: {
     image: "img/og/docs.png",
+    // Light by default, dark when the system asks for it; the navbar
+    // switch overrides both.
     colorMode: {
       defaultMode: "light",
-      disableSwitch: true,
+      respectPrefersColorScheme: true,
+      disableSwitch: false,
     },
     navbar: {
       title: "Docs",
