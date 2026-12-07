@@ -1,0 +1,223 @@
+/* Blocks inside a doc: callouts, tabs, cards, diagrams. */
+
+/* Callouts (:::note, :::tip, :::info, :::warning, :::danger and friends):
+   a tinted panel without a border, the kind told by its tint and a small
+   heading with an icon. Docusaurus renders
+   .theme-admonition.theme-admonition-<type>.alert.alert--<infima kind>. */
+.theme-admonition {
+  --fj-callout-bg: var(--fj-note-bg);
+  --fj-callout-accent: var(--fj-note-accent);
+
+  margin: 0 0 1.5rem;
+  padding: 1rem 1.25rem;
+  border: 0;
+  border-radius: var(--radii-xl);
+  background: var(--fj-callout-bg);
+  box-shadow: none;
+  color: var(--colors-text-body);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+.theme-admonition.alert--info,
+.theme-admonition-important {
+  --fj-callout-bg: var(--fj-info-bg);
+  --fj-callout-accent: var(--fj-info-accent);
+}
+
+.theme-admonition.alert--success {
+  --fj-callout-bg: var(--fj-tip-bg);
+  --fj-callout-accent: var(--fj-tip-accent);
+}
+
+.theme-admonition.alert--warning {
+  --fj-callout-bg: var(--fj-warning-bg);
+  --fj-callout-accent: var(--fj-warning-accent);
+}
+
+.theme-admonition.alert--danger {
+  --fj-callout-bg: var(--fj-danger-bg);
+  --fj-callout-accent: var(--fj-danger-accent);
+}
+
+.theme-admonition > div:first-child:not(:last-child) {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.375rem;
+  color: var(--fj-callout-accent);
+  font-family: var(--fonts-body);
+  font-size: 0.8125rem;
+  font-weight: var(--font-weights-semibold);
+  letter-spacing: var(--letter-spacings-wide);
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.theme-admonition > div:first-child span {
+  display: inline-flex;
+  margin: 0;
+}
+
+.theme-admonition > div:first-child svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: currentColor;
+}
+
+.theme-admonition a {
+  color: var(--colors-text-default);
+  text-decoration-color: var(--fj-link-underline);
+}
+
+.theme-admonition :not(pre) > code {
+  border-color: color-mix(in srgb, currentColor 14%, transparent);
+  background: color-mix(in srgb, var(--colors-bg-surface) 70%, transparent);
+}
+
+.theme-admonition > div:last-child > :last-child {
+  margin-bottom: 0;
+}
+
+/* Tabs that switch between prose (platforms, frameworks). Tabs that hold
+   only code are restyled with the code card, in code.css. */
+.tabs-container {
+  margin-bottom: 1.5rem;
+}
+
+.tabs {
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--colors-border-default);
+  font-weight: var(--font-weights-medium);
+}
+
+.tabs__item {
+  margin-bottom: -1px;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: var(--radii-lg) var(--radii-lg) 0 0;
+  color: var(--colors-text-muted);
+  font-size: 0.9375rem;
+  transition:
+    color var(--durations-fast) ease,
+    background-color var(--durations-fast) ease;
+}
+
+.tabs__item:hover {
+  background: var(--fj-hover-bg);
+  color: var(--colors-text-default);
+}
+
+.tabs__item--active {
+  border-bottom-color: var(--colors-text-default);
+  color: var(--colors-text-default);
+}
+
+.tabs__item--active:hover {
+  background: transparent;
+}
+
+.tabs-container > .margin-top--md {
+  margin-top: 1.25rem !important;
+}
+
+/* Cards of the category pages and DocCardList: borderless-on-tint, hairline
+   on white, an icon tile, no shadow. */
+.theme-doc-card-container {
+  --ifm-link-color: var(--colors-text-default);
+  --ifm-link-hover-color: var(--colors-text-default);
+  --ifm-link-hover-decoration: none;
+
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 1.25rem !important;
+  border: 1px solid var(--fj-card-border);
+  border-radius: var(--radii-2xl);
+  background: var(--fj-card-bg);
+  box-shadow: none;
+  transition: border-color var(--durations-fast) ease;
+}
+
+.theme-doc-card-container:hover {
+  border-color: var(--fj-card-hover-border);
+  box-shadow: none;
+}
+
+.theme-doc-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 0.25rem;
+  color: var(--colors-text-default);
+  font-size: 1.0625rem;
+  font-weight: var(--font-weights-medium);
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+
+.theme-doc-card-icon {
+  display: inline-flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radii-lg);
+  background: var(--fj-tile-bg);
+  color: var(--fj-tile-fg);
+  font-size: 1.125rem;
+}
+
+.theme-doc-card-icon svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.theme-doc-card-description {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: var(--colors-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+
+/* Docusaurus lays the cards out in Infima columns of two. */
+.theme-doc-card-container + * {
+  margin-top: 0;
+}
+
+article .row > .col > .theme-doc-card-container,
+section.row > article > .theme-doc-card-container {
+  margin-bottom: 0;
+}
+
+section.row:has(> article > .theme-doc-card-container) {
+  row-gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+section.row:has(> article > .theme-doc-card-container) > article {
+  margin-bottom: 0 !important;
+}
+
+/* Mermaid diagrams sit on a quiet panel. */
+.docusaurus-mermaid-container {
+  margin: 0 0 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--colors-border-default);
+  border-radius: var(--radii-xl);
+  background: var(--colors-bg-surface);
+  text-align: center;
+}
+
+.docusaurus-mermaid-container svg {
+  max-width: 100%;
+  height: auto;
+}

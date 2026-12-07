@@ -1,0 +1,308 @@
+/* Page-wide basics: text rendering, focus, selection, and the reading type of
+   a doc page (headings, paragraphs, links, lists, tables, inline code). */
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scroll-padding-top: calc(var(--ifm-navbar-height) + 1rem);
+}
+
+body {
+  color: var(--colors-text-body);
+  font-feature-settings: "ss01" off;
+}
+
+/* The one focus ring of the design system, everywhere. */
+:focus-visible {
+  outline: 2px solid var(--colors-interactive-focus-ring);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--colors-fishjam-blue-30);
+  color: var(--colors-fishjam-almost-black);
+}
+
+[data-theme="dark"] ::selection {
+  background: color-mix(
+    in srgb,
+    var(--colors-fishjam-blue-40) 45%,
+    transparent
+  );
+  color: var(--colors-white);
+}
+
+/* Headings: DM Sans medium, tight tracking on the large sizes. Infima sets
+   the h1-h3 sizes on .markdown children themselves, so the sizes are set
+   on the same selectors here. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: var(--font-weights-medium);
+  letter-spacing: var(--letter-spacings-tight);
+  text-wrap: balance;
+}
+
+.markdown h1:first-child,
+.markdown header h1 {
+  --ifm-h1-font-size: 2.5rem;
+
+  margin-bottom: 1rem;
+  font-size: var(--ifm-h1-font-size);
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+}
+
+.markdown > h2 {
+  --ifm-h2-font-size: 1.625rem;
+
+  margin-top: 3rem;
+  margin-bottom: 1rem;
+  letter-spacing: -0.015em;
+}
+
+.markdown > h3 {
+  --ifm-h3-font-size: 1.25rem;
+
+  margin-top: 2.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.markdown > h4,
+.markdown > h5,
+.markdown > h6 {
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+  font-weight: var(--font-weights-semibold);
+  letter-spacing: 0;
+}
+
+.markdown h2 + h3,
+.markdown h3 + h4 {
+  margin-top: 1rem;
+}
+
+@media (max-width: 996px) {
+  .markdown h1:first-child,
+  .markdown header h1 {
+    --ifm-h1-font-size: 2rem;
+  }
+
+  .markdown > h2 {
+    --ifm-h2-font-size: 1.4375rem;
+  }
+
+  .markdown > h3 {
+    --ifm-h3-font-size: 1.1875rem;
+  }
+}
+
+/* Hash links next to headings: quiet until the heading is hovered. */
+.hash-link {
+  color: var(--colors-text-placeholder);
+  opacity: 0;
+  transition: opacity var(--durations-fast) ease;
+}
+
+*:hover > .hash-link,
+.hash-link:focus-visible {
+  opacity: 1;
+}
+
+.hash-link:hover {
+  color: var(--colors-text-link);
+  text-decoration: none;
+}
+
+/* Paragraphs and emphasis. */
+.markdown {
+  --ifm-leading: 1.25rem;
+}
+
+.markdown > p,
+.markdown > ul,
+.markdown > ol {
+  margin-bottom: var(--ifm-paragraph-margin-bottom);
+}
+
+.markdown strong {
+  color: var(--colors-text-default);
+  font-weight: var(--font-weights-semibold);
+}
+
+/* Links in text: the link colour and an underline, since the link colour is
+   close to the text colour. Docusaurus gives a Markdown link an empty class
+   attribute; links with a class of their own (cards, buttons) are left
+   alone. */
+.markdown a:is(:not([class]), [class=""]) {
+  text-decoration: underline;
+  text-decoration-color: var(--fj-link-underline);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition:
+    color var(--durations-fast) ease,
+    text-decoration-color var(--durations-fast) ease;
+}
+
+.markdown a:is(:not([class]), [class=""]):hover {
+  text-decoration-color: currentColor;
+}
+
+.markdown a code {
+  color: inherit;
+}
+
+/* Lists, with coral markers as on fishjam.io. */
+.markdown ul,
+.markdown ol {
+  padding-left: 1.5rem;
+}
+
+.markdown ul > li::marker {
+  color: var(--colors-fishjam-orange-60);
+}
+
+.markdown ol > li::marker {
+  color: var(--colors-text-muted);
+  font-weight: var(--font-weights-medium);
+}
+
+.markdown li > ul,
+.markdown li > ol {
+  margin-top: var(--ifm-list-item-margin);
+}
+
+/* Inline code: a small warm chip. */
+:not(pre) > code {
+  padding: var(--ifm-code-padding-vertical) var(--ifm-code-padding-horizontal);
+  border: 1px solid var(--fj-code-inline-border);
+  border-radius: var(--ifm-code-border-radius);
+  background: var(--fj-code-inline-bg);
+  color: var(--fj-code-inline-fg);
+  font-size: var(--ifm-code-font-size);
+  vertical-align: baseline;
+  word-break: break-word;
+}
+
+h1 code,
+h2 code,
+h3 code,
+h4 code {
+  font-size: 0.85em;
+}
+
+/* Rules, quotes, keyboard keys. */
+hr {
+  margin: 2.5rem 0;
+}
+
+blockquote {
+  margin: 0 0 var(--ifm-paragraph-margin-bottom);
+  padding: 0.125rem 0 0.125rem 1rem;
+  border-left: 2px solid var(--ifm-blockquote-border-color);
+  color: var(--ifm-blockquote-color);
+}
+
+kbd {
+  padding: 0.1em 0.4em;
+  border: 1px solid var(--colors-border-emphasis);
+  border-bottom-width: 2px;
+  border-radius: var(--radii-sm);
+  background: var(--colors-bg-surface);
+  box-shadow: none;
+  color: var(--colors-text-default);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.8em;
+}
+
+/* Tables: hairlines between rows, a quiet header, sideways scroll on narrow
+   screens (Infima makes a table a scrolling block). */
+.markdown table {
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--colors-border-default);
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: var(--radii-xl);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.markdown table thead tr {
+  border-bottom: 0;
+  background: var(--ifm-table-head-background);
+}
+
+.markdown table th {
+  font-size: 0.8125rem;
+  letter-spacing: 0.01em;
+  text-align: left;
+}
+
+.markdown table th,
+.markdown table td {
+  padding: 0.625rem 0.875rem;
+  border: 0;
+  border-bottom: 1px solid var(--colors-border-default);
+}
+
+.markdown table tr {
+  border: 0;
+  background: transparent;
+}
+
+.markdown table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.markdown table thead th:first-child {
+  border-top-left-radius: var(--radii-xl);
+}
+
+.markdown table thead th:last-child {
+  border-top-right-radius: var(--radii-xl);
+}
+
+.markdown table td code {
+  white-space: nowrap;
+}
+
+/* Images and video in docs. */
+.markdown img,
+.markdown video {
+  border-radius: var(--radii-xl);
+}
+
+/* Details / summary. */
+.markdown details {
+  --docusaurus-details-decoration-color: var(--colors-text-muted);
+
+  margin: 0 0 var(--ifm-paragraph-margin-bottom);
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--colors-border-default);
+  border-radius: var(--radii-xl);
+  background: var(--colors-bg-surface);
+  box-shadow: none;
+  color: var(--colors-text-body);
+}
+
+.markdown details > summary {
+  color: var(--colors-text-default);
+  font-weight: var(--font-weights-medium);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

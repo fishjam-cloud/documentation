@@ -1,0 +1,22 @@
+/* Algolia DocSearch: the search button, the modal and the Ask AI panel. */
+
+/* Ask AI side panel: the colours Docusaurus would otherwise turn transparent. */
+.DocSearch-Sidepanel-Container {
+  --docsearch-sidepanel-primary: var(--ifm-color-primary);
+  --docsearch-sidepanel-primary-dark: var(--ifm-color-primary-dark);
+  --docsearch-sidepanel-primary-disabled: var(--ifm-color-primary-lightest);
+  --docsearch-sidepanel-white: var(--colors-white);
+}
+
+/* Floating trigger button, clear of the cookie button in the corner. */
+.DocSearch-SidepanelButton.floating {
+  right: 5rem;
+  background: var(--colors-interactive-primary);
+  color: var(--colors-text-inverse);
+}
+
+@media screen and (min-width: 769px) {
+  .DocSearch-SidepanelButton.floating {
+    right: 4.5rem;
+  }
+}

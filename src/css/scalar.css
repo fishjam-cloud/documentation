@@ -1,0 +1,26 @@
+/* The Scalar API reference (/api/rest, /api/compositions, /api/insights). */
+
+/* Align the Scalar API reference typography with the rest of the docs. */
+:root {
+  --scalar-font-size-1: var(--ifm-h3-font-size);
+  --scalar-font-size-2: var(--ifm-h4-font-size);
+  --scalar-font-size-3: 0.9375rem;
+  --scalar-font-size-4: 0.9rem;
+  --scalar-font-size-5: 0.85rem;
+  --scalar-font-size-6: 0.8rem;
+  --scalar-font-size-7: 0.75rem;
+
+  --scalar-paragraph: 0.9375rem;
+  --scalar-small: 0.9rem;
+  --scalar-mini: 0.75rem;
+
+  --scalar-heading-1: var(--ifm-h1-font-size);
+  --scalar-heading-2: var(--ifm-h2-font-size);
+  --scalar-heading-3: var(--ifm-h3-font-size);
+  --scalar-heading-4: var(--ifm-h4-font-size);
+  --scalar-heading-5: var(--ifm-h5-font-size);
+  --scalar-heading-6: var(--ifm-h6-font-size);
+
+  --scalar-font: var(--ifm-font-family-base);
+  --scalar-font-code: var(--ifm-font-family-monospace);
+}

@@ -1,0 +1,45 @@
+/* Classes written into the content of the docs, current and versioned.
+   Older versions keep using them, so they stay even where the current docs
+   have moved on. */
+
+/* Platform badges after a heading: <span className="badge badge--mobile">.
+   Drawn as the design system's tags. */
+.markdown .badge {
+  display: inline-flex;
+  height: 1.375rem;
+  align-items: center;
+  margin-left: 0.5rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: var(--radii-full);
+  font-size: var(--font-sizes-xs);
+  font-weight: var(--font-weights-bold);
+  letter-spacing: var(--letter-spacings-wide);
+  line-height: 1;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.markdown :is(h1, h2, h3) .badge {
+  position: relative;
+  top: -0.1em;
+  margin-left: 0.75rem;
+  font-size: 0.75rem;
+  letter-spacing: var(--letter-spacings-wide);
+}
+
+.badge--web {
+  background-color: var(--fj-tag-web-bg);
+  color: var(--fj-tag-fg);
+}
+
+.badge--mobile {
+  background-color: var(--fj-tag-mobile-bg);
+  color: var(--fj-tag-fg);
+}
+
+/* Smaller tabs, for a second row of tabs inside a tab. */
+.smalltabs .tabs__item {
+  padding: 0.25rem 0.625rem;
+  font-size: var(--font-sizes-sm);
+}
