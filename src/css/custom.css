@@ -29,6 +29,9 @@
 /* Code blocks. */
 @import "./code.css";
 
+/* The docs' home page and the 404 page. */
+@import "./landing.css";
+
 /* Classes used in the content of older versions. */
 @import "./legacy.css";
 

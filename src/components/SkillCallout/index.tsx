@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import Link from "@docusaurus/Link";
+import Icon from "@site/src/components/Icon";
 import { useVersionedLink } from "@site/src/hooks/useVersionedLink";
 import styles from "./index.module.css";
 
@@ -23,7 +24,10 @@ export default function SkillCallout() {
   return (
     <aside className={styles.callout}>
       <div className={styles.body}>
-        <p className={styles.eyebrow}>✨ Build with AI</p>
+        <p className={styles.eyebrow}>
+          <Icon name="sparkles" size={16} />
+          Build with AI
+        </p>
         <p className={styles.heading}>
           Your coding assistant, fluent in Fishjam
         </p>
@@ -43,13 +47,15 @@ export default function SkillCallout() {
             type="button"
             className={styles.copyButton}
             onClick={copy}
-            aria-label="Copy install command"
+            aria-label={copied ? "Copied" : "Copy install command"}
           >
+            <Icon name={copied ? "check" : "copy"} size={15} />
             {copied ? "Copied" : "Copy"}
           </button>
         </div>
         <Link className={styles.learnMore} href={skillHref}>
-          Learn about the Fishjam Skill →
+          Learn about the Fishjam Skill
+          <Icon name="arrowRight" size={16} />
         </Link>
       </div>
     </aside>

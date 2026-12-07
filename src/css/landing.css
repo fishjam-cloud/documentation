@@ -1,0 +1,292 @@
+/* The docs' home page (a doc with `landing: true`, see
+   src/theme/DocItem/Layout and src/components/Landing). */
+
+.fj-landing {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding-bottom: 2rem;
+}
+
+.fj-landing .theme-doc-markdown {
+  max-width: none;
+}
+
+.fj-landing .markdown > h2 {
+  margin-top: 3.5rem;
+  font-size: 1.5rem;
+}
+
+.fj-landing .markdown > h2 + p {
+  max-width: 40rem;
+  margin-top: -0.25rem;
+  color: var(--colors-text-muted);
+}
+
+.fj-landing .markdown > p:last-child {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--colors-border-default);
+  color: var(--colors-text-soft);
+  font-size: 0.9375rem;
+}
+
+@media (min-width: 997px) {
+  .fj-landing {
+    padding-top: 0.5rem;
+  }
+}
+
+/* Hero: a cream panel with the koi swimming over two waves. */
+.fj-hero {
+  --fj-hero-wave-back: var(--colors-fishjam-blue-25);
+  --fj-hero-wave-front: var(--colors-fishjam-blue-30);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 2rem;
+  margin-bottom: 1rem;
+  padding: 3.25rem 3.5rem 5.5rem;
+  overflow: hidden;
+  border: 1px solid var(--fj-chrome-border);
+  border-radius: var(--radii-3xl, 1.5rem);
+  background: var(--fj-chrome-bg);
+}
+
+.fj-hero__text {
+  position: relative;
+  z-index: 1;
+}
+
+.fj-hero__text h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2.25rem, 4vw, 3.25rem);
+  font-weight: var(--font-weights-medium);
+  letter-spacing: var(--letter-spacings-tighter);
+  line-height: 1.05;
+}
+
+.fj-hero__text h1 .hash-link {
+  display: none;
+}
+
+.fj-hero__text > p {
+  max-width: 32rem;
+  margin-bottom: 1.75rem;
+  color: var(--colors-text-soft);
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.fj-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.fj-hero__action {
+  display: inline-flex;
+  height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 1.25rem;
+  border: 1px solid transparent;
+  border-radius: var(--radii-full);
+  font-size: 0.9375rem;
+  font-weight: var(--font-weights-medium);
+  transition:
+    background-color var(--durations-fast) ease,
+    border-color var(--durations-fast) ease;
+}
+
+.markdown .fj-hero__action {
+  text-decoration: none;
+}
+
+.fj-hero__action > p {
+  margin: 0;
+}
+
+.fj-hero__action--primary {
+  background: var(--colors-interactive-primary);
+  color: var(--colors-text-inverse);
+}
+
+.fj-hero__action--primary:hover {
+  background: var(--colors-interactive-primary-hover);
+  color: var(--colors-text-inverse);
+}
+
+.fj-hero__action--secondary {
+  border-color: var(--colors-border-brand);
+  background: transparent;
+  color: var(--colors-text-default);
+}
+
+.fj-hero__action--secondary:hover {
+  background: var(--fj-chrome-hover-bg);
+  color: var(--colors-text-default);
+}
+
+.fj-hero__art {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.fj-hero__art img {
+  width: min(100%, 20rem);
+  height: auto;
+  border-radius: 0;
+  animation: fj-swim 7s ease-in-out infinite;
+  cursor: default;
+}
+
+@keyframes fj-swim {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+
+  50% {
+    transform: translateY(-8px) rotate(-2deg);
+  }
+}
+
+.fj-hero__waves {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 4.5rem;
+}
+
+.fj-hero__wave--back {
+  fill: var(--fj-hero-wave-back);
+}
+
+.fj-hero__wave--front {
+  fill: var(--fj-hero-wave-front);
+}
+
+[data-theme="dark"] .fj-hero {
+  --fj-hero-wave-back: color-mix(
+    in srgb,
+    var(--colors-fishjam-blue-80) 55%,
+    var(--colors-fishjam-grey-100)
+  );
+  --fj-hero-wave-front: var(--colors-fishjam-blue-80);
+}
+
+@media (max-width: 996px) {
+  .fj-hero {
+    grid-template-columns: 1fr;
+    padding: 2.25rem 1.5rem 5rem;
+  }
+
+  .fj-hero__art {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fj-hero__art img {
+    animation: none;
+  }
+}
+
+/* The quick-start chooser and the other card rows. */
+.fj-landing .fj-cards-wrap {
+  margin-top: 1.25rem;
+}
+
+.fj-landing .fj-card {
+  padding: 1.125rem 1.25rem 1.25rem;
+}
+
+/* 404 (src/theme/NotFound/Content). */
+.fj-not-found {
+  display: flex;
+  max-width: 40rem;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 auto;
+  padding: 4rem 1.5rem 5rem;
+  text-align: center;
+}
+
+.fj-not-found__art {
+  width: min(70vw, 15rem);
+  height: auto;
+  margin-bottom: 1.5rem;
+  animation: fj-swim 7s ease-in-out infinite;
+}
+
+.fj-not-found__code {
+  margin: 0 0 0.25rem;
+  color: var(--colors-text-muted);
+  font-size: var(--font-sizes-sm);
+  font-weight: var(--font-weights-semibold);
+  letter-spacing: var(--letter-spacings-wide);
+}
+
+.fj-not-found__title {
+  margin: 0 0 0.75rem;
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: var(--font-weights-medium);
+  letter-spacing: var(--letter-spacings-tighter);
+}
+
+.fj-not-found__text {
+  max-width: 28rem;
+  margin: 0 0 1.75rem;
+  color: var(--colors-text-soft);
+}
+
+.fj-not-found__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 2.5rem;
+}
+
+.fj-not-found__actions button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.fj-not-found__sections {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--colors-border-default);
+}
+
+.fj-not-found__section {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--radii-full);
+  color: var(--colors-text-soft);
+  font-size: var(--font-sizes-sm);
+  font-weight: var(--font-weights-medium);
+}
+
+.fj-not-found__section:hover {
+  background: var(--fj-hover-bg);
+  color: var(--colors-text-default);
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fj-not-found__art {
+    animation: none;
+  }
+}

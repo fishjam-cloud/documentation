@@ -23,10 +23,14 @@ export function Cards({
   cols = 2,
 }: {
   children: ReactNode;
-  cols?: 1 | 2 | 3;
+  cols?: 1 | 2 | 3 | 4;
 }): ReactNode {
+  // The wrapper is the size container: `cols` is the most columns the grid
+  // shows, and it steps down as the column it sits in gets narrower.
   return (
-    <div className={clsx("fj-cards", `fj-cards--${cols}`)}>{children}</div>
+    <div className="fj-cards-wrap">
+      <div className={clsx("fj-cards", `fj-cards--${cols}`)}>{children}</div>
+    </div>
   );
 }
 

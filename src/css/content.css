@@ -312,22 +312,35 @@ section.row:has(> article > .theme-doc-card-container) > article {
 }
 
 /* <Cards> and <Card> (src/components/Cards). */
+.fj-cards-wrap {
+  margin: 0 0 1.75rem;
+  container-type: inline-size;
+}
+
 .fj-cards {
   display: grid;
   gap: 1rem;
-  margin: 0 0 1.75rem;
-}
-
-.fj-cards--1 {
   grid-template-columns: 1fr;
 }
 
-.fj-cards--2 {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+@container (min-width: 32rem) {
+  .fj-cards--2,
+  .fj-cards--3,
+  .fj-cards--4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
-.fj-cards--3 {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+@container (min-width: 44rem) {
+  .fj-cards--3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@container (min-width: 54rem) {
+  .fj-cards--4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .fj-card {
