@@ -107,6 +107,96 @@ Note that for development purposes, you can [use the Sandbox API to generate a v
   </TabItem>
 </Tabs>
 
+### Signing viewer tokens on your backend
+
+Each call to `createLivestreamViewerToken` is a request to Fishjam.
+When many viewers join at once, your backend can sign viewer tokens itself, with your own signing key.
+
+First, create a signing key once.
+Fishjam returns its private key only in this response, so store the key's ID and private key as secrets of your backend.
+
+<Tabs groupId="language">
+  <TabItem value="ts" label="Typescript">
+
+    ```ts
+    const fishjamId = '';
+    const managementToken = '';
+
+    // ---cut---
+    import { FishjamClient } from '@fishjam-cloud/js-server-sdk';
+
+    const fishjamClient = new FishjamClient({
+      fishjamId,
+      managementToken,
+    });
+
+    const { id, privateKey } = await fishjamClient.createSigningKey({ name: 'my-backend' }); // [!code highlight]
+    ```
+
+  </TabItem>
+
+  <TabItem value="python" label="Python">
+
+    ```python
+    from fishjam import FishjamClient
+
+    fishjam_client = FishjamClient(
+      fishjam_id=fishjam_id,
+      management_token=management_token,
+    )
+
+    signing_key = fishjam_client.create_signing_key(name="my-backend") # [!code highlight]
+    ```
+
+  </TabItem>
+</Tabs>
+
+Then sign a token for each viewer, without a request to Fishjam:
+
+<Tabs groupId="language">
+  <TabItem value="ts" label="Typescript">
+
+    ```ts
+    import type { RoomId } from '@fishjam-cloud/js-server-sdk';
+    const privateRoom = { id: '' as RoomId };
+
+    // ---cut---
+    import { signViewerToken, type SigningKeyId } from '@fishjam-cloud/js-server-sdk';
+
+    const viewerToken = signViewerToken( // [!code highlight]
+      { id: process.env.SIGNING_KEY_ID as SigningKeyId, privateKey: process.env.SIGNING_KEY_PRIVATE_KEY! },
+      { roomId: privateRoom.id },
+    );
+    ```
+
+  </TabItem>
+
+  <TabItem value="python" label="Python">
+
+    ```python
+    import os
+
+    from fishjam import sign_viewer_token
+
+    viewer_token = sign_viewer_token( # [!code highlight]
+      os.environ["SIGNING_KEY_ID"],
+      os.environ["SIGNING_KEY_PRIVATE_KEY"],
+      private_room.id,
+    )
+    ```
+
+  </TabItem>
+</Tabs>
+
+A signed token is valid for 24 hours and gets a random viewer ID.
+You can change both with the `expiresIn` and `viewerId` options (`expires_in` and `viewer_id` in Python).
+A viewer that connects with an ID that already watches the livestream replaces the previous connection.
+
+:::warning
+Signed viewer tokens can't be revoked: they stay valid until they expire, even if you delete the viewer.
+Deleting the signing key stops new viewers from connecting with its tokens, while connected viewers keep watching.
+:::
+
 ### Connecting to a private room
 
 Once you've created a viewer token, you can connect to a room using the Fishjam client SDKs (examples below), or alternatively you can use [WHEP](../how-to/backend/whip-whep#private-livestreams).
