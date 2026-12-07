@@ -1,0 +1,428 @@
+/* Code blocks: the Fishjam code card (src/theme/MDXComponents/Pre.tsx),
+   highlighted at build time by Shiki with src/shiki/fishjam-ink-theme.ts.
+   Ink in both colour modes; in dark mode a step lighter than the page,
+   with a visible edge. */
+
+:root {
+  --fj-code-bg: var(--colors-fishjam-almost-black);
+  --fj-code-border: var(--colors-fishjam-almost-black);
+  --fj-code-divider: color-mix(in srgb, var(--colors-white) 9%, transparent);
+  --fj-code-chrome-fg: var(--colors-fishjam-grey-60);
+  --fj-code-chrome-hover-bg: color-mix(
+    in srgb,
+    var(--colors-white) 8%,
+    transparent
+  );
+  --fj-code-font-size: 0.84375rem;
+  --fj-code-line-height: 1.7;
+  --fj-code-pad-x: 1.25rem;
+  --fj-code-header: 2.5rem;
+  --fj-code-highlight: color-mix(
+    in srgb,
+    var(--colors-fishjam-blue-40) 16%,
+    transparent
+  );
+  --fj-code-highlight-bar: var(--colors-fishjam-blue-40);
+  --fj-code-add-bg: color-mix(
+    in srgb,
+    var(--colors-fishjam-chart-publisher) 22%,
+    transparent
+  );
+  --fj-code-add: color-mix(
+    in srgb,
+    var(--colors-fishjam-chart-publisher) 55%,
+    var(--colors-white)
+  );
+  --fj-code-remove-bg: color-mix(
+    in srgb,
+    var(--colors-fishjam-orange-60) 16%,
+    transparent
+  );
+  --fj-code-remove: var(--colors-fishjam-orange-60);
+
+  /* Syntax colours, short-named because the theme writes them into every
+     token's inline style. */
+  --fjc-fg: var(--colors-code-fg);
+  --fjc-mute: var(--colors-code-muted);
+  --fjc-kw: var(--colors-code-keyword);
+  --fjc-fn: var(--colors-code-function);
+  --fjc-str: var(--colors-code-string);
+  --fjc-num: var(--colors-fishjam-yellow-60);
+  --fjc-punc: var(--colors-fishjam-grey-40);
+  --fjc-bad: var(--colors-fishjam-orange-60);
+}
+
+[data-theme="dark"] {
+  --fj-code-bg: color-mix(
+    in srgb,
+    var(--colors-fishjam-grey-100) 60%,
+    var(--colors-fishjam-almost-black)
+  );
+  --fj-code-border: var(--colors-fishjam-grey-80);
+}
+
+/* The card. */
+.fj-code {
+  position: relative;
+  margin-bottom: var(--ifm-leading);
+  overflow: hidden;
+  border: 1px solid var(--fj-code-border);
+  border-radius: var(--ifm-pre-border-radius);
+  background: var(--fj-code-bg);
+  color: var(--colors-code-fg);
+}
+
+.fj-code__header {
+  display: flex;
+  height: var(--fj-code-header);
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0 0.375rem 0 var(--fj-code-pad-x);
+  border-bottom: 1px solid var(--fj-code-divider);
+}
+
+.fj-code__title {
+  overflow: hidden;
+  color: var(--fj-code-chrome-fg);
+  font-size: var(--font-sizes-xs);
+  font-weight: var(--font-weights-medium);
+  letter-spacing: 0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A file name reads as one. */
+.fj-code__title--file {
+  color: var(--colors-fishjam-grey-30);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.78125rem;
+  letter-spacing: 0;
+}
+
+.fj-code__copy {
+  display: inline-flex;
+  height: 1.75rem;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: var(--radii-lg);
+  background: transparent;
+  color: var(--fj-code-chrome-fg);
+  cursor: pointer;
+  font-family: var(--ifm-font-family-base);
+  font-size: var(--font-sizes-xs);
+  font-weight: var(--font-weights-medium);
+  transition:
+    background-color var(--durations-fast) ease,
+    color var(--durations-fast) ease;
+}
+
+.fj-code__copy:hover {
+  background: var(--fj-code-chrome-hover-bg);
+  color: var(--colors-fishjam-grey-10);
+}
+
+.fj-code__copy--copied,
+.fj-code__copy--copied:hover {
+  color: var(--colors-fishjam-blue-30);
+}
+
+/* The code. */
+.fj-code__body {
+  margin: 0;
+  padding: 1rem 0;
+  overflow: auto;
+  border-radius: 0;
+  color: var(--colors-code-fg);
+  font-size: var(--fj-code-font-size);
+  line-height: var(--fj-code-line-height);
+  tab-size: 2;
+}
+
+.fj-code__body:focus-visible {
+  outline: 2px solid var(--colors-fishjam-blue-40);
+  outline-offset: -2px;
+}
+
+.fj-code__body code {
+  /* One flex item per line: no gaps from the line breaks between them, and
+     every line as wide as the longest, so highlights span the card. */
+  display: flex;
+  width: min-content;
+  min-width: 100%;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.fj-code .line {
+  position: relative;
+  padding: 0 var(--fj-code-pad-x);
+}
+
+/* Empty lines keep their height (the space is not copied). */
+.fj-code .line:not(:last-child):empty::after {
+  content: " ";
+}
+
+/* One-line shell commands: a slim card, the prompt drawn, copy on the side. */
+.fj-code--compact .fj-code__body {
+  padding: 0.75rem 3rem 0.75rem 0;
+}
+
+.fj-code--compact:is(
+    [data-language="bash"],
+    [data-language="sh"],
+    [data-language="shell"],
+    [data-language="zsh"]
+  )
+  .line::before {
+  margin-right: 0.75ch;
+  color: var(--colors-code-muted);
+  content: "$";
+  user-select: none;
+}
+
+.fj-code--compact > .fj-code__copy {
+  position: absolute;
+  top: 50%;
+  right: 0.375rem;
+  padding: 0 0.4375rem;
+  transform: translateY(-50%);
+}
+
+.fj-code--compact > .fj-code__copy .fj-code__copy-label {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Highlighted lines and words (// [!code highlight], {1,3-4} in the meta,
+   // [!code word:x]). */
+.fj-code .line.highlighted {
+  background: var(--fj-code-highlight);
+  box-shadow: inset 2px 0 0 var(--fj-code-highlight-bar);
+}
+
+.fj-code .highlighted-word {
+  margin: 0 -0.125rem;
+  padding: 0.0625rem 0.125rem;
+  border-radius: var(--radii-sm);
+  background: var(--fj-code-highlight);
+  box-shadow: 0 0 0 1px
+    color-mix(in srgb, var(--colors-fishjam-blue-40) 45%, transparent);
+}
+
+/* Diff (// [!code ++], // [!code --]): the sign sits in the left padding. */
+.fj-code .line.diff::before {
+  position: absolute;
+  left: 0.5rem;
+  user-select: none;
+}
+
+.fj-code .line.diff.add {
+  background: var(--fj-code-add-bg);
+}
+
+.fj-code .line.diff.add::before {
+  color: var(--fj-code-add);
+  content: "+";
+}
+
+.fj-code .line.diff.remove {
+  background: var(--fj-code-remove-bg);
+  user-select: none;
+}
+
+.fj-code .line.diff.remove > span {
+  opacity: 0.7;
+}
+
+.fj-code .line.diff.remove::before {
+  color: var(--fj-code-remove);
+  content: "−";
+}
+
+/* Focus (// [!code focus]): the rest steps back until the card is hovered. */
+.fj-code .has-focused .line:not(.focused) {
+  opacity: 0.4;
+  filter: blur(0.06rem);
+  transition:
+    filter var(--durations-normal, 0.3s) ease,
+    opacity var(--durations-normal, 0.3s) ease;
+}
+
+.fj-code:hover .has-focused .line:not(.focused),
+.fj-code .has-focused:focus-visible .line:not(.focused) {
+  opacity: 1;
+  filter: none;
+}
+
+/* Type information (twoslash, rendererClassic): a quiet underline on hover;
+   the tooltip is src/clientModules/twoslashTooltips.ts. */
+.fj-code data-lsp {
+  border-radius: 2px;
+  transition: background-color var(--durations-fast) ease;
+}
+
+.fj-code data-lsp[lsp]:hover {
+  background: var(--fj-code-chrome-hover-bg);
+  cursor: help;
+}
+
+.fj-code data-err {
+  text-decoration: underline wavy var(--fj-code-remove);
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.25em;
+}
+
+.fj-code .error {
+  margin: 0.25rem var(--fj-code-pad-x);
+  padding: 0.375rem 0.625rem;
+  border-radius: var(--radii-lg);
+  background: var(--fj-code-remove-bg);
+  color: var(--colors-fishjam-grey-10);
+  font-size: 0.75rem;
+  white-space: pre-wrap;
+}
+
+.fj-code .error .code {
+  margin-left: 0.5rem;
+  color: var(--fj-code-chrome-fg);
+}
+
+.fj-code .error .code::before {
+  content: "TS";
+}
+
+.fj-code .error-behind {
+  display: none;
+}
+
+.fj-type-tip {
+  position: fixed;
+  z-index: calc(var(--ifm-z-index-fixed) + 10);
+  max-width: min(36rem, calc(100vw - 1rem));
+  max-height: 40vh;
+  padding: 0.5rem 0.75rem;
+  overflow: hidden;
+  border: 1px solid var(--colors-fishjam-grey-80);
+  border-radius: var(--radii-lg);
+  background: var(--colors-fishjam-grey-100);
+  box-shadow: 0 8px 24px color-mix(in srgb, #000 28%, transparent);
+  color: var(--colors-fishjam-grey-10);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.78125rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  white-space: pre-wrap;
+}
+
+.fj-type-tip[hidden] {
+  display: none;
+}
+
+/* Tabs that hold only code (src/remark/mark-code-tabs.mjs): the tab row is
+   the card's header, the copy button sits at its end. */
+.tabs-container:has(> .fj-code-tabs) {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--fj-code-border);
+  border-radius: var(--ifm-pre-border-radius);
+  background: var(--fj-code-bg);
+}
+
+.tabs.fj-code-tabs {
+  height: var(--fj-code-header);
+  flex-wrap: nowrap;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0 4.75rem 0 0.5rem;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--fj-code-divider);
+  scrollbar-width: none;
+}
+
+.fj-code-tabs .tabs__item {
+  height: 100%;
+  align-items: center;
+  padding: 0 0.625rem;
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset 0 -2px 0 transparent;
+  color: var(--fj-code-chrome-fg);
+  font-size: var(--font-sizes-xs);
+  font-weight: var(--font-weights-medium);
+  white-space: nowrap;
+}
+
+.fj-code-tabs .tabs__item:hover {
+  background: transparent;
+  color: var(--colors-fishjam-grey-10);
+}
+
+.fj-code-tabs .tabs__item--active {
+  box-shadow: inset 0 -2px 0 var(--colors-fishjam-grey-10);
+  color: var(--colors-fishjam-grey-10);
+}
+
+.fj-code-tabs .tabs__item:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Infima keeps a 1rem gap above the panel (!important); it stands in for
+   the card's top padding here. */
+.fj-code-tabs ~ * .fj-code {
+  position: static;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.fj-code-tabs ~ * .fj-code__body {
+  padding-top: 0;
+}
+
+.fj-code-tabs ~ * .fj-code--compact .fj-code__body {
+  padding-bottom: 1rem;
+}
+
+.fj-code-tabs ~ * .fj-code__header {
+  position: absolute;
+  top: 0;
+  right: 0;
+  border: 0;
+  padding: 0 0.375rem 0 0;
+}
+
+.fj-code-tabs ~ * .fj-code__title {
+  display: none;
+}
+
+.fj-code-tabs ~ * .fj-code--compact > .fj-code__copy {
+  top: calc(var(--fj-code-header) / 2);
+}
+
+.fj-code-tabs ~ * .fj-code--compact > .fj-code__copy .fj-code__copy-label {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fj-code .has-focused .line:not(.focused) {
+    filter: none;
+  }
+}

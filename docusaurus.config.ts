@@ -23,6 +23,8 @@ import {
 } from "@docusaurus/plugin-content-docs/src/sidebars/types.js";
 import { llmsRootContent } from "./src/content/llms-root-content";
 import { createRedirects } from "./redirects";
+import { fishjamInkTheme } from "./src/shiki/fishjam-ink-theme";
+import { transformerCodeMeta } from "./src/shiki/transformer-code-meta";
 
 function isErrorFromUncheckedDocs(options: { meta?: { __raw?: string } }) {
   if (options.meta?.__raw?.includes("loc=")) {
@@ -42,12 +44,15 @@ function isErrorFromUncheckedDocs(options: { meta?: { __raw?: string } }) {
 const rehypeShikiPlugin = [
   rehypeShiki,
   {
-    themes: {
-      light: "catppuccin-latte",
-    },
+    // One theme: code cards are ink in both colour modes.
+    theme: fishjamInkTheme,
     langs: Object.keys(bundledLanguages) as BundledLanguage[],
+    defaultLanguage: "text",
+    fallbackLanguage: "text",
     transformers: [
       transformerTwoslash({
+        // Type information as plain attributes, shown by
+        // src/clientModules/twoslashTooltips.ts.
         renderer: rendererClassic(),
         onTwoslashError(error, code, lang, options) {
           if (isErrorFromUncheckedDocs(options)) {
@@ -61,6 +66,8 @@ const rehypeShikiPlugin = [
       transformerNotationDiff(),
       transformerNotationHighlight(),
       transformerNotationFocus(),
+      // Last: title and language for the code card (MDXComponents/Pre).
+      transformerCodeMeta(),
     ],
   } satisfies RehypeShikiOptions,
 ] satisfies MDXPlugin;
@@ -204,6 +211,7 @@ const config: Config = {
     },
   },
   themes: ["@docusaurus/theme-mermaid"],
+  clientModules: ["./src/clientModules/twoslashTooltips.ts"],
 
   future: {
     v4: true,
@@ -227,6 +235,7 @@ const config: Config = {
           rehypePlugins: [rehypeShikiPlugin],
           remarkPlugins: [
             [require("@docusaurus/remark-plugin-npm2yarn"), { sync: true }],
+            require("./src/remark/mark-code-tabs.mjs"),
             require("./src/remark/inject-file-path.mjs"),
           ],
           async sidebarItemsGenerator({

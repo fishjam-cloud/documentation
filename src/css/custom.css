@@ -20,7 +20,7 @@
 @import "./content.css";
 
 /* Code blocks. */
-@import "./_shiki.css";
+@import "./code.css";
 
 /* Classes used in the content of older versions. */
 @import "./legacy.css";
