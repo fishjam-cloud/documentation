@@ -340,6 +340,60 @@ a.breadcrumbs__link:hover {
   border-top: 1px solid var(--colors-border-default);
 }
 
+.fj-doc-footer__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.fj-doc-footer__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  color: var(--colors-text-muted);
+  font-size: var(--font-sizes-sm);
+}
+
+/* "Was this page helpful?" (src/components/PageFeedback). */
+.fj-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--colors-text-soft);
+  font-size: var(--font-sizes-sm);
+}
+
+.fj-feedback__question {
+  margin-right: 0.25rem;
+}
+
+.fj-feedback__button {
+  display: inline-flex;
+  height: 2rem;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--colors-border-default);
+  border-radius: var(--radii-full);
+  background: transparent;
+  color: var(--colors-text-default);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--durations-fast) ease,
+    border-color var(--durations-fast) ease;
+}
+
+.fj-feedback__button:hover {
+  border-color: var(--colors-border-strong);
+  background: var(--fj-chrome-hover-bg);
+}
+
 .theme-edit-this-page {
   display: inline-flex;
   align-items: center;

@@ -446,15 +446,19 @@
   font-size: var(--font-sizes-xs);
 }
 
+/* Narrow screens: the about column on top, the link groups in two
+   columns under it. Infima's own column margin would double the gaps. */
 @media (max-width: 996px) {
   .footer__links {
     grid-template-columns: 1fr 1fr;
-    gap: 2rem;
+    gap: 2rem 1.5rem;
   }
-}
 
-@media (max-width: 640px) {
-  .footer__links {
-    grid-template-columns: 1fr;
+  .footer__col {
+    margin-bottom: 0;
+  }
+
+  .footer__col:first-child {
+    grid-column: 1 / -1;
   }
 }
