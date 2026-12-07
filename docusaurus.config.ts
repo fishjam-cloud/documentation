@@ -122,7 +122,10 @@ const config: Config = {
     },
   },
   themes: ["@docusaurus/theme-mermaid"],
-  clientModules: ["./src/clientModules/twoslashTooltips.ts"],
+  clientModules: [
+    "./src/clientModules/twoslashTooltips.ts",
+    "./src/clientModules/imageZoom.ts",
+  ],
 
   future: {
     v4: true,

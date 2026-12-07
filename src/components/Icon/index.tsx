@@ -167,6 +167,19 @@ const PATHS = {
       <path d="M9 17.8l.7-3.8H5.2a2 2 0 0 1-2-2.4l1.2-5.5a2 2 0 0 1 2-1.6H19a1.5 1.5 0 0 1 1.5 1.5V12a1.5 1.5 0 0 1-1.5 1.5h-2.5l-3.6 6.2a1.6 1.6 0 0 1-2.9-.8l-1-1.1Z" />
     </>
   ),
+  page: (
+    <>
+      <path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8L14 3.5Z" />
+      <path d="M14 3.5V8h4.5" />
+      <path d="M9 12.5h6" />
+      <path d="M9 16h4" />
+    </>
+  ),
+  folder: (
+    <>
+      <path d="M3.5 7.5a2 2 0 0 1 2-2h3.8l2 2.2h7.2a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7.5Z" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof PATHS;
