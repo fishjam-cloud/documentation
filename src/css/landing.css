@@ -36,7 +36,8 @@
   }
 }
 
-/* Hero: a cream panel with the koi swimming over two waves. */
+/* Hero: a cream panel with fishjam.io's striped fish over two waves and its
+   jar sitting in them (the back wave, the jar, the front wave, then the text). */
 .fj-hero {
   --fj-hero-wave-back: var(--colors-fishjam-blue-25);
   --fj-hero-wave-front: var(--colors-fishjam-blue-30);
@@ -56,7 +57,7 @@
 
 .fj-hero__text {
   position: relative;
-  z-index: 1;
+  z-index: 3;
 }
 
 .fj-hero__text h1 {
@@ -131,16 +132,20 @@
 
 .fj-hero__art {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
+  padding-right: 7.5rem;
 }
 
+/* Mirrored, as on fishjam.io's hero, so it swims towards the text. */
 .fj-hero__art img {
-  width: min(100%, 20rem);
+  width: min(100%, 13rem);
   height: auto;
+  margin-top: -2rem;
   border-radius: 0;
-  animation: fj-swim 7s ease-in-out infinite;
+  scale: -1 1;
+  animation: fj-swim 6s ease-in-out infinite;
   cursor: default;
 }
 
@@ -151,17 +156,47 @@
   }
 
   50% {
-    transform: translateY(-8px) rotate(-2deg);
+    transform: translateY(-8px) rotate(-3deg);
+  }
+}
+
+.fj-hero__jar {
+  position: absolute;
+  z-index: 1;
+  right: 3.5rem;
+  bottom: -2.25rem;
+  width: 9rem;
+  height: auto;
+  border-radius: 0;
+  opacity: 0.9;
+  rotate: 8deg;
+  animation: fj-bob 6s ease-in-out -2s infinite;
+  pointer-events: none;
+}
+
+@keyframes fj-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-5px);
   }
 }
 
 .fj-hero__waves {
   position: absolute;
+  z-index: 0;
   right: 0;
   bottom: 0;
   left: 0;
   width: 100%;
   height: 4.5rem;
+}
+
+.fj-hero__waves--front {
+  z-index: 2;
 }
 
 .fj-hero__wave--back {
@@ -187,13 +222,15 @@
     padding: 2.25rem 1.5rem 5rem;
   }
 
-  .fj-hero__art {
+  .fj-hero__art,
+  .fj-hero__jar {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fj-hero__art img {
+  .fj-hero__art img,
+  .fj-hero__jar {
     animation: none;
   }
 }

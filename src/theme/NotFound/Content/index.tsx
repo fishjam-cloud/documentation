@@ -6,7 +6,8 @@ import Heading from "@theme/Heading";
 import type { Props } from "@theme/NotFound/Content";
 import Icon, { type IconName } from "@site/src/components/Icon";
 
-/* The 404 page: the anglerfish, a way to search, and the main sections. */
+/* The 404 page: fishjam.io's lost fish (the site's own 404 art), a way to
+   search, and the main sections. */
 
 const SECTIONS: { label: string; path: string; icon: IconName }[] = [
   { label: "Tutorials", path: "/tutorials", icon: "tutorials" },
@@ -20,7 +21,7 @@ function openSearch(): void {
 }
 
 export default function NotFoundContent({ className }: Props): ReactNode {
-  const fish = useBaseUrl("/img/lost-fish.svg");
+  const fish = useBaseUrl("/img/fish-404.webp");
 
   return (
     <main className={clsx("container fj-not-found", className)}>
@@ -28,8 +29,8 @@ export default function NotFoundContent({ className }: Props): ReactNode {
         className="fj-not-found__art"
         src={fish}
         alt=""
-        width={300}
-        height={236}
+        width={1118}
+        height={948}
       />
       <p className="fj-not-found__code">404</p>
       <Heading as="h1" className="fj-not-found__title">
