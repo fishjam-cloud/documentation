@@ -11,10 +11,72 @@ description: Handle automatic reconnection to a Fishjam room after connection lo
 This guide is exclusively for **Mobile** (React Native) applications.
 :::
 
-If your connection is lost while you are connected to a room, the app will automatically handle the reconnection process.
-You can monitor these events by utilizing the [`useConnection`](../../api/mobile/functions/useConnection) hook.
+When `reconnect` is enabled (the default), `FishjamProvider` reconnects after a lost connection.
+It also watches the device network with
+[`@react-native-community/netinfo`](https://github.com/react-native-netinfo/react-native-netinfo)
+so a lost or switched network starts reconnecting right away, instead of waiting for the socket or ICE to fail.
 
-### Example hook that logs the current status to the console
+## What triggers a reconnect
+
+- The signaling socket closes with a retryable error (for example a network drop).
+- The signaling socket does not answer a protocol ping within 15 seconds.
+- Opening the signaling socket takes longer than 10 seconds.
+- ICE stays `disconnected` for 3 seconds.
+- The OS reports that the network was lost or switched while you are in a room.
+
+Auth errors, join errors, and session-ended closes (for example another client joined with the same peer token) are terminal: the SDK does not keep retrying.
+
+## After a successful reconnect
+
+Live camera, microphone, and custom tracks are published again by default (`addTracksOnReconnect: true`).
+The client emits `reconnected` when that finishes. Screen share is kept across reconnect when this default is on.
+
+## Configure reconnect
+
+Pass options to [`FishjamProvider`](../../api/mobile/functions/FishjamProvider):
+
+```tsx
+import React from "react";
+import { FishjamProvider } from "@fishjam-cloud/react-native-client";
+
+const FISHJAM_ID = "your-fishjam-id";
+
+export function App() {
+  return (
+    <FishjamProvider
+      fishjamId={FISHJAM_ID}
+      reconnect={{
+        maxAttempts: 3, // default
+        initialDelay: 500, // ms before the first attempt (default)
+        delay: 500, // ms added per later attempt (default)
+        addTracksOnReconnect: true, // default: publish live tracks again
+      }}
+    >
+      {/* ... */}
+    </FishjamProvider>
+  );
+}
+```
+
+Pass `reconnect={false}` to turn reconnection off.
+
+While reconnecting and the device is offline, no attempt starts and no attempt is used up.
+If the device stays offline longer than `offlineTimeout` (default 60_000 ms), reconnection gives up and
+`reconnectionStatus` becomes `error`. When the network comes back or switches while you are
+still reconnecting, the attempt budget starts over.
+
+One reconnection makes at most `3 * maxAttempts` attempts, so a network that keeps changing
+cannot retry forever.
+
+:::tip Native rebuild
+Network monitoring and the 15 s signaling ping use native modules. After upgrading to a version
+that includes them, rebuild your native app (`npx expo prebuild` and `npx expo run:ios` /
+`run:android`, or a new EAS build). They do not run in Expo Go.
+:::
+
+## Monitor reconnection status
+
+Use the [`useConnection`](../../api/mobile/functions/useConnection) hook:
 
 ```ts
 import { useEffect, useRef } from "react";
