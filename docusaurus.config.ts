@@ -253,7 +253,7 @@ const config: Config = {
   ],
 
   themeConfig: {
-    image: "img/social-card.png",
+    image: "img/og/docs.png",
     colorMode: {
       defaultMode: "light",
       disableSwitch: true,
