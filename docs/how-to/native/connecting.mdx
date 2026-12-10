@@ -1,0 +1,326 @@
+---
+title: Connecting from iOS and Android
+sidebar_label: Connecting
+sidebar_position: 1
+description: Connect a native iOS (Swift) or Android (Kotlin) app to a Fishjam room with a peer token, and follow the connection status and room events.
+sidebar_custom_props:
+  group: "Getting started"
+---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
+# Connecting from iOS and Android
+
+This guide shows how to connect a native iOS or Android app to a Fishjam room and leave it again.
+For React and React Native, see [Connecting](../client/connecting).
+
+## Create the client
+
+`FishjamClient` is your app's connection to Fishjam.
+Create one for your call screen and pass it the **Fishjam ID** from the [Fishjam Dashboard](https://fishjam.io/app).
+On iOS, keep it in a `@StateObject` so SwiftUI redraws your views when its state changes.
+On Android, `remember` it and close it when the composable leaves the screen:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+struct CallView: View {
+    @StateObject private var client = FishjamClient(fishjamId: "your-fishjam-id")
+
+    var body: some View {
+        ConnectionStatusView(client: client)
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+@Composable
+fun CallScreen() {
+    val context = LocalContext.current
+    val client = remember { FishjamClient(context, fishjamId = "your-fishjam-id") }
+    DisposableEffect(client) {
+        onDispose { client.close() }
+    }
+
+    ConnectionStatus(client)
+}
+```
+
+  </TabItem>
+</Tabs>
+
+`FishjamClient` also takes optional `debug`, reconnection, bandwidth-limit and simulcast settings.
+
+## Get a peer token
+
+To join a room, your app needs a **Peer Token**.
+It lets one peer into one room.
+In production, your backend creates the peer and passes its token to the app.
+To set that up, follow the [server setup guide](../backend/server-setup).
+
+While you develop, the [Sandbox API](../backend/sandbox-api-testing) can create the room and the token for you.
+Copy the **Sandbox API URL** from the [Sandbox tab](https://fishjam.io/app/sandbox) of the Fishjam Dashboard:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+let sandbox = SandboxApi(sandboxApiUrl: "your-sandbox-api-url")
+let peerToken = try await sandbox.getSandboxPeerToken(
+    roomName: "room",
+    peerName: "user"
+)
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+val sandbox = SandboxApi("your-sandbox-api-url")
+val peerToken = sandbox.getSandboxPeerToken(roomName = "room", peerName = "user")
+```
+
+  </TabItem>
+</Tabs>
+
+:::danger
+The Sandbox API has no authentication: anyone who knows its URL can create rooms and peers.
+Don't ship it in a production app.
+:::
+
+## Join the room
+
+Call `joinRoom` with the peer token.
+It returns once the server has accepted the peer, and throws when the token is rejected or the room can't be joined:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+do {
+    try await client.joinRoom(
+        peerToken: peerToken,
+        peerMetadata: ["name": .string("Alice")]
+    )
+} catch let error as JoinRoomError {
+    print("Couldn't join the room: \(error.message)")
+} catch {
+    print("Couldn't join the room: \(error.localizedDescription)")
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+try {
+    client.joinRoom(
+        peerToken = peerToken,
+        peerMetadata = buildJsonObject { put("name", "Alice") }
+    )
+} catch (e: JoinRoomException) {
+    Log.e("Fishjam", "Couldn't join the room: ${e.message}")
+}
+```
+
+  </TabItem>
+</Tabs>
+
+`peerMetadata` is optional.
+The other peers in the room can read it, so it's a good place for a display name.
+
+If you call `leaveRoom` while `joinRoom` is still waiting, `joinRoom` throws `CancellationError` on iOS and `CancellationException` on Android.
+
+## Show the connection status
+
+`peerStatus` is idle, connecting, connected, or an error when the join fails or reconnection gives up.
+On iOS, `FishjamClient` is an `ObservableObject`, so a view that observes it redraws when the status changes.
+On Android, `peerStatus` is a `StateFlow`:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+struct ConnectionStatusView: View {
+    @ObservedObject var client: FishjamClient
+
+    var body: some View {
+        switch client.peerStatus {
+        case .idle:
+            Text("Not connected")
+        case .connecting:
+            Text("Connecting…")
+        case .connected:
+            Text("Connected")
+        case let .error(failure):
+            Text("Connection failed: \(failure.message)")
+        }
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+@Composable
+fun ConnectionStatus(client: FishjamClient) {
+    val peerStatus by client.peerStatus.collectAsState()
+
+    when (val status = peerStatus) {
+        PeerStatus.Idle -> Text("Not connected")
+        PeerStatus.Connecting -> Text("Connecting…")
+        PeerStatus.Connected -> Text("Connected")
+        is PeerStatus.Error -> Text("Connection failed: ${status.message}")
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+## Listen to room events
+
+For things that happen once, such as a peer joining or the connection ending, use the `events` stream.
+It delivers every connection, peer and track event, in order:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+Text("Call")
+    .task {
+        for await event in client.events {
+            switch event {
+            case let .peerJoined(peer):
+                print("\(peer.id) joined")
+            case let .peerLeft(peer):
+                print("\(peer.id) left")
+            case .disconnected:
+                print("Left the room")
+            default:
+                break
+            }
+        }
+    }
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+LaunchedEffect(client) {
+    client.events.collect { event ->
+        when (event) {
+            is FishjamEvent.PeerJoined -> Log.d("Fishjam", "${event.peer.id} joined")
+            is FishjamEvent.PeerLeft -> Log.d("Fishjam", "${event.peer.id} left")
+            FishjamEvent.Disconnected -> Log.d("Fishjam", "Left the room")
+            else -> Unit
+        }
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+The `disconnected` event (`Disconnected` on Android) means the client left the room or lost the connection for good.
+The client doesn't send it while it's reconnecting.
+Note that `peerLeft` also arrives for every remote peer when a reconnection starts and when you leave, so don't treat each one as a peer hanging up.
+
+:::tip
+Start listening before you call `joinRoom`.
+The stream only delivers events that happen after you start listening.
+:::
+
+## Audio-only rooms
+
+In an [audio-only room](../backend/audio-only-calls), peers can only publish audio.
+The `authSuccess` event (`AuthSuccess` on Android) tells you which kind of room the peer joined, so you can hide your video controls:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+struct RoomTypeView: View {
+    let client: FishjamClient
+    @State private var cameraAllowed = true
+
+    var body: some View {
+        Text(cameraAllowed ? "Video call" : "Audio-only call")
+            .task {
+                for await event in client.events {
+                    if case let .authSuccess(audioOnly) = event {
+                        cameraAllowed = !audioOnly
+                    }
+                }
+            }
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+@Composable
+fun RoomType(client: FishjamClient) {
+    var cameraAllowed by remember { mutableStateOf(true) }
+    LaunchedEffect(client) {
+        client.events.collect { event ->
+            if (event is FishjamEvent.AuthSuccess) {
+                cameraAllowed = !event.audioOnly
+            }
+        }
+    }
+
+    Text(if (cameraAllowed) "Video call" else "Audio-only call")
+}
+```
+
+  </TabItem>
+</Tabs>
+
+Once the peer is connected to an audio-only room, starting the camera or a screen share throws `TrackTypeError`.
+A camera that was already on when the peer joined stays on, but it isn't published.
+
+## Leave the room
+
+Call `leaveRoom`. On Android it's a suspend function, so call it from a coroutine:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+client.leaveRoom()
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+client.leaveRoom()
+```
+
+  </TabItem>
+</Tabs>
+
+The camera and microphone stay on after you leave, and they're published again the next time you join.
+Screen sharing stops.
+
+`leaveRoom` keeps the client ready for another call.
+When you're done with the client, release it.
+On Android, call `close()`, as in [Create the client](#create-the-client).
+On iOS, drop the last reference to it.
+
+## See also
+
+- [Display other peers](./display-other-peers) - render the video of the other peers in the room
+- [Rooms](../../explanation/rooms) - room types and what happens inside a room
+- [Security tokens](../../explanation/security-tokens) - how management and peer tokens work
+- [Connecting](../client/connecting) - the same task in React and React Native
