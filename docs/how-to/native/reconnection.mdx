@@ -1,0 +1,180 @@
+---
+title: Handle reconnection on iOS and Android
+sidebar_label: Reconnect
+sidebar_position: 6
+description: Show the reconnection status and tune or turn off automatic reconnection in native iOS (Swift) and Android (Kotlin) apps.
+sidebar_custom_props:
+  group: "Room & peers"
+---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
+# Handle reconnection on iOS and Android
+
+When the connection to the room drops, for example when the phone switches from Wi-Fi to mobile data, the client rejoins on its own.
+This guide shows how to tell the user what's happening and how to change the retry settings.
+For React Native, see [Reconnect](../client/reconnection-handling).
+
+## Show the reconnection status
+
+`reconnectionStatus` is `idle`, `reconnecting` or `error` (`Idle`, `Reconnecting` and `Error` on Android):
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+struct ReconnectingBanner: View {
+    @ObservedObject var client: FishjamClient
+
+    var body: some View {
+        switch client.reconnectionStatus {
+        case .reconnecting:
+            Text("Connection lost. Reconnecting…")
+        case .error:
+            Text("Couldn't reconnect")
+        case .idle:
+            EmptyView()
+        }
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+@Composable
+fun ReconnectingBanner(client: FishjamClient) {
+    val status by client.reconnectionStatus.collectAsState()
+
+    when (status) {
+        ReconnectionStatus.Reconnecting -> Text("Connection lost. Reconnecting…")
+        ReconnectionStatus.Error -> Text("Couldn't reconnect")
+        ReconnectionStatus.Idle -> Unit
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+`error` means every attempt failed and the client has left the room.
+`peerStatus` turns into an error at the same time, so you can handle it like a failed join.
+
+While the client reconnects, `peerStatus` is connecting, and the other peers drop out of `roomState` until they're back.
+Once the client rejoins, it publishes the camera and microphone again.
+
+## Listen to reconnection events
+
+To act once at each step instead of following the status, listen for the reconnection events:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+for await event in client.events {
+    switch event {
+    case .reconnectionStarted:
+        print("Reconnecting")
+    case .reconnected:
+        print("Back in the room")
+    case .reconnectionRetriesLimitReached:
+        print("Gave up")
+    default:
+        break
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+client.events.collect { event ->
+    when (event) {
+        FishjamEvent.ReconnectionStarted -> Log.d("Fishjam", "Reconnecting")
+        FishjamEvent.Reconnected -> Log.d("Fishjam", "Back in the room")
+        FishjamEvent.ReconnectionRetriesLimitReached -> Log.d("Fishjam", "Gave up")
+        else -> Unit
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+After `reconnectionRetriesLimitReached`, the client sends `disconnected`.
+
+## Change the retry settings
+
+Pass a `ReconnectConfig` to `FishjamClient`.
+`maxAttempts` is how many times the client tries on one network.
+Attempt N waits `initialDelay + delay × (N − 1)`, so the settings below wait 1, 2, 3, 4 and 5 seconds:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+let client = FishjamClient(
+    fishjamId: "your-fishjam-id",
+    reconnect: ReconnectConfig(maxAttempts: 5, initialDelay: 1, delay: 1)
+)
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+val client = FishjamClient(
+    context,
+    fishjamId = "your-fishjam-id",
+    reconnect = ReconnectConfig(
+        maxAttempts = 5,
+        initialDelayMs = 1000,
+        delayMs = 1000
+    )
+)
+```
+
+  </TabItem>
+</Tabs>
+
+On iOS, the delays are `TimeInterval`s in seconds.
+On Android, they're milliseconds: `initialDelayMs` and `delayMs`.
+
+When the device's network changes, the attempt count starts over, up to three times `maxAttempts` in total.
+When the device has no network at all, the client waits for one, and gives up after `offlineTimeout` (60 seconds by default, `offlineTimeoutMs` on Android).
+
+## Turn reconnection off
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+let client = FishjamClient(
+    fishjamId: "your-fishjam-id",
+    reconnect: ReconnectConfig(enabled: false)
+)
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+val client = FishjamClient(
+    context,
+    fishjamId = "your-fishjam-id",
+    reconnect = ReconnectConfig(enabled = false)
+)
+```
+
+  </TabItem>
+</Tabs>
+
+With reconnection off, a dropped connection ends the call: `peerStatus` becomes an error and the client sends `disconnected`.
+
+## See also
+
+- [Connecting](./connecting) - the connection status and the other room events
+- [Reconnect](../client/reconnection-handling) - the same task in React Native

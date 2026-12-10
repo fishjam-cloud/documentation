@@ -1,0 +1,175 @@
+---
+title: Stream your camera and microphone on iOS and Android
+sidebar_label: Start streaming
+sidebar_position: 2
+description: Turn on the camera and microphone in a native iOS (Swift) or Android (Kotlin) app and publish them to a Fishjam room.
+sidebar_custom_props:
+  group: "Getting started"
+---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
+# Stream your camera and microphone on iOS and Android
+
+This guide shows how to turn on the camera and microphone and send them to the other peers.
+For switching cameras, muting and audio output, see [Managing devices](./managing-devices).
+For React and React Native, see [Streaming media](../client/start-streaming).
+
+## Declare why your app needs the devices
+
+On iOS, add `NSCameraUsageDescription` and `NSMicrophoneUsageDescription` to your app's `Info.plist`.
+iOS shows these texts in the permission dialogs, and an app that asks for the camera without them crashes.
+
+On Android, there's nothing to add.
+The SDK's manifest already declares the camera and microphone permissions, and Gradle merges them into your app.
+
+## Turn on the camera and microphone
+
+Call `initializeDevices`.
+It asks for the permissions the app doesn't have yet, then starts both devices:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+let result = await client.initializeDevices()
+
+switch result.status {
+case .initialized:
+    print("Devices are on")
+case .alreadyInitialized:
+    print("initializeDevices already ran on this client")
+case .initializedWithErrors, .failed:
+    if result.errors?.video == .notAllowed {
+        print("Camera access was denied")
+    }
+    if result.errors?.audio == .notAllowed {
+        print("Microphone access was denied")
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+val result = client.initializeDevices()
+
+when (result.status) {
+    InitializeDevicesStatus.Initialized -> Log.d("Fishjam", "Devices are on")
+    InitializeDevicesStatus.AlreadyInitialized -> Log.d("Fishjam", "Already ran")
+    InitializeDevicesStatus.InitializedWithErrors,
+    InitializeDevicesStatus.Failed -> {
+        if (result.errors?.video == DeviceError.NotAllowed) {
+            Log.w("Fishjam", "Camera access was denied")
+        }
+        if (result.errors?.audio == DeviceError.NotAllowed) {
+            Log.w("Fishjam", "Microphone access was denied")
+        }
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+The result tells you how it went:
+
+- `initialized`: both devices are on.
+- `initializedWithErrors`: one device is on and the other failed. `errors` says which and why.
+- `failed`: neither device started.
+- `alreadyInitialized`: `initializeDevices` already ran on this client, whatever its result, so it did nothing.
+  To start a device after that, for example once the user allows access, use the methods in [Managing devices](./managing-devices).
+
+On Android, the cases are spelled `Initialized`, `InitializedWithErrors`, `Failed` and `AlreadyInitialized`.
+
+For an audio-only call, leave the camera off:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+let result = await client.initializeDevices(enableVideo: false)
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+val result = client.initializeDevices(enableVideo = false)
+```
+
+  </TabItem>
+</Tabs>
+
+## Publish them in the room
+
+You don't publish anything yourself.
+Devices that are on when you join are published as soon as the client connects, and a device you turn on during the call is published right away.
+So the simplest flow is to start the devices and then join:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+struct JoinButton: View {
+    @ObservedObject var client: FishjamClient
+    let peerToken: String
+
+    var body: some View {
+        Button("Join") {
+            Task {
+                _ = await client.initializeDevices()
+                do {
+                    try await client.joinRoom(peerToken: peerToken)
+                } catch {
+                    print("Couldn't join the room: \(error.localizedDescription)")
+                }
+            }
+        }
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+@Composable
+fun JoinButton(client: FishjamClient, peerToken: String) {
+    val scope = rememberCoroutineScope()
+
+    Button(onClick = {
+        scope.launch {
+            client.initializeDevices()
+            try {
+                client.joinRoom(peerToken)
+            } catch (e: JoinRoomException) {
+                Log.e("Fishjam", "Couldn't join the room: ${e.message}")
+            }
+        }
+    }) {
+        Text("Join")
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+Starting the devices first also gives you a camera preview before the call starts.
+To show it, see [Display other peers](./display-other-peers).
+
+:::tip[Testing on the iOS Simulator]
+
+The iOS Simulator has no camera, so the camera fails to start there.
+To test video without a physical device, use [SimCam](../client/ios-simulator-camera).
+
+:::
+
+## See also
+
+- [Managing devices](./managing-devices) - switch cameras, mute, handle permissions and pick the audio output
+- [Display other peers](./display-other-peers) - render your preview and the other peers' video
+- [Streaming media](../client/start-streaming) - the same task in React and React Native
