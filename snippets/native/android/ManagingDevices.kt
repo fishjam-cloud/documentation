@@ -18,6 +18,7 @@ import io.fishjam.client.AudioOutputException
 import io.fishjam.client.DeviceError
 import io.fishjam.client.FishjamClient
 import io.fishjam.client.PermissionStatus
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 // docs:start toggle
@@ -30,6 +31,8 @@ fun CallControls(client: FishjamClient) {
     fun run(action: suspend () -> Unit) = scope.launch {
         try {
             action()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.w("Fishjam", "Device toggle failed", e)
         }
@@ -54,6 +57,8 @@ suspend fun switchCamera(client: FishjamClient) {
     if (next != null) {
         try {
             client.selectCamera(next.deviceId)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.w("Fishjam", "Couldn't switch the camera", e)
         }

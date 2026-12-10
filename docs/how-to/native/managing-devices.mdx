@@ -54,6 +54,8 @@ fun CallControls(client: FishjamClient) {
     fun run(action: suspend () -> Unit) = scope.launch {
         try {
             action()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.w("Fishjam", "Device toggle failed", e)
         }
@@ -111,6 +113,8 @@ val next = cameras.firstOrNull { it.front != current?.front }
 if (next != null) {
     try {
         client.selectCamera(next.deviceId)
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: Exception) {
         Log.w("Fishjam", "Couldn't switch the camera", e)
     }
