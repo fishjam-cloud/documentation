@@ -9,6 +9,7 @@ import {
   useMermaidRenderResult,
 } from "@docusaurus/theme-mermaid/client";
 import type { Props } from "@theme/Mermaid";
+import Icon from "@site/src/components/Icon";
 
 /**
  * Mermaid diagrams in the Fishjam palette, light or dark with the site.
@@ -140,12 +141,23 @@ function MermaidRenderResult({
     if (ref.current) renderResult.bindFunctions?.(ref.current);
   }, [renderResult]);
   return (
-    <div
-      ref={ref}
-      className={MermaidContainerClassName}
-      // The SVG that Mermaid rendered from the diagram's source.
-      dangerouslySetInnerHTML={{ __html: renderResult.svg }}
-    />
+    <div className="fj-diagram">
+      <div
+        ref={ref}
+        className={MermaidContainerClassName}
+        // The SVG that Mermaid rendered from the diagram's source.
+        dangerouslySetInnerHTML={{ __html: renderResult.svg }}
+      />
+      {/* Opens the diagram larger (clientModules/imageZoom.ts); a click on
+          the diagram does the same. Shows on hover and keyboard focus. */}
+      <button
+        type="button"
+        className="fj-diagram__zoom"
+        aria-label="Enlarge diagram"
+      >
+        <Icon name="maximize" size={16} />
+      </button>
+    </div>
   );
 }
 

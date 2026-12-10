@@ -457,6 +457,35 @@ section.row:has(> article > .theme-doc-card-container) > article {
   cursor: zoom-in;
 }
 
+/* A diagram's "Enlarge diagram" button, in its top right corner: shown on
+   hover and on keyboard focus. */
+.fj-diagram {
+  position: relative;
+}
+
+.fj-diagram__zoom {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: inline-flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--colors-border-default);
+  border-radius: var(--radii-lg);
+  background: var(--colors-bg-surface);
+  color: var(--colors-text-default);
+  cursor: zoom-in;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.fj-diagram:hover .fj-diagram__zoom,
+.fj-diagram__zoom:focus-visible {
+  opacity: 1;
+}
+
 .fj-zoom {
   width: 100vw;
   max-width: none;

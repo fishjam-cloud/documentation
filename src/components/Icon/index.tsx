@@ -155,6 +155,14 @@ const PATHS = {
       <path d="m20 20-4.4-4.4" />
     </>
   ),
+  maximize: (
+    <>
+      <path d="M14.5 4H20v5.5" />
+      <path d="m20 4-6.5 6.5" />
+      <path d="M9.5 20H4v-5.5" />
+      <path d="m4 20 6.5-6.5" />
+    </>
+  ),
   thumbUp: (
     <>
       <path d="M7.5 10.5v9" />
