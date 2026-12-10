@@ -5,8 +5,12 @@
   margin: 2.5rem 0;
   padding: 1.75rem 2rem;
   border-radius: calc(var(--ifm-global-radius) * 1.5);
-  background: linear-gradient(135deg, #fcf4e4 0%, #fdeae4 100%);
-  border: 1px solid #f2d7cf;
+  background: linear-gradient(
+    135deg,
+    var(--colors-fishjam-yellow-20) 0%,
+    var(--colors-fishjam-orange-20) 100%
+  );
+  border: 1px solid var(--colors-fishjam-orange-30);
 }
 
 .body {
@@ -29,7 +33,7 @@
   font-size: 1.4rem;
   font-weight: 700;
   line-height: 1.2;
-  color: #221f1c;
+  color: var(--colors-text-body);
 }
 
 .subcopy {
@@ -37,7 +41,7 @@
   max-width: 54ch;
   font-size: 0.98rem;
   line-height: 1.55;
-  color: #5b544d;
+  color: var(--colors-text-muted);
 }
 
 .actions {
@@ -53,13 +57,13 @@
   gap: 0.65rem;
   max-width: 100%;
   padding: 0.55rem 0.55rem 0.55rem 0.9rem;
-  background: #221f1c;
+  background: var(--colors-fishjam-grey-100);
   border-radius: 8px;
   box-shadow: 0 1.5px 3px 0 rgb(0 0 0 / 15%);
 }
 
 .prompt {
-  color: var(--ifm-color-primary);
+  color: var(--colors-fishjam-orange-30);
   font-family: var(--ifm-font-family-monospace);
   font-weight: 700;
   user-select: none;
@@ -71,7 +75,7 @@
   padding: 0;
   border: none;
   background: transparent;
-  color: #f4f1ea;
+  color: var(--colors-white);
   font-family: var(--ifm-font-family-monospace);
   font-size: 0.86rem;
   white-space: nowrap;
@@ -83,8 +87,8 @@
   padding: 0.35rem 0.7rem;
   border: none;
   border-radius: 6px;
-  background: rgb(255 255 255 / 10%);
-  color: #f4f1ea;
+  background: var(--colors-alpha-white-16);
+  color: var(--colors-white);
   font-family: var(--ifm-font-family-base);
   font-size: 0.8rem;
   font-weight: 600;
@@ -95,8 +99,8 @@
 }
 
 .copyButton:hover {
-  background: var(--ifm-color-primary);
-  color: #fff;
+  background: var(--colors-fishjam-yellow-30);
+  color: var(--colors-fishjam-almost-black);
 }
 
 .learnMore {
