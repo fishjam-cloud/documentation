@@ -52,7 +52,7 @@ export default function App() {
 Now create the composition. A caption-only template registers no inputs, and a composition with no input media cleans itself up after five minutes, so create this one with `cleanup_without_inputs` set to `false`:
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 const managementToken = "";
@@ -114,7 +114,7 @@ That output has to publish somewhere, so create a livestream and take its stream
 Send an event with `sendEvent`. The event name is matched against your `eventBus.on(...)` subscriptions, and `data` is delivered as the handler's argument.
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import { CompositionClient, CompositionId } from "@fishjam-cloud/js-server-sdk";
@@ -150,7 +150,7 @@ curl -X POST "https://rtc.fishjam.io/api/composition/$COMPOSITION/event" \
 </Tabs>
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import { CompositionClient, CompositionId } from "@fishjam-cloud/js-server-sdk";
@@ -196,7 +196,7 @@ Event names and payloads are an application-defined contract between your backen
 Delete the composition when you have finished testing, so it stops billing:
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import { CompositionClient, CompositionId } from "@fishjam-cloud/js-server-sdk";

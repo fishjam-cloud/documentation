@@ -1,0 +1,119 @@
+/* The REST references (/api/rest, /api/compositions, /api/insights),
+   rendered by Scalar in src/components/ScalarPage.
+
+   Scalar keeps its own styles in cascade layers, so the unlayered rules
+   here win without !important. Its colours, fonts and radii come from
+   --scalar-* variables, set on body from the design-system tokens; the
+   tokens switch with the site's colour mode, and so does Scalar. */
+
+body {
+  --scalar-font: var(--ifm-font-family-base);
+  --scalar-font-code: var(--ifm-font-family-monospace);
+  --scalar-border-width: 1px;
+  --scalar-radius: var(--radii-md);
+  --scalar-radius-lg: var(--radii-lg);
+  --scalar-radius-xl: var(--radii-xl);
+  --scalar-custom-header-height: var(--ifm-navbar-height);
+
+  --scalar-background-1: var(--ifm-background-color);
+  --scalar-background-2: var(--colors-bg-surface-muted);
+  --scalar-background-3: color-mix(
+    in srgb,
+    var(--colors-text-default) 9%,
+    var(--ifm-background-color)
+  );
+  --scalar-background-accent: var(--ifm-menu-color-background-active);
+  --scalar-border-color: var(--colors-border-default);
+
+  --scalar-color-1: var(--colors-text-heading);
+  --scalar-color-2: var(--colors-text-soft);
+  --scalar-color-3: var(--colors-text-muted);
+  --scalar-color-accent: var(--ifm-link-color);
+  --scalar-link-color: var(--ifm-link-color);
+  --scalar-link-color-hover: var(--ifm-link-hover-color);
+  --scalar-focus-color: var(--colors-interactive-focus-ring);
+
+  --scalar-button-1: var(--colors-interactive-primary);
+  --scalar-button-1-hover: var(--colors-interactive-primary-hover);
+  --scalar-button-1-color: var(--colors-text-inverse);
+
+  /* Hairlines instead of shadows; menus keep a soft lift. */
+  --scalar-shadow-1: none;
+  --scalar-shadow-2:
+    0 0 0 1px var(--colors-border-default), 0 12px 28px rgb(0 0 0 / 10%);
+
+  /* HTTP methods and status codes. */
+  --scalar-color-green: var(--colors-fishjam-chart-publisher);
+  --scalar-color-blue: var(--colors-fishjam-chart-audience);
+  --scalar-color-red: var(--colors-fishjam-red-60);
+  --scalar-color-orange: color-mix(
+    in srgb,
+    var(--colors-fishjam-orange-60) 70%,
+    black
+  );
+  --scalar-color-yellow: color-mix(
+    in srgb,
+    var(--colors-fishjam-chart-compositing) 75%,
+    black
+  );
+
+  /* Sidebar: like the docs sidebar. */
+  --scalar-sidebar-background-1: var(--ifm-background-color);
+  --scalar-sidebar-border-color: var(--colors-border-default);
+  --scalar-sidebar-color-1: var(--colors-text-default);
+  --scalar-sidebar-color-2: var(--colors-text-soft);
+  --scalar-sidebar-color-active: var(--colors-text-default);
+  --scalar-sidebar-item-hover-color: var(--colors-text-default);
+  --scalar-sidebar-item-hover-background: var(--fj-chrome-hover-bg);
+  --scalar-sidebar-item-active-background: var(
+    --ifm-menu-color-background-active
+  );
+  --scalar-sidebar-search-background: var(--ifm-background-color);
+  --scalar-sidebar-search-border-color: var(--colors-border-default);
+  --scalar-sidebar-search-color: var(--colors-text-muted);
+}
+
+[data-theme="dark"] body {
+  --scalar-shadow-2:
+    0 0 0 1px var(--colors-border-default), 0 12px 28px rgb(0 0 0 / 45%);
+  --scalar-color-green: color-mix(
+    in srgb,
+    var(--colors-fishjam-chart-publisher) 60%,
+    white
+  );
+  --scalar-color-blue: var(--colors-fishjam-blue-40);
+  --scalar-color-red: var(--colors-fishjam-orange-60);
+  --scalar-color-orange: var(--colors-fishjam-orange-30);
+  --scalar-color-yellow: var(--colors-fishjam-yellow-60);
+}
+
+/* Request and response examples are code cards: ink, as in the docs. */
+.fj-scalar .dark-mode {
+  --scalar-background-1: var(--fj-code-bg);
+  --scalar-background-2: color-mix(in srgb, white 5%, var(--fj-code-bg));
+  --scalar-background-3: color-mix(in srgb, white 10%, var(--fj-code-bg));
+  --scalar-border-color: var(--fj-code-divider);
+  --scalar-color-1: var(--fjc-fg);
+  --scalar-color-2: var(--fj-code-chrome-fg);
+  --scalar-color-3: var(--fj-code-chrome-fg);
+  --scalar-color-accent: var(--colors-fishjam-blue-30);
+}
+
+/* The docs' own element styles (headings, inline code chips, quotes) are
+   unlayered too; inside the reference Scalar's own styles apply. */
+.fj-scalar :is(h1, h2, h3, h4, h5, h6),
+.fj-scalar :not(pre) > code,
+.fj-scalar hr,
+.fj-scalar blockquote,
+.fj-scalar kbd {
+  all: revert-layer;
+}
+
+/* Shown until the Scalar script has loaded, or if it cannot. */
+.fj-scalar__status {
+  max-width: 36rem;
+  margin: 5rem auto;
+  padding: 0 1.5rem;
+  color: var(--colors-text-muted);
+  text-align: center;
+}

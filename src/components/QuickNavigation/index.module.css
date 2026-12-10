@@ -1,32 +1,55 @@
-.cardCol {
-  display: flex;
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0 2rem;
 }
 
-.cardContainer {
+.card {
   display: flex;
   align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.125rem;
+  border: 1px solid var(--fj-card-border);
+  border-radius: var(--radii-2xl);
+  background: var(--fj-card-bg);
+  color: var(--colors-text-default);
+  transition: border-color var(--durations-fast) ease;
+}
+
+.card:hover {
+  border-color: var(--fj-card-hover-border);
+  color: var(--colors-text-default);
+  text-decoration: none;
+}
+
+.icon {
+  display: inline-flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: 0 0 auto;
+  align-items: center;
   justify-content: center;
-  width: 100%;
-  height: 100%;
-  --ifm-link-color: var(--ifm-color-emphasis-800);
-  --ifm-link-hover-color: var(--ifm-color-emphasis-700);
-  --ifm-link-hover-decoration: none;
-
-  box-shadow: 0 1.5px 3px 0 rgb(0 0 0 / 15%);
-  border: 1px solid var(--ifm-color-emphasis-200);
-  transition: all var(--ifm-transition-fast) ease;
-  transition-property: border, box-shadow;
+  border-radius: var(--radii-lg);
+  background: var(--fj-tile-bg);
+  color: var(--fj-tile-fg);
+  font-size: 1.125rem;
 }
 
-.cardContainer:hover {
-  border-color: var(--ifm-color-primary);
-  box-shadow: 0 3px 6px 0 rgb(0 0 0 / 20%);
+.title {
+  flex: 1;
+  font-size: 1rem;
+  font-weight: var(--font-weights-medium);
+  line-height: 1.35;
 }
 
-.cardContainer *:last-child {
-  margin-bottom: 0;
+.arrow {
+  flex: 0 0 auto;
+  color: var(--colors-text-muted);
+  transition: transform var(--durations-fast) ease;
 }
 
-.cardTitle {
-  font-size: 1.2rem;
+.card:hover .arrow {
+  color: var(--colors-text-default);
+  transform: translateX(2px);
 }

@@ -1,8 +1,10 @@
 ---
 type: tutorial
-sidebar_position: 3
+sidebar_position: 4
 title: Livestreaming
 description: Set up livestreaming with Fishjam, from sandbox prototyping to production deployment with server SDKs.
+sidebar_custom_props:
+  group: "Features"
 ---
 
 import TabItem from "@theme/TabItem";
@@ -43,7 +45,7 @@ To start streaming with Fishjam, we need two things: a _streamer token_ and vide
 The easiest way to obtain a sandbox streamer token is by using the Sandbox API in the client SDKs:
 
 <Tabs groupId="platform">
-  <TabItem value="react" label="React">
+  <TabItem value="web" label="React (Web)">
   
     ```tsx
     import { useSandbox } from '@fishjam-cloud/react-client';
@@ -58,7 +60,7 @@ The easiest way to obtain a sandbox streamer token is by using the Sandbox API i
 
   </TabItem>
 
-  <TabItem value="react-native" label="React Native">
+  <TabItem value="mobile" label="React Native (Mobile)">
 
     ```tsx
     const FISHJAM_ID = '';
@@ -79,7 +81,7 @@ The easiest way to obtain a sandbox streamer token is by using the Sandbox API i
 We can now start sending media, which we can obtain from the user's camera, screen share or microphone:
 
 <Tabs groupId="platform">
-  <TabItem value="react" label="React">
+  <TabItem value="web" label="React (Web)">
     <Tabs className="smalltabs" groupId="media-source">
       <TabItem value="camera" label="Camera + Mic">
   
@@ -149,7 +151,7 @@ We can now start sending media, which we can obtain from the user's camera, scre
 
   </TabItem>
 
-  <TabItem value="react-native" label="React Native">
+  <TabItem value="mobile" label="React Native (Mobile)">
     <Tabs className="smalltabs" groupId="media-source">
       <TabItem value="camera" label="Camera + Mic">
 
@@ -289,7 +291,7 @@ You can learn more about public livestreams in [Livestreams](../explanation/live
 We obtain a sandbox viewer token using the Sandbox API in the client SDKs:
 
 <Tabs groupId="platform">
-  <TabItem value="react" label="React">
+  <TabItem value="web" label="React (Web)">
   
     ```tsx
     import { useSandbox } from '@fishjam-cloud/react-client';
@@ -301,7 +303,7 @@ We obtain a sandbox viewer token using the Sandbox API in the client SDKs:
 
   </TabItem>
 
-  <TabItem value="react-native" label="React Native">
+  <TabItem value="mobile" label="React Native (Mobile)">
 
     ```tsx
     import React from 'react';
@@ -324,7 +326,7 @@ We obtain a sandbox viewer token using the Sandbox API in the client SDKs:
 We can now begin receiving the stream
 
 <Tabs groupId="platform">
-  <TabItem value="react" label="React">
+  <TabItem value="web" label="React (Web)">
   
     ```tsx
     const viewerToken = '';
@@ -340,7 +342,7 @@ We can now begin receiving the stream
 
   </TabItem>
 
-  <TabItem value="react-native" label="React Native">
+  <TabItem value="mobile" label="React Native (Mobile)">
 
     ```tsx
     import React from 'react';
@@ -402,7 +404,7 @@ Our backend needs to do three things to be ready for streaming:
 3. It needs to create a viewer token for that room.
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
   
     ```ts
     const fishjamId = '';

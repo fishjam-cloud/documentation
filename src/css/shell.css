@@ -1,0 +1,464 @@
+/* The frame around every page: navbar with its row of section tabs, the
+   sidebar, the mobile menu and the footer. */
+
+:root {
+  --ifm-navbar-height: var(--fj-navbar-row);
+  --ifm-navbar-padding-horizontal: 1.25rem;
+  --ifm-navbar-item-padding-horizontal: 0.625rem;
+  --ifm-menu-link-padding-horizontal: 0.75rem;
+  --ifm-menu-link-padding-vertical: 0.375rem;
+}
+
+/* Navbar. */
+.navbar {
+  height: var(--ifm-navbar-height);
+  flex-direction: column;
+  padding: 0;
+  border-bottom: 1px solid var(--fj-chrome-border);
+  background: var(--fj-chrome-bg);
+  box-shadow: none;
+}
+
+.navbar__inner {
+  height: var(--fj-navbar-row);
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 var(--ifm-navbar-padding-horizontal);
+}
+
+.navbar__items {
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.navbar__brand {
+  flex-shrink: 0;
+  gap: 0.625rem;
+  margin-right: 0.75rem;
+  color: var(--colors-text-default);
+}
+
+.navbar__brand:hover {
+  color: var(--colors-text-default);
+  text-decoration: none;
+}
+
+.navbar__logo {
+  height: 1.625rem;
+  margin-right: 0;
+}
+
+.navbar__logo img {
+  height: 100%;
+}
+
+/* "Docs" next to the wordmark, an ink tag as on the docs' share image. */
+.navbar__title {
+  display: inline-flex;
+  flex-shrink: 0;
+  overflow: visible;
+  height: 1.375rem;
+  align-items: center;
+  padding: 0 0.5rem;
+  border-radius: var(--radii-full);
+  background: var(--colors-interactive-primary);
+  color: var(--colors-text-inverse);
+  font-size: var(--font-sizes-xs);
+  font-weight: var(--font-weights-bold);
+  letter-spacing: var(--letter-spacings-wide);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.navbar__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem var(--ifm-navbar-item-padding-horizontal);
+  border-radius: var(--radii-lg);
+  color: var(--ifm-navbar-link-color);
+  font-size: 0.9375rem;
+  font-weight: var(--font-weights-medium);
+  transition:
+    background-color var(--durations-fast) ease,
+    color var(--durations-fast) ease;
+}
+
+.navbar__link:hover,
+.navbar__link--active {
+  background: var(--fj-chrome-hover-bg);
+  color: var(--ifm-navbar-link-hover-color);
+  text-decoration: none;
+}
+
+.navbar__link svg[class*="iconExternalLink"] {
+  width: 0.6875rem;
+  height: 0.6875rem;
+  opacity: 0.6;
+}
+
+/* Infima hides navbar items on small screens (they move to the menu); the
+   display above would bring them back. */
+@media (max-width: 996px) {
+  .navbar__inner .navbar__item.navbar__link,
+  .navbar__inner .navbar__item.dropdown,
+  .navbar__inner .fj-color-toggle {
+    display: none;
+  }
+}
+
+/* An icon-only link (GitHub). */
+.fj-navbar-icon-link {
+  padding: 0.4375rem;
+}
+
+.fj-navbar-icon-link svg {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* The version switcher reads as a small pill. */
+.navbar .dropdown > .navbar__link {
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--fj-chrome-border);
+  border-radius: var(--radii-full);
+  background: color-mix(in srgb, var(--colors-bg-surface) 55%, transparent);
+  font-size: var(--font-sizes-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.navbar .dropdown > .navbar__link::after {
+  top: 0;
+  margin-left: 0.125rem;
+  border-width: 0.3em 0.3em 0;
+  opacity: 0.6;
+}
+
+.dropdown__menu {
+  min-width: 10rem;
+  padding: 0.375rem;
+  border: 1px solid var(--colors-border-default);
+  border-radius: var(--radii-xl);
+  background: var(--colors-bg-surface);
+  box-shadow: 0 8px 24px var(--colors-alpha-ink-12);
+}
+
+.dropdown__link {
+  padding: 0.375rem 0.625rem;
+  border-radius: var(--radii-lg);
+  color: var(--colors-text-soft);
+  font-size: var(--font-sizes-sm);
+}
+
+.dropdown__link:hover {
+  background: var(--fj-hover-bg);
+  color: var(--colors-text-default);
+}
+
+.dropdown__link--active {
+  background: var(--fj-selected-bg);
+  color: var(--fj-selected-fg);
+  font-weight: var(--font-weights-medium);
+}
+
+/* Light/dark toggle. */
+.fj-color-toggle button {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radii-lg);
+  color: var(--ifm-navbar-link-color);
+}
+
+.fj-color-toggle button:hover {
+  background: var(--fj-chrome-hover-bg);
+  color: var(--colors-text-default);
+}
+
+.fj-color-toggle svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Mobile menu. */
+.navbar-sidebar {
+  background: var(--colors-bg-surface);
+  box-shadow: none;
+}
+
+.navbar-sidebar__brand {
+  height: var(--fj-navbar-row);
+  padding: 0 var(--ifm-navbar-padding-horizontal);
+  border-bottom: 1px solid var(--colors-border-default);
+  box-shadow: none;
+}
+
+.navbar-sidebar__items .menu {
+  padding: 0.75rem;
+}
+
+.navbar-sidebar__back {
+  margin: 0 0 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radii-lg);
+  background: var(--colors-bg-surface-muted);
+  color: var(--colors-text-default);
+  font-size: var(--font-sizes-sm);
+  font-weight: var(--font-weights-medium);
+}
+
+/* Sidebar. */
+.theme-doc-sidebar-container {
+  border-right-color: var(--colors-border-default) !important;
+}
+
+.theme-doc-sidebar-menu {
+  padding: 1.25rem 0.75rem 2.5rem;
+  font-size: 0.9375rem;
+}
+
+.menu__link {
+  padding: var(--ifm-menu-link-padding-vertical)
+    var(--ifm-menu-link-padding-horizontal);
+  border-radius: var(--radii-lg);
+  color: var(--ifm-menu-color);
+  line-height: 1.4;
+  transition:
+    background-color var(--durations-fast) ease,
+    color var(--durations-fast) ease;
+}
+
+.menu__link:hover {
+  color: var(--colors-text-default);
+}
+
+.menu__link--active:not(.menu__link--sublist) {
+  font-weight: var(--font-weights-medium);
+}
+
+.menu__list .menu__list {
+  margin-top: 0.125rem;
+}
+
+.menu__list-item:not(:first-child) {
+  margin-top: 0.125rem;
+}
+
+/* Carets: Infima's arrow, smaller and quieter. */
+.menu__caret {
+  padding: 0 0.5rem;
+  border-radius: var(--radii-lg);
+}
+
+.menu__caret::before,
+.menu__link--sublist-caret::after {
+  background-size: 1.125rem 1.125rem;
+  opacity: 0.55;
+}
+
+.menu__list-item-collapsible {
+  border-radius: var(--radii-lg);
+}
+
+.menu__list-item-collapsible:hover {
+  background: var(--ifm-menu-color-background-hover);
+}
+
+.menu__list-item-collapsible .menu__link:hover,
+.menu__list-item-collapsible .menu__caret:hover {
+  background: transparent;
+}
+
+.menu__list-item-collapsible--active {
+  background: transparent;
+}
+
+/* A section (the folder a tab owns: Tutorials, Examples, How-to Guides...)
+   heads its pages as a small label, without indenting them. */
+.theme-doc-sidebar-item-category-level-1 {
+  margin-bottom: 1.25rem;
+}
+
+.theme-doc-sidebar-item-category-level-1
+  > .menu__list-item-collapsible
+  > .menu__link {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+  color: var(--colors-text-default);
+  font-size: var(--font-sizes-xs);
+  font-weight: var(--font-weights-semibold);
+  letter-spacing: var(--letter-spacings-wide);
+  text-transform: uppercase;
+}
+
+.theme-doc-sidebar-item-category-level-1 > .menu__list {
+  margin-top: 0.375rem;
+  padding-left: 0;
+}
+
+/* Collapsible groups inside a section indent their pages along a line. */
+.theme-doc-sidebar-item-category:not(
+    .theme-doc-sidebar-item-category-level-1,
+    .fj-sidebar-group
+  )
+  > .menu__list {
+  margin-left: 0.875rem;
+  padding-left: 0.375rem;
+  border-left: 1px solid var(--colors-border-default);
+}
+
+/* Unlinked labels that group neighbouring pages (sidebar_custom_props.group,
+   see sidebars/generator.ts). */
+.fj-sidebar-group {
+  margin-top: 0.75rem !important;
+}
+
+.fj-sidebar-group:first-child {
+  margin-top: 0.25rem !important;
+}
+
+.fj-sidebar-group > .menu__list-item-collapsible > .menu__link {
+  padding-top: 0.125rem;
+  padding-bottom: 0.125rem;
+  color: var(--colors-text-muted);
+  font-size: var(--font-sizes-xs);
+  font-weight: var(--font-weights-medium);
+  letter-spacing: 0.01em;
+  pointer-events: none;
+}
+
+.fj-sidebar-group > .menu__list-item-collapsible:hover {
+  background: transparent;
+}
+
+.fj-sidebar-group > .menu__list {
+  margin-top: 0.125rem;
+  padding-left: 0;
+}
+
+/* Platform tags after a page label. */
+.fj-sidebar-platform > .menu__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.fj-sidebar-platform > .menu__link::after {
+  flex: 0 0 auto;
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--radii-full);
+  color: var(--fj-tag-fg);
+  font-size: 0.6875rem;
+  font-weight: var(--font-weights-semibold);
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.fj-sidebar-platform--mobile > .menu__link::after {
+  background: var(--fj-tag-mobile-bg);
+  content: "Mobile";
+}
+
+.fj-sidebar-platform--web > .menu__link::after {
+  background: var(--fj-tag-web-bg);
+  content: "Web";
+}
+
+/* Footer: a quiet band, the same cream as the navbar. */
+.footer {
+  padding: 3rem 1.5rem 2rem;
+  border-top: 1px solid var(--fj-chrome-border);
+  background: var(--fj-chrome-bg);
+  color: var(--ifm-footer-color);
+}
+
+.footer .container {
+  max-width: 68rem;
+}
+
+.footer__links {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  align-items: start;
+  gap: 2.5rem;
+  margin: 0 0 2.5rem;
+}
+
+.footer__col {
+  max-width: none;
+  padding: 0;
+}
+
+.footer__title {
+  margin-bottom: 0.875rem;
+  color: var(--ifm-footer-title-color);
+  font-size: var(--font-sizes-sm);
+  font-weight: var(--font-weights-semibold);
+  line-height: 1.5;
+}
+
+.footer__items {
+  margin: 0;
+}
+
+.footer__item {
+  margin: 0 0 0.5rem;
+}
+
+.footer__link-item,
+.footer__brand-text {
+  font-size: var(--font-sizes-sm);
+  line-height: 1.5;
+}
+
+.footer__link-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--ifm-footer-link-color);
+}
+
+.footer__link-item:hover {
+  color: var(--ifm-footer-link-hover-color);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.footer__link-item svg {
+  width: 0.625rem;
+  height: 0.625rem;
+  opacity: 0.6;
+}
+
+.footer__brand-text {
+  max-width: 17.5rem;
+  margin: 0;
+  color: var(--colors-text-muted);
+}
+
+.footer__bottom {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--fj-chrome-border);
+  color: var(--colors-text-muted);
+  font-size: var(--font-sizes-xs);
+}
+
+/* Narrow screens: the about column on top, the link groups in two
+   columns under it. Infima's own column margin would double the gaps. */
+@media (max-width: 996px) {
+  .footer__links {
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem 1.5rem;
+  }
+
+  .footer__col {
+    margin-bottom: 0;
+  }
+
+  .footer__col:first-child {
+    grid-column: 1 / -1;
+  }
+}

@@ -5,5 +5,8 @@
   "link": {
     "type": "doc",
     "id": "tutorials/moq/index"
+  },
+  "customProps": {
+    "group": "Features"
   }
 }

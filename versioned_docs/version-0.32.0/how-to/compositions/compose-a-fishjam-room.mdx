@@ -39,7 +39,7 @@ export TOKEN="<YOUR_MANAGEMENT_TOKEN>"
 Compositions consume h264 video, so the room has to enforce that codec. It is the default, but set it explicitly so a change of default cannot break the composition later:
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import { FishjamClient } from "@fishjam-cloud/js-server-sdk";
@@ -88,7 +88,7 @@ export ROOM_ID="<ROOM_ID>"
 Every participant needs their own peer token. Create one per person:
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import { FishjamClient, RoomId } from "@fishjam-cloud/js-server-sdk";
@@ -191,7 +191,7 @@ Setting `cleanup_without_inputs` to `false` tightens the cleanup condition, so t
 <IdleCleanup />
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import { CompositionClient } from "@fishjam-cloud/js-server-sdk";
@@ -242,7 +242,7 @@ export COMPOSITION="<COMPOSITION_ID>"
 Register a templated `whip_client` output that pushes to your livestream's WHIP endpoint. Create the livestream and its streamer token first, as in [Step 3 of the tutorial](./../../tutorials/compositions#step-3-create-a-livestream-to-publish-to). The output configuration and the template bundle go together in one multipart request:
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import {
@@ -339,7 +339,7 @@ curl -X POST "https://rtc.fishjam.io/api/composition/$COMPOSITION/output/main/te
 One call to `forwardRoomTracks` wires everything up:
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import {
@@ -391,7 +391,7 @@ A room and a composition pair up one to one, in both directions. Repeating the c
 ## Step 5: Start the composition
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import { CompositionClient, CompositionId } from "@fishjam-cloud/js-server-sdk";
@@ -428,7 +428,7 @@ Viewers can now watch the composed grid through the livestream's WHEP endpoint. 
 Delete the composition when you are done. Forwarding stops on the Fishjam side when the room itself stops, so delete the room too once you no longer need it. There is no separate call to remove a forwarding from a live room.
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import {
