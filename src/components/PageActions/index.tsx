@@ -8,6 +8,7 @@ import React, {
 } from "react";
 import clsx from "clsx";
 import useBaseUrl from "@docusaurus/useBaseUrl";
+import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import Icon, { type IconName } from "@site/src/components/Icon";
 
 /**
@@ -32,8 +33,13 @@ export default function PageActions({
 }: {
   permalink: string;
 }): ReactNode {
+  const { siteConfig } = useDocusaurusContext();
   const root = useBaseUrl("/").replace(/\/$/, "");
   const mdPath = markdownPath(permalink, root);
+  // From the site's URL, not the window's: the server-rendered link must
+  // match the one in the browser, and an assistant can only read a public
+  // address.
+  const absoluteMd = new URL(mdPath, siteConfig.url).href;
   const [status, setStatus] = useState<Status>("idle");
   const [open, setOpen] = useState(false);
   const menuId = useId();
@@ -81,10 +87,6 @@ export default function PageActions({
     resetTimer.current = window.setTimeout(() => setStatus("idle"), 2000);
   }, [mdPath]);
 
-  const absoluteMd =
-    typeof window === "undefined"
-      ? mdPath
-      : new URL(mdPath, window.location.origin).href;
   const prompt = encodeURIComponent(assistantPrompt(absoluteMd));
 
   const items: {
