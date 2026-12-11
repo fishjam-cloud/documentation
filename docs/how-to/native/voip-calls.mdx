@@ -1,0 +1,551 @@
+---
+title: Ring the phone with VoIP calls on iOS and Android
+sidebar_label: VoIP calls
+sidebar_position: 14
+description: Receive and place calls that ring like phone calls in native iOS (Swift) and Android (Kotlin) apps, with push notifications, CallKit and Telecom.
+sidebar_custom_props:
+  group: "Calls"
+---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
+# Ring the phone with VoIP calls on iOS and Android
+
+A VoIP call rings like a phone call, even when your app isn't running.
+On a locked phone the call fills the screen, and while the phone is in use it shows as a call notification.
+A push notification wakes your app, and when the user answers, your app joins the Fishjam room where the call takes place.
+For React Native, see [VoIP calls](../client/voip-calls).
+
+Each platform uses its own system:
+
+- **iOS**: a **VoIP push** over **APNs** wakes the app through **PushKit**, and the SDK reports the call to **CallKit**.
+- **Android**: a **high-priority data message** over **FCM** wakes the app, and the SDK shows the call through **Telecom**.
+
+:::info[You need a push sender]
+Your backend sends the push notifications.
+It sends a VoIP push through APNs (iOS) or a high-priority data message through FCM (Android) to the token your app reports.
+This guide covers the app side.
+To set up sending, see Apple's guide to [connecting to APNs](https://developer.apple.com/documentation/usernotifications/establishing-a-token-based-connection-to-apns) and Firebase's guide to [authorizing send requests](https://firebase.google.com/docs/cloud-messaging/auth-server).
+:::
+
+## How a call flows
+
+1. Your backend sends a push to the callee's device.
+2. The system wakes the app, even if it wasn't running, and the SDK rings the phone.
+   `callStatus` becomes `incoming`.
+3. The user answers in the system call UI.
+   `callStatus` becomes `connecting`.
+4. **Your app** joins the Fishjam room.
+5. **Your app** calls `reportConnected`.
+   The system starts the call timer, and `callStatus` becomes `active`.
+
+The SDK rings the phone and tracks the call, but it never joins the room: that's your app's job.
+An answered call that your app doesn't report as connected within 10 seconds is ended.
+
+## Send the push
+
+Both platforms read the same fields from the push. On iOS it looks like this:
+
+```json
+{
+  "roomName": "call-1234",
+  "displayName": "Alice",
+  "handle": "user-alice",
+  "isVideo": true,
+  "avatarUrl": "https://example.com/alice.png"
+}
+```
+
+- `roomName` is required: it tells your app which room to join.
+- `displayName` is the name the call UI shows. It defaults to "Incoming call".
+- `handle` is a stable id of the caller, like a user id. Without it, the SDK uses `displayName`.
+- `isVideo` marks a video call and defaults to `false`. `avatarUrl` is optional.
+
+On iOS, put the fields at the top level of the VoIP push payload.
+On Android, send them as the `data` of a high-priority FCM message, and add `"fishjam": "voip-incoming"` so the SDK knows the message is a call.
+FCM data values are strings, so send `"isVideo": "true"` there:
+
+```json
+{
+  "fishjam": "voip-incoming",
+  "roomName": "call-1234",
+  "displayName": "Alice",
+  "handle": "user-alice",
+  "isVideo": "true"
+}
+```
+
+## Set up the platform
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+VoIP pushes only reach real devices, never the simulator.
+
+1. Add the **Push Notifications** capability to your app. It adds the `aps-environment` entitlement.
+2. Add the `audio` and `voip` background modes to your app's `Info.plist`:
+
+```xml title="Info.plist"
+<key>UIBackgroundModes</key>
+<array>
+  <string>audio</string>
+  <string>voip</string>
+</array>
+```
+
+3. Register for VoIP pushes as soon as the app launches, so a push can ring the phone even when the push started the app.
+   Also pass the calls the user taps in **Recents** on to the SDK:
+
+```swift
+final class CallsAppDelegate: NSObject, UIApplicationDelegate {
+    func application(
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?
+    ) -> Bool {
+        VoIP.registerForVoIPPushes()
+        return true
+    }
+
+    func application(
+        _ application: UIApplication,
+        continue userActivity: NSUserActivity,
+        restorationHandler: @escaping ([UIUserActivityRestoring]?) -> Void
+    ) -> Bool {
+        VoIP.handleContinueUserActivity(userActivity)
+    }
+}
+```
+
+In a SwiftUI app, connect the delegate with `UIApplicationDelegateAdaptor`:
+
+```swift
+struct CallsApp: App {
+    @UIApplicationDelegateAdaptor(CallsAppDelegate.self) private var appDelegate
+
+    var body: some Scene {
+        WindowGroup {
+            Text("Calls")
+        }
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+Calls ring on Android 8 (API 26) and later. The device needs Google Play services for FCM.
+
+1. Add Firebase to your app, as in [Firebase's setup guide](https://firebase.google.com/docs/android/setup): put `google-services.json` in the app module and apply the `com.google.gms.google-services` Gradle plugin.
+   The SDK already depends on Firebase Cloud Messaging and declares its call components in its own manifest.
+   That includes its own messaging service, which receives all of your app's FCM messages.
+   If your app already has a messaging service, add a `<meta-data>` entry named `VoIPFallbackMessagingService` to the `<application>` element, with the service's full class name as its value.
+   The SDK passes that service the messages that aren't calls, and the token.
+2. Attach the SDK when your app starts:
+
+```kotlin
+class CallsApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        VoIP.attach(this)
+    }
+}
+```
+
+Register the class in your `AndroidManifest.xml` with `android:name=".CallsApplication"` on the `<application>` element.
+
+On a locked phone, the call fills the screen only if the app may use full-screen notifications.
+On Android 14 and later, Google Play grants that only to calling and alarm apps, and the user can turn it off.
+Without it, the call shows as a notification.
+
+  </TabItem>
+</Tabs>
+
+## Report the push token
+
+Your backend needs each device's push token to call it.
+Send the token when you get it, and again whenever it changes:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+func reportPushToken(send: (String) async -> Void) async {
+    let events = VoIP.shared.events
+    if let token = VoIP.shared.token {
+        await send(token)
+    }
+    for await event in events {
+        if case .tokenUpdated(let token) = event {
+            await send(token)
+        }
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+suspend fun reportPushToken(send: suspend (String) -> Unit) {
+    VoIP.token.filterNotNull().collect { token -> send(token) }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+On iOS, the token is the PushKit token for APNs.
+On Android, it's the Firebase installation id, which your backend uses as the FCM token.
+
+## Answer calls
+
+When the user answers, join the call's room, then report it as connected.
+This controller does it for incoming calls, and also applies the mute button from the system call UI:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+@MainActor
+final class CallController {
+    let client: FishjamClient
+    /// Asks your backend for a peer token for the call's room.
+    let fetchPeerToken: (_ roomName: String) async throws -> String
+
+    init(
+        client: FishjamClient,
+        fetchPeerToken: @escaping (_ roomName: String) async throws -> String
+    ) {
+        self.client = client
+        self.fetchPeerToken = fetchPeerToken
+    }
+
+    func run() async {
+        let events = VoIP.shared.events
+        // The user may have answered before this ran, for example from a killed app.
+        if VoIP.shared.callStatus == .connecting,
+           let call = VoIP.shared.currentCall, !call.isOutgoing {
+            await answer(call)
+        }
+        for await event in events {
+            switch event {
+            case .answered(let call):
+                await answer(call)
+            case .ended:
+                await leave()
+            case .muteChanged(let muted):
+                await setMicrophone(on: !muted)
+            default:
+                break
+            }
+        }
+    }
+
+    private func answer(_ call: VoIPCurrentCall) async {
+        // The check in run() and the event can both report the same call.
+        if client.peerStatus == .connecting || client.peerStatus == .connected {
+            return
+        }
+        do {
+            let peerToken = try await fetchPeerToken(call.roomName)
+            try await client.joinRoom(peerToken: peerToken)
+            await VoIP.shared.reportConnected()
+            await startMedia(video: call.isVideo)
+        } catch {
+            await VoIP.shared.reportConnectFailed()
+        }
+    }
+
+    private func startMedia(video: Bool) async {
+        do {
+            _ = try await client.startMicrophone()
+            if video {
+                _ = try await client.startCamera()
+            }
+        } catch {
+            print("Couldn't start the call media: \(error)")
+        }
+    }
+
+    private func setMicrophone(on: Bool) async {
+        do {
+            if on {
+                _ = try await client.startMicrophone()
+            } else {
+                try await client.stopMicrophone()
+            }
+        } catch {
+            print("Couldn't apply the mute from the call UI: \(error)")
+        }
+    }
+
+    private func leave() async {
+        // Leaving the room doesn't stop the microphone.
+        try? await client.stopMicrophone()
+        try? await client.stopCamera()
+        client.leaveRoom()
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+class CallController(
+    private val client: FishjamClient,
+    /** Asks your backend for a peer token for the call's room. */
+    private val fetchPeerToken: suspend (roomName: String) -> String
+) {
+    suspend fun run(): Nothing = coroutineScope {
+        launch {
+            VoIP.events.collect { event ->
+                if (event is VoIPEvent.MuteChanged) setMicrophone(on = !event.muted)
+            }
+        }
+        // callStatus replays its value, so a call answered earlier counts too.
+        VoIP.callStatus.collect { status ->
+            val call = VoIP.currentCall.value
+            when (status) {
+                VoIPCallStatus.Connecting ->
+                    if (call != null && !call.isOutgoing) answer(call)
+                VoIPCallStatus.Available -> leave()
+                else -> Unit
+            }
+        }
+    }
+
+    private suspend fun answer(call: VoIPCurrentCall) {
+        try {
+            client.joinRoom(fetchPeerToken(call.roomName))
+            VoIP.reportConnected()
+            startMedia(video = call.isVideo)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            VoIP.reportConnectFailed()
+        }
+    }
+
+    private suspend fun startMedia(video: Boolean) {
+        try {
+            client.startMicrophone()
+            if (video) client.startCamera()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e("Fishjam", "Couldn't start the call media", e)
+        }
+    }
+
+    private suspend fun setMicrophone(on: Boolean) {
+        try {
+            if (on) client.startMicrophone() else client.stopMicrophone()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e("Fishjam", "Couldn't apply the mute from the call UI", e)
+        }
+    }
+
+    private suspend fun leave() {
+        // Leaving the room doesn't stop the microphone.
+        if (client.isMicrophoneOn.value) client.stopMicrophone()
+        if (client.isCameraOn.value) client.stopCamera()
+        client.leaveRoom()
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+Start `run` when your app starts, and keep it running.
+The user may answer before your code runs, for example when the push started the app, so the controller also checks the current call when it starts.
+
+Start the microphone after `reportConnected`.
+On iOS, a microphone started before that doesn't record.
+
+A push can't show a permission prompt, so ask for the microphone and camera permissions before the first call, for example with `initializeDevices` when the user signs in.
+
+## Place a call
+
+To call someone, report the call to the SDK with `startCall`, have your backend send the push, and join the room.
+The call connects when the other side joins too:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+extension CallController {
+    func call(_ handle: String, roomName: String) async {
+        do {
+            try await VoIP.shared.startCall(to: handle, roomName: roomName)
+            // Ask your backend to send the VoIP push to `handle` here.
+            let peerToken = try await fetchPeerToken(roomName)
+            try await client.joinRoom(peerToken: peerToken)
+            // The call connects when the other side joins the room.
+            for await room in client.$roomState.values {
+                if VoIP.shared.callStatus != .connecting { return }
+                if !room.remotePeers.isEmpty { break }
+            }
+            await VoIP.shared.reportConnected()
+            await startMedia(video: false)
+        } catch {
+            await VoIP.shared.reportConnectFailed()
+        }
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+suspend fun call(handle: String, roomName: String) {
+    try {
+        VoIP.startCall(to = handle, roomName = roomName)
+        // Ask your backend to send the push to `handle` here.
+        client.joinRoom(fetchPeerToken(roomName))
+        // The call connects when the other side joins the room.
+        client.roomState.first {
+            it.remotePeers.isNotEmpty() ||
+                VoIP.callStatus.value != VoIPCallStatus.Connecting
+        }
+        if (VoIP.callStatus.value != VoIPCallStatus.Connecting) return
+        VoIP.reportConnected()
+        startMedia(video = false)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        VoIP.reportConnectFailed()
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+If no one answers within 60 seconds, the SDK ends the call as missed.
+
+## End a call
+
+To hang up, call `endCall`:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+func hangUp() async {
+    await VoIP.shared.endCall()
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+fun hangUp() {
+    VoIP.endCall()
+}
+```
+
+  </TabItem>
+</Tabs>
+
+`callStatus` becomes `available`, and the controller above leaves the room.
+
+The SDK doesn't tell the other phone that you hung up.
+Use the room to find out instead: when the other peer leaves during the call, end yours.
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+func endWhenOtherPeerLeaves(client: FishjamClient) async {
+    var otherPeerJoined = false
+    for await room in client.$roomState.values {
+        guard VoIP.shared.callStatus == .active else {
+            otherPeerJoined = false
+            continue
+        }
+        if !room.remotePeers.isEmpty {
+            otherPeerJoined = true
+        } else if otherPeerJoined {
+            otherPeerJoined = false
+            await VoIP.shared.endCall(reason: .remote)
+        }
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+suspend fun endWhenOtherPeerLeaves(client: FishjamClient) {
+    var otherPeerJoined = false
+    client.roomState.collect { room ->
+        if (VoIP.callStatus.value != VoIPCallStatus.Active) {
+            otherPeerJoined = false
+        } else if (room.remotePeers.isNotEmpty()) {
+            otherPeerJoined = true
+        } else if (otherPeerJoined) {
+            otherPeerJoined = false
+            VoIP.endCall(CallEndedReason.Remote)
+        }
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+`lastEndedReason` tells you why the last call ended, for example `missed` or `remote`.
+
+## Hold and mute
+
+When the user mutes the call in the system call UI, you get a `muteChanged` event, and the controller above turns the microphone off.
+When a phone call puts your call on hold, you get a `heldChanged` event.
+On iOS, the SDK also pauses the call's audio.
+On Android it doesn't, so stop the microphone yourself while the call is on hold.
+
+To hold the call from your own UI, call `setCallHeld`.
+On iOS, `setMuted` updates the mute button in the system call UI after you mute the microphone yourself.
+
+## Change the timeouts
+
+A call rings for 45 seconds, an outgoing call waits 60 seconds to connect, and an answered call has 10 seconds to be reported as connected.
+To change them, set these keys, in seconds, in your app's `Info.plist` on iOS or as `<meta-data>` in the `<application>` element of your `AndroidManifest.xml` on Android:
+
+- `VoIPIncomingCallTimeout`
+- `VoIPOutgoingCallTimeout`
+- `VoIPFulfillAnswerTimeout`
+
+## Redial from Recents (iOS)
+
+On iOS, your calls show up in the Phone app's **Recents**.
+When the user taps one, the app opens and `pendingCallIntent` holds the call to place:
+
+```swift
+if let intent = VoIP.shared.pendingCallIntent {
+    VoIP.shared.clearCallIntent()
+    await controller.call(intent.handle, roomName: UUID().uuidString)
+}
+```
+
+## Test it
+
+Test on real devices.
+Then check these cases:
+
+- Send a push while the app isn't running, and check that the phone rings.
+- Answer, and check that the call connects and the call timer starts.
+- Let a call ring out, and check that it ends as `missed`.
+- On iOS, take a phone call with **Hold & Accept**, and check that your call resumes after it.
+
+## Next steps
+
+- [Background calls](./background-calls): keep calls running in the background without VoIP pushes.
+- [Managing devices](./managing-devices): control the camera and microphone during a call.

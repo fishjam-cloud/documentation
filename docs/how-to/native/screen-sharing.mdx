@@ -1,0 +1,160 @@
+---
+title: Share the screen on iOS and Android
+sidebar_label: Screen sharing
+sidebar_position: 5
+description: Share the device screen in a Fishjam room from native iOS (Swift) and Android (Kotlin) apps.
+sidebar_custom_props:
+  group: "Media"
+---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
+# Share the screen on iOS and Android
+
+A peer can share its screen next to its camera.
+The screen goes to the room as a separate video track, and the other peers find it in `screenShareVideoTrack`.
+For React Native, see [Screen sharing](../client/screensharing).
+
+## Set up the platform
+
+Each platform captures the screen in its own way, so each needs some setup first.
+
+### iOS: Broadcast Upload Extension
+
+iOS captures the whole screen, including other apps, with a **Broadcast Upload Extension**.
+The extension runs in its own process and passes the frames to your app through an **App Group**.
+
+1. In Xcode, add a target of type **Broadcast Upload Extension** to your app, without a UI extension.
+2. Replace the extension's code with the files from the `ScreenBroadcastExtension` folder of the [iOS example app](https://github.com/fishjam-cloud/web-client-sdk/tree/main/examples/ios-client/ScreenBroadcastExtension).
+3. Add the **App Groups** capability to both your app and the extension, with the same group, for example `group.com.example.app`.
+4. Add the group to the extension's `Info.plist` under `RTCAppGroupIdentifier`.
+5. Add the group and the extension's bundle identifier to your app's `Info.plist`:
+
+```xml title="Info.plist"
+<key>RTCAppGroupIdentifier</key>
+<string>group.com.example.app</string>
+<key>RTCScreenSharingExtension</key>
+<string>com.example.app.ScreenBroadcastExtension</string>
+```
+
+To set them in code instead, set `screenShareConfig` on the client:
+
+```swift
+client.screenShareConfig = ScreenShareConfig(
+    appGroupId: "group.com.example.app",
+    extensionBundleId: "com.example.app.ScreenBroadcastExtension"
+)
+```
+
+The extension passes the frames to your app, so your app has to keep running while the user is in other apps.
+Set up [background calls](./background-calls#ios-callkit) for that.
+
+### Android: foreground service
+
+Android needs a running foreground service to capture the screen.
+Set it up as in [Background calls](./background-calls#android-foreground-service), and add `enableScreenSharing` to its config:
+
+```kotlin
+ForegroundService.start(
+    context,
+    ForegroundServiceConfig(
+        enableCamera = true,
+        enableMicrophone = true,
+        enableScreenSharing = true
+    )
+)
+```
+
+Use the same config everywhere you start the service: calling `start` again replaces it, and a config without `enableScreenSharing` turns screen sharing off.
+
+Start the service before you start sharing, or `startScreenShare` throws.
+
+## Start and stop sharing
+
+`isScreenSharing` tells you whether the screen is being shared.
+On iOS, the button opens the system broadcast picker to stop sharing; on Android, `toggleScreenShare` starts and stops it:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+struct ScreenShareButton: View {
+    @ObservedObject var client: FishjamClient
+
+    var body: some View {
+        Button(client.isScreenSharing ? "Stop sharing" : "Share screen") {
+            if client.isScreenSharing {
+                // The user stops the broadcast in the system picker.
+                presentBroadcastPicker(
+                    extensionBundleId: client.screenShareConfig?.extensionBundleId
+                )
+                return
+            }
+            Task {
+                do {
+                    try await client.startScreenShare()
+                } catch {
+                    print("Screen sharing failed: \(error)")
+                }
+            }
+        }
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+@Composable
+fun ScreenShareButton(client: FishjamClient) {
+    val scope = rememberCoroutineScope()
+    val sharing by client.isScreenSharing.collectAsState()
+
+    Button(
+        onClick = {
+            scope.launch {
+                try {
+                    client.toggleScreenShare()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: SecurityException) {
+                    Log.w("Fishjam", "The user didn't allow screen capture")
+                } catch (e: Exception) {
+                    Log.e("Fishjam", "Screen sharing failed", e)
+                }
+            }
+        }
+    ) {
+        Text(if (sharing) "Stop sharing" else "Share screen")
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+Starting asks the user first:
+
+- On iOS, the system broadcast picker opens.
+  Sharing starts when the user starts the broadcast in it and the first frame arrives.
+- On Android, the system asks the user to allow screen capture.
+  If they don't, `startScreenShare` throws a `SecurityException`.
+
+The user can also stop sharing outside your app, from Control Center on iOS or from the status bar on Android.
+`isScreenSharing` becomes `false` when they do.
+
+`startScreenShare` returns the screen's video track, which you can show with `VideoView`.
+On iOS, the track has no frames until the user starts the broadcast.
+
+`stopScreenShare` and `toggleScreenShare` also stop sharing on iOS, but the broadcast then ends with an error, and iOS shows an alert saying it stopped.
+To avoid the alert, open the broadcast picker with `presentBroadcastPicker` and let the user stop the broadcast there, as the iOS button above does.
+
+Leaving the room stops screen sharing.
+In an audio-only room, `startScreenShare` throws a `TrackTypeError` once you're connected.
+
+## Next steps
+
+- [Display other peers](./display-other-peers): show the screens the other peers share.
+- [Picture in Picture](./picture-in-picture): show a shared screen in the floating window.

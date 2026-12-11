@@ -1,0 +1,184 @@
+---
+title: Show calls in Picture in Picture on iOS and Android
+sidebar_label: Picture in Picture
+sidebar_position: 13
+description: Show a Fishjam call in a floating Picture in Picture window when the user leaves your native iOS (Swift) or Android (Kotlin) app.
+sidebar_custom_props:
+  group: "Calls"
+---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
+# Show calls in Picture in Picture on iOS and Android
+
+With **Picture in Picture**, the call stays on screen in a small floating window while the user is in another app.
+By default the window shows your camera on the left and the active speaker on the right.
+The active speaker is the peer talking now, or else the last one who talked, or else the first peer with a camera on.
+For React Native, see [Picture in Picture](../client/picture-in-picture).
+
+## Configure the app
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+Add the `audio` background mode to your app's `Info.plist`, so the window keeps showing video while your app is in the background:
+
+```xml title="Info.plist"
+<key>UIBackgroundModes</key>
+<array>
+  <string>audio</string>
+</array>
+```
+
+Picture in Picture doesn't work on the iOS simulator, so test it on a device.
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+Allow Picture in Picture on the activity that shows the call.
+The `configChanges` keep Android from recreating the activity when it enters the window:
+
+```xml title="AndroidManifest.xml"
+<activity
+  android:name=".MainActivity"
+  android:supportsPictureInPicture="true"
+  android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation" />
+```
+
+Picture in Picture needs Android 8 (API 26) or later.
+
+  </TabItem>
+</Tabs>
+
+To keep the call itself running in the background, also set up [background calls](./background-calls).
+
+## Add Picture in Picture to the call
+
+Create a `PictureInPictureController` while the call screen is open.
+On iOS, mark a view that stays on screen during the call with `pictureInPictureSource`: the window animates out of it.
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+struct PipCallView: View {
+    @ObservedObject var client: FishjamClient
+    @State private var pip: PictureInPictureController?
+
+    var body: some View {
+        VStack {
+            Text("Peers in the call: \(client.roomState.remotePeers.count)")
+        }
+        .pictureInPictureSource(pip)
+        .onAppear {
+            pip = PictureInPictureController(client: client)
+        }
+        .onDisappear {
+            pip = nil
+        }
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+@Composable
+fun PipCallScreen(client: FishjamClient) {
+    val activity = LocalContext.current as ComponentActivity
+    val pip = remember(client) { PictureInPictureController(activity, client) }
+    DisposableEffect(pip) {
+        onDispose { pip.close() }
+    }
+
+    Text("In a call")
+}
+```
+
+  </TabItem>
+</Tabs>
+
+The window opens when the user leaves your app, and closes when they come back.
+Your own UI doesn't change.
+
+On iOS, the window only opens if the `pictureInPictureSource` view is on screen when the user leaves.
+If it's scrolled out of view or on another screen, the call goes to the background without a window.
+
+On Android, the window only opens on its own from Android 12 (API 31).
+On Android 8 to 11, call `startPIP` yourself when the user leaves the app, for example from the activity's `onUserLeaveHint`.
+
+## Change what the window shows
+
+Pass `PipOptions` to the controller to change the window:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+let options = PipOptions(
+    startAutomatically: false,
+    allowsCameraInBackground: true,
+    placeholderText: "Camera off",
+    tiles: [.activeSpeaker, .activeSpeakerScreenShare]
+)
+let pip = PictureInPictureController(client: client, options: options)
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+val options =
+    PipOptions(
+        startAutomatically = false,
+        placeholderText = "Camera off",
+        tiles = listOf(PipTile.ActiveSpeaker, PipTile.ActiveSpeakerScreenShare)
+    )
+val pip = PictureInPictureController(activity, client, options)
+```
+
+  </TabItem>
+</Tabs>
+
+- `tiles` lists the videos in the window, from left to right.
+  Besides your camera and the active speaker, there are tiles for screen shares and for a chosen peer's camera.
+- `placeholderText` shows in a tile that has no video.
+- `startAutomatically` set to `false` keeps the window from opening when the user leaves your app.
+- `allowsCameraInBackground` (iOS) keeps your camera running while the window is open.
+  It needs iOS 16 or later and the `voip` background mode.
+  On iOS 16 and 17, it also needs the `com.apple.developer.avfoundation.multitasking-camera-access` entitlement.
+  On Android, the camera keeps running as long as the [foreground service](./background-calls#android-foreground-service) runs.
+
+## Open the window yourself
+
+To open and close the window from your own code, for example from a button:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+pip.startPIP()
+// Later:
+pip.stopPIP()
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+pip.startPIP()
+// Later:
+pip.stopPIP()
+```
+
+  </TabItem>
+</Tabs>
+
+Android has no way to close the window from code, so `stopPIP` brings your app back to full screen instead.
+
+## Next steps
+
+- [Background calls](./background-calls): keep the call running while the app is in the background.
+- [Screen sharing](./screen-sharing): share the screen next to the camera.
