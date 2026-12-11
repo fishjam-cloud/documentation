@@ -113,7 +113,7 @@ Each call to `createLivestreamViewerToken` is a request to Fishjam.
 When many viewers join at once, your backend can sign viewer tokens itself, with your own signing key.
 
 First, create a signing key once.
-Fishjam returns its private key only in this response, so store the key's ID and private key as secrets of your backend.
+Fishjam returns its private key only in this response, so we suggest storing the key's ID and private key as environment variables of your backend.
 
 <Tabs groupId="language">
   <TabItem value="ts" label="Typescript">
@@ -151,7 +151,8 @@ Fishjam returns its private key only in this response, so store the key's ID and
   </TabItem>
 </Tabs>
 
-Then sign a token for each viewer, without a request to Fishjam:
+Then, whenever a viewer wants to join, sign a token for them, without a request to Fishjam.
+Your app uses it like any other viewer token, as shown in [Connecting to a private room](#connecting-to-a-private-room):
 
 <Tabs groupId="language">
   <TabItem value="ts" label="Typescript">
