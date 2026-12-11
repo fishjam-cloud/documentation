@@ -1,0 +1,355 @@
+---
+type: tutorial
+sidebar_position: 2
+description: Step-by-step guide to building a native iOS (Swift) or Android (Kotlin) video call app with Fishjam.
+sidebar_custom_props:
+  group: "Quick starts"
+---
+
+import TabItem from "@theme/TabItem";
+import Tabs from "@theme/Tabs";
+
+# Native iOS & Android Quick Start
+
+This tutorial walks you through building a video call app with the native Fishjam SDK, in Swift for iOS or in Kotlin for Android.
+By the end, two phones will see and hear each other.
+
+## What you'll build
+
+A one-screen app with a **Join the room** button.
+After you tap it, the app shows your camera and the camera of everyone else in the room.
+
+## What you'll learn
+
+- How to add the Fishjam SDK to a native app
+- How to join a room with a token from the Sandbox API
+- How to start the camera and the microphone
+- How to show your own video and the video of other participants
+
+## Prerequisites
+
+- Xcode for iOS, or Android Studio for Android
+- Access to the [Fishjam Dashboard](https://fishjam.io/app)
+- Two devices to call between: phones, the iOS simulator or Android emulators
+
+<Steps>
+
+## Step 1: Create the app and install the SDK
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+1. In Xcode, create a new **App** project with the **SwiftUI** interface, and set its minimum deployment target to iOS 15 or later.
+2. Choose **File > Add Package Dependencies…**, enter `https://github.com/fishjam-cloud/web-client-sdk`, and add the **FishjamClient** library to the app target.
+3. In the target's **Info** tab, add **Privacy - Camera Usage Description** and **Privacy - Microphone Usage Description**, each with a short reason, such as "Used in video calls".
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+1. In Android Studio, create a new **Empty Activity** project with a minimum SDK of API 24 or higher.
+2. Add JitPack to the repositories in `settings.gradle.kts`:
+
+   ```kotlin title="settings.gradle.kts"
+   dependencyResolutionManagement {
+       repositories {
+           google()
+           mavenCentral()
+           maven { url = uri("https://www.jitpack.io") }
+       }
+   }
+   ```
+
+3. Add the SDK to `app/build.gradle.kts`, then sync the project:
+
+   ```kotlin title="app/build.gradle.kts"
+   dependencies {
+       implementation("io.fishjam:fishjam-client:0.31.0")
+   }
+   ```
+
+The SDK adds the camera and microphone permissions to your app's manifest, and asks the user for them when the app starts the devices.
+
+  </TabItem>
+</Tabs>
+
+For more detail, see [Installation](../how-to/native/installation).
+
+## Step 2: Get your Fishjam ID and Sandbox API URL
+
+1. Log in to the [Fishjam Dashboard](https://fishjam.io/app) and copy your **Fishjam ID**.
+2. Open the [Sandbox tab](https://fishjam.io/app/sandbox) and copy your **Sandbox API URL** from the **Sandbox API** section.
+
+Put both at the top of the file with your screen.
+That's `ContentView.swift` on iOS, and `MainActivity.kt` on Android:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+let fishjamId = "your-fishjam-id"
+let sandboxApiUrl = "your-sandbox-api-url"
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+const val FISHJAM_ID = "your-fishjam-id"
+const val SANDBOX_API_URL = "your-sandbox-api-url"
+```
+
+  </TabItem>
+</Tabs>
+
+The Fishjam ID tells the client which Fishjam instance to connect to.
+The Sandbox API creates rooms and **Peer Tokens** for you while you develop, so you don't need a backend yet.
+
+:::danger
+The Sandbox API has no authentication: anyone who knows its URL can create rooms and peers.
+Don't ship it in a production app. See [the server setup guide](../how-to/backend/server-setup) for what to use instead.
+:::
+
+## Step 3: Show the connection status
+
+`peerStatus` tells you whether the app is connecting, connected, or failed to connect.
+Add a view that shows it:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+struct StatusText: View {
+    let status: PeerStatus
+
+    var body: some View {
+        switch status {
+        case .idle:
+            Text("Not connected")
+        case .connecting:
+            Text("Connecting…")
+        case .connected:
+            Text("Connected")
+        case let .error(failure):
+            Text("Connection failed: \(failure.message)")
+        }
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+@Composable
+fun StatusText(status: PeerStatus) {
+    when (status) {
+        PeerStatus.Idle -> Text("Not connected")
+        PeerStatus.Connecting -> Text("Connecting…")
+        PeerStatus.Connected -> Text("Connected")
+        is PeerStatus.Error -> Text("Connection failed: ${status.message}")
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+## Step 4: Join a room
+
+Joining takes three calls.
+`getSandboxPeerToken` gets a token for the `quick-start` room, `initializeDevices` asks for access and starts the camera and the microphone, and `joinRoom` connects to the room and starts sending them.
+It goes in the same file as the screen you build in the next step. On iOS, it's a method of `ContentView`, so it can use the view's client:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+private func join() async {
+    do {
+        let sandbox = SandboxApi(sandboxApiUrl: sandboxApiUrl)
+        let peerToken = try await sandbox.getSandboxPeerToken(
+            roomName: "quick-start",
+            peerName: UUID().uuidString
+        )
+        _ = await client.initializeDevices()
+        try await client.joinRoom(peerToken: peerToken)
+    } catch {
+        print("Couldn't join the room: \(error.localizedDescription)")
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+suspend fun connect(client: FishjamClient) {
+    try {
+        val sandbox = SandboxApi(SANDBOX_API_URL)
+        val peerToken = sandbox.getSandboxPeerToken(
+            roomName = "quick-start",
+            peerName = UUID.randomUUID().toString()
+        )
+        client.initializeDevices()
+        client.joinRoom(peerToken)
+    } catch (e: Exception) {
+        Log.e("Fishjam", "Couldn't join the room: ${e.message}")
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+Every device that joins `quick-start` ends up in the same room.
+
+## Step 5: Build the screen
+
+`roomState` holds your own peer and every other peer in the room, with their tracks.
+The screen shows the status and the join button, then your camera and the camera of each remote peer.
+Their audio plays on its own, so you don't need to add anything for it:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+struct ContentView: View {
+    @StateObject private var client = FishjamClient(fishjamId: fishjamId)
+
+    var body: some View {
+        VStack {
+            StatusText(status: client.peerStatus)
+            if client.peerStatus == .idle {
+                Button("Join the room") {
+                    Task { await join() }
+                }
+            }
+            ScrollView {
+                if let camera = client.roomState.localPeer?.cameraTrack?.videoTrack {
+                    VideoView(track: camera, mirror: true)
+                        .frame(height: 240)
+                }
+                ForEach(client.roomState.remotePeers, id: \.id) { peer in
+                    if let video = peer.cameraTrack?.videoTrack {
+                        VideoView(track: video, objectFit: .cover)
+                            .frame(height: 240)
+                    }
+                }
+            }
+        }
+        .padding()
+    }
+
+    private func join() async {
+        do {
+            let sandbox = SandboxApi(sandboxApiUrl: sandboxApiUrl)
+            let peerToken = try await sandbox.getSandboxPeerToken(
+                roomName: "quick-start",
+                peerName: UUID().uuidString
+            )
+            _ = await client.initializeDevices()
+            try await client.joinRoom(peerToken: peerToken)
+        } catch {
+            print("Couldn't join the room: \(error.localizedDescription)")
+        }
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+@Composable
+fun VideoCallScreen() {
+    val context = LocalContext.current
+    val client = remember { FishjamClient(context, fishjamId = FISHJAM_ID) }
+    DisposableEffect(client) {
+        onDispose { client.close() }
+    }
+    val scope = rememberCoroutineScope()
+    val peerStatus by client.peerStatus.collectAsState()
+    val room by client.roomState.collectAsState()
+
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        StatusText(peerStatus)
+        if (peerStatus == PeerStatus.Idle) {
+            Button(onClick = { scope.launch { connect(client) } }) {
+                Text("Join the room")
+            }
+        }
+        LazyColumn {
+            room.localPeer?.cameraTrack?.videoTrack?.let { camera ->
+                item {
+                    VideoView(
+                        track = camera,
+                        modifier = Modifier.fillMaxWidth().height(240.dp),
+                        mirror = true
+                    )
+                }
+            }
+            items(room.remotePeers, key = { it.id }) { peer ->
+                peer.cameraTrack?.videoTrack?.let { video ->
+                    VideoView(
+                        track = video,
+                        modifier = Modifier.fillMaxWidth().height(240.dp),
+                        objectFit = ObjectFit.Cover
+                    )
+                }
+            }
+        }
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+The client lives as long as the screen does.
+On Android, `close` releases it when the screen leaves the composition.
+
+## Step 6: Run it
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+The new project already shows `ContentView` in its `App`, so run the app.
+The simulator has no camera: to test video there, use [SimCam](../how-to/client/ios-simulator-camera).
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+Show `VideoCallScreen` from `MainActivity`, then run the app:
+
+```kotlin title="MainActivity.kt"
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent { VideoCallScreen() }
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+Tap **Join the room** on two devices.
+Each one shows its own camera and the camera of the other.
+
+</Steps>
+
+## Next steps
+
+Now that you have a basic app working, explore these how-to guides:
+
+- [Managing devices](../how-to/native/managing-devices) - switch cameras, mute, and change the audio output
+- [Display other peers](../how-to/native/display-other-peers) - show names, muted cameras and who is speaking
+- [Screen sharing](../how-to/native/screen-sharing) - share the screen next to the camera
+- [Background calls](../how-to/native/background-calls) - keep the call running in the background
+- [Reconnection](../how-to/native/reconnection) - handle network changes
+- [Explore the native examples](../examples/native)
+
+Or learn more about Fishjam concepts:
+
+- [Understanding Fishjam architecture](../explanation/architecture)
+- [Rooms](../explanation/rooms)

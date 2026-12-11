@@ -96,6 +96,13 @@ const PATHS = {
       <path d="M11 17.5h2" />
     </>
   ),
+  native: (
+    <>
+      <rect x="6.5" y="3" width="11" height="18" rx="2.5" />
+      <path d="m10.5 9.5-2 2.5 2 2.5" />
+      <path d="m13.5 9.5 2 2.5-2 2.5" />
+    </>
+  ),
   browser: (
     <>
       <rect x="3" y="4.5" width="18" height="15" rx="2.5" />
