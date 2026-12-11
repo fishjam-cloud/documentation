@@ -94,8 +94,7 @@ VoIP pushes only reach real devices, never the simulator.
 </array>
 ```
 
-3. Register for VoIP pushes as soon as the app launches, so a push can ring the phone even when the push started the app.
-   Also pass the calls the user taps in **Recents** on to the SDK:
+3. Register for VoIP pushes as soon as the app launches, so a push can ring the phone even when the push started the app:
 
 ```swift
 final class CallsAppDelegate: NSObject, UIApplicationDelegate {
@@ -106,18 +105,11 @@ final class CallsAppDelegate: NSObject, UIApplicationDelegate {
         VoIP.registerForVoIPPushes()
         return true
     }
-
-    func application(
-        _ application: UIApplication,
-        continue userActivity: NSUserActivity,
-        restorationHandler: @escaping ([UIUserActivityRestoring]?) -> Void
-    ) -> Bool {
-        VoIP.handleContinueUserActivity(userActivity)
-    }
 }
 ```
 
-In a SwiftUI app, connect the delegate with `UIApplicationDelegateAdaptor`:
+Connect the delegate with `UIApplicationDelegateAdaptor`, and pass the calls the user taps in **Recents** on to the SDK with `onContinueUserActivity`.
+In a SwiftUI app, iOS doesn't call the delegate's `application(_:continue:restorationHandler:)` for them:
 
 ```swift
 struct CallsApp: App {
@@ -126,7 +118,14 @@ struct CallsApp: App {
     var body: some Scene {
         WindowGroup {
             Text("Calls")
+                .onContinueUserActivity("INStartCallIntent", perform: forwardCall)
+                .onContinueUserActivity("INStartAudioCallIntent", perform: forwardCall)
+                .onContinueUserActivity("INStartVideoCallIntent", perform: forwardCall)
         }
+    }
+
+    private func forwardCall(_ activity: NSUserActivity) {
+        VoIP.handleContinueUserActivity(activity)
     }
 }
 ```

@@ -11,14 +11,6 @@ final class CallsAppDelegate: NSObject, UIApplicationDelegate {
         VoIP.registerForVoIPPushes()
         return true
     }
-
-    func application(
-        _ application: UIApplication,
-        continue userActivity: NSUserActivity,
-        restorationHandler: @escaping ([UIUserActivityRestoring]?) -> Void
-    ) -> Bool {
-        VoIP.handleContinueUserActivity(userActivity)
-    }
 }
 // docs:end app-delegate
 
@@ -29,7 +21,14 @@ struct CallsApp: App {
     var body: some Scene {
         WindowGroup {
             Text("Calls")
+                .onContinueUserActivity("INStartCallIntent", perform: forwardCall)
+                .onContinueUserActivity("INStartAudioCallIntent", perform: forwardCall)
+                .onContinueUserActivity("INStartVideoCallIntent", perform: forwardCall)
         }
+    }
+
+    private func forwardCall(_ activity: NSUserActivity) {
+        VoIP.handleContinueUserActivity(activity)
     }
 }
 // docs:end app-delegate-adaptor
