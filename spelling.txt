@@ -138,3 +138,4 @@ ssgbin
 xcodegen
 kotlinx
 kbps
+avfoundation
