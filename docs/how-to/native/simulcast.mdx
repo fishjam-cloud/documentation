@@ -1,0 +1,187 @@
+---
+title: Use simulcast on iOS and Android
+sidebar_label: Simulcast
+sidebar_position: 7
+description: Choose which camera qualities a native iOS (Swift) or Android (Kotlin) app sends, pick the quality it receives from other peers, and limit outgoing bandwidth.
+sidebar_custom_props:
+  group: "Media"
+---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
+# Use simulcast on iOS and Android
+
+With simulcast, the camera is sent in up to three qualities: low, medium and high.
+Each receiver then gets the quality that suits the size it shows the video at.
+This guide shows how to set what you send and choose what you receive.
+To learn how simulcast works, see [Simulcast](../../explanation/simulcast).
+For React and React Native, see [Simulcast](../client/simulcast).
+
+## Choose the qualities you send
+
+Simulcast is on by default, and the camera is sent in all three qualities.
+To send fewer, list them in `videoConfig` when you create the client:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+let client = FishjamClient(
+    fishjamId: "your-fishjam-id",
+    videoConfig: .simulcast(sentQualities: [.low, .medium])
+)
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+val client = FishjamClient(
+    context,
+    fishjamId = "your-fishjam-id",
+    videoConfig = VideoConfig.Simulcast(listOf(Variant.Low, Variant.Medium))
+)
+```
+
+  </TabItem>
+</Tabs>
+
+To turn simulcast off and send the camera as a single stream, use `single` (`VideoConfig.Single` on Android):
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+let singleClient = FishjamClient(fishjamId: "your-fishjam-id", videoConfig: .single)
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+val singleClient = FishjamClient(
+    context,
+    fishjamId = "your-fishjam-id",
+    videoConfig = VideoConfig.Single
+)
+```
+
+  </TabItem>
+</Tabs>
+
+The setting applies to the camera only.
+Screen share and custom video tracks are always sent as one stream.
+
+## Choose the quality you receive
+
+`setReceivedQuality` asks for one quality of another peer's camera.
+Ask for a low quality for small tiles and a high one for the video the user is focused on:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+func showPeer(_ peer: PeerWithTracks, fullScreen: Bool, client: FishjamClient) {
+    guard let camera = peer.cameraTrack else { return }
+    let quality: Variant = fullScreen ? .high : .low
+    client.setReceivedQuality(trackId: camera.trackId, variant: quality)
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+fun showPeer(peer: PeerWithTracks, fullScreen: Boolean, client: FishjamClient) {
+    val camera = peer.cameraTrack ?: return
+    val quality = if (fullScreen) Variant.High else Variant.Low
+    client.setReceivedQuality(camera.trackId, quality)
+}
+```
+
+  </TabItem>
+</Tabs>
+
+If the track isn't simulcast or the quality isn't being sent, the client logs the request and ignores it.
+
+A remote track's `simulcastConfig` lists the qualities the sender has turned on, and `encoding` is the one you're receiving right now:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+struct QualityBadge: View {
+    let track: Track
+
+    var body: some View {
+        switch track.encoding {
+        case .high: Text("HD")
+        case .medium: Text("SD")
+        case .low: Text("Low")
+        case nil: EmptyView()
+        }
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+@Composable
+fun QualityBadge(track: Track) {
+    when (track.encoding) {
+        Variant.High -> Text("HD")
+        Variant.Medium -> Text("SD")
+        Variant.Low -> Text("Low")
+        null -> Unit
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+`encoding` is `nil` (`null` on Android) until the server reports a quality, and for tracks that aren't simulcast.
+
+## Limit the outgoing bandwidth
+
+To cap how much your own video uses, set a limit in kbps on one of your tracks.
+Your camera's track ID is in `roomState.localPeer?.cameraTrack?.trackId`, once you've joined.
+`setTrackBandwidth` sets one number for a single stream or one per quality for simulcast, and `setEncodingBandwidth` changes one quality:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+try client.setTrackBandwidth(
+    trackId: trackId,
+    limit: .layers(lowKbps: 100, mediumKbps: 300, highKbps: 1000)
+)
+try client.setEncodingBandwidth(trackId: trackId, variant: .high, kbps: 800)
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+client.setTrackBandwidth(
+    trackId,
+    BandwidthLimit.Layers(lowKbps = 100, mediumKbps = 300, highKbps = 1000)
+)
+client.setEncodingBandwidth(trackId, Variant.High, kbps = 800)
+```
+
+  </TabItem>
+</Tabs>
+
+A value of `0` uses the default cap: 1500 kbps for a single stream, and 150, 500 and 1500 kbps for the low, medium and high qualities.
+Both methods throw `BandwidthException` when the track doesn't exist or the limit doesn't match how the track is sent.
+To set default limits for your video tracks up front, pass `bandwidthLimits` when you create the client.
+
+## See also
+
+- [Display other peers](./display-other-peers) - render the video you receive
+- [Simulcast](../../explanation/simulcast) - how simulcast works
+- [Simulcast](../client/simulcast) - the same task in React and React Native

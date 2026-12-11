@@ -1,0 +1,297 @@
+---
+title: Manage devices on iOS and Android
+sidebar_label: Managing devices
+sidebar_position: 5
+description: Turn the camera and microphone on and off, switch cameras, handle permissions and device errors, and choose the audio output in native iOS (Swift) and Android (Kotlin) apps.
+sidebar_custom_props:
+  group: "Media"
+---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
+# Manage devices on iOS and Android
+
+This guide covers the controls of a call screen: camera and microphone buttons, the camera switch, permissions and the audio output.
+To turn the devices on for the first time, see [Start streaming](./start-streaming).
+For React and React Native, see [Managing devices](../client/managing-devices).
+
+## Turn the camera and microphone on and off
+
+`toggleCamera` and `toggleMicrophone` start a device when it's off and stop it when it's on.
+Read `isCameraOn` and `isMicrophoneOn` to label the buttons:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+struct CallControls: View {
+    @ObservedObject var client: FishjamClient
+
+    var body: some View {
+        HStack {
+            Button(client.isCameraOn ? "Camera off" : "Camera on") {
+                Task { try? await client.toggleCamera() }
+            }
+            Button(client.isMicrophoneOn ? "Mute" : "Unmute") {
+                Task { try? await client.toggleMicrophone() }
+            }
+        }
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+@Composable
+fun CallControls(client: FishjamClient) {
+    val scope = rememberCoroutineScope()
+    val isCameraOn by client.isCameraOn.collectAsState()
+    val isMicrophoneOn by client.isMicrophoneOn.collectAsState()
+
+    fun run(action: suspend () -> Unit) = scope.launch {
+        try {
+            action()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("Fishjam", "Device toggle failed", e)
+        }
+    }
+
+    Row {
+        Button(onClick = { run { client.toggleCamera() } }) {
+            Text(if (isCameraOn) "Camera off" else "Camera on")
+        }
+        Button(onClick = { run { client.toggleMicrophone() } }) {
+            Text(if (isMicrophoneOn) "Mute" else "Unmute")
+        }
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+Stopping a device pauses its track, so the other peers stop receiving its media.
+The track stays in the room and resumes when you start the device again.
+To set the state directly instead of toggling, call `startCamera`, `stopCamera`, `startMicrophone` or `stopMicrophone`.
+
+The toggles throw when a device fails to start.
+For hardware and permission failures, [Show device errors](#show-device-errors) covers how to tell the user why.
+In an audio-only room, turning on the camera throws `TrackTypeError` instead.
+
+## Switch between cameras
+
+`cameraDevices()` lists the cameras, and `currentCamera` is the one in use.
+To flip between the front and back camera, select a camera that faces the other way:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+let cameras = client.cameraDevices()
+let current = client.currentCamera
+if let next = cameras.first(where: { $0.front != current?.front }) {
+    do {
+        try await client.selectCamera(deviceId: next.deviceId)
+    } catch {
+        print("Couldn't switch the camera: \(error)")
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+val cameras = client.cameraDevices()
+val current = client.currentCamera.value
+val next = cameras.firstOrNull { it.front != current?.front }
+if (next != null) {
+    try {
+        client.selectCamera(next.deviceId)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.w("Fishjam", "Couldn't switch the camera", e)
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+While the camera is on, the switch keeps the same track, so the other peers see the new camera without the track being published again.
+While it's off, it stays off, and the next start opens the camera you selected.
+
+Call `cameraDevices()` after the camera permission is granted.
+
+## Check and request permissions
+
+Only `initializeDevices` asks for permissions on its own.
+Before you turn a device on with a toggle or a start method, make sure its permission is granted.
+You can also use this to ask at a moment you choose, for example on an onboarding screen.
+The status is `granted`, `denied` or `prompt` (`Granted`, `Denied` and `Prompt` on Android):
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+var status = client.queryCameraPermission()
+if status == .prompt {
+    status = await client.requestCameraPermission()
+}
+if status == .denied {
+    let settings = URL(string: UIApplication.openSettingsURLString)!
+    await UIApplication.shared.open(settings)
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+var status = client.queryCameraPermission()
+if (status == PermissionStatus.Prompt) {
+    status = client.requestCameraPermission()
+}
+if (status == PermissionStatus.Denied) {
+    val settings = Intent(
+        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+        Uri.fromParts("package", context.packageName, null)
+    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    context.startActivity(settings)
+}
+```
+
+  </TabItem>
+</Tabs>
+
+`prompt` means the system can still show its dialog.
+Once a permission is `denied`, it can't, so send the user to your app's settings instead.
+The microphone works the same way with `queryMicrophonePermission` and `requestMicrophonePermission`.
+
+## Show device errors
+
+`cameraDeviceError` and `microphoneDeviceError` hold the last failure of each device, and the next successful start clears them:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+struct CameraErrorView: View {
+    @ObservedObject var client: FishjamClient
+
+    var body: some View {
+        switch client.cameraDeviceError {
+        case .notAllowed:
+            Text("Allow camera access in Settings")
+        case .notFound:
+            Text("No camera found")
+        case .unknown:
+            Text("The camera couldn't start")
+        case nil:
+            EmptyView()
+        }
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+@Composable
+fun CameraError(client: FishjamClient) {
+    val error by client.cameraDeviceError.collectAsState()
+
+    when (error) {
+        DeviceError.NotAllowed -> Text("Allow camera access in Settings")
+        DeviceError.NotFound -> Text("No camera found")
+        DeviceError.Unknown -> Text("The camera couldn't start")
+        null -> Unit
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+`notAllowed` means the permission was denied, and `notFound` means the device has no such hardware.
+
+## Choose the audio output
+
+`currentAudioOutput` is the device the call plays on, such as the earpiece, the speaker or a Bluetooth headset.
+
+On iOS, the system picks the route.
+`showAudioRoutePicker` opens the system picker, where the user can choose a Bluetooth or AirPlay device, and `overrideAudioOutput(.speaker)` forces the speaker.
+Pass `.none` to go back to the default route, which is the earpiece when no headset is connected.
+
+On Android, `availableAudioOutputs` lists the devices and `selectAudioOutput` switches to one of them:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+struct AudioOutputControls: View {
+    @ObservedObject var client: FishjamClient
+
+    var body: some View {
+        VStack {
+            Text("Playing on \(client.currentAudioOutput?.name ?? "default output")")
+            Button("Choose output") {
+                client.showAudioRoutePicker()
+            }
+            Button("Use speaker") {
+                try? client.overrideAudioOutput(.speaker)
+            }
+        }
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+@Composable
+fun AudioOutputPicker(client: FishjamClient) {
+    val scope = rememberCoroutineScope()
+    val current by client.currentAudioOutput.collectAsState()
+    val outputs by client.availableAudioOutputs.collectAsState()
+
+    Column {
+        outputs.forEach { output ->
+            Button(onClick = {
+                scope.launch {
+                    try {
+                        client.selectAudioOutput(output.id)
+                    } catch (e: AudioOutputException) {
+                        if (e.code != AudioOutputErrorCode.Superseded) {
+                            Log.w("Fishjam", "Couldn't switch to ${output.name}")
+                        }
+                    }
+                }
+            }) {
+                val marker = if (output.id == current?.id) " (playing)" else ""
+                Text(output.name + marker)
+            }
+        }
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+On Android, `selectAudioOutput` throws an `AudioOutputException`.
+Its `Superseded` code means a newer selection replaced this one, so you can ignore it.
+
+## See also
+
+- [Start streaming](./start-streaming) - turn the devices on before you join
+- [Display other peers](./display-other-peers) - show the camera preview
+- [Managing devices](../client/managing-devices) - the same task in React and React Native
