@@ -92,8 +92,8 @@ client.disconnect();
 
 ## Reconnect
 
-The client reconnects automatically when the connection drops. By default it makes up to 3 attempts, waiting 500 ms, 1000 ms and 1500 ms.
-It does not retry after an authentication or join error.
+The client reconnects automatically when the connection drops. By default it makes up to 3 attempts, waiting 500 ms, 1000 ms and 1500 ms, and republishes live tracks (`addTracksOnReconnect: true`).
+`reconnected` fires after that restore finishes. It does not retry after an authentication, join, or session-ended error.
 
 ```ts
 import { FishjamClient } from "@fishjam-cloud/ts-client";
@@ -103,7 +103,7 @@ const client = new FishjamClient({
     maxAttempts: 5,
     initialDelay: 1000, // ms to wait before the first attempt
     delay: 1000, // ms added to the wait for each next attempt
-    addTracksOnReconnect: true, // publish your tracks again after reconnecting
+    addTracksOnReconnect: true, // default: publish your tracks again after reconnecting
   },
 });
 
@@ -113,6 +113,8 @@ client.on("reconnectionRetriesLimitReached", () => console.log("Gave up"));
 ```
 
 Pass `reconnect: false` to turn it off. `client.isReconnecting()` tells you if a reconnection is in progress.
+
+On React Native, prefer [`FishjamProvider`](./client/installation) and the [Reconnect](./client/reconnection-handling) guide: the mobile client also watches OS network changes, pings the signaling socket every 15 s, and treats ICE `disconnected` for 3 s as a connection loss.
 
 ## Publish media
 
