@@ -1,0 +1,118 @@
+---
+title: "Receiving media"
+sidebar_position: 3
+description: Follow the peers and tracks in a room with the TypeScript client, play remote media, and read voice activity and server-side components.
+sidebar_custom_props:
+  group: "Getting started"
+---
+
+# Receiving media
+
+The client tells you with events who is in the room and what they publish.
+The examples use a `client` you have [created](./connecting.mdx).
+
+## Peers
+
+```ts
+import { FishjamClient } from "@fishjam-cloud/ts-client";
+const client = new FishjamClient();
+// ---cut---
+client.on("joined", (myPeerId, peersInRoom) => {
+  console.log(
+    `Joined as ${myPeerId}, ${peersInRoom.length} peers already here`,
+  );
+});
+
+client.on("peerJoined", (peer) => console.log("Joined:", peer.id));
+client.on("peerUpdated", (peer) => console.log("Updated:", peer.id));
+client.on("peerLeft", (peer) => console.log("Left:", peer.id));
+```
+
+## Tracks
+
+A remote track goes through these events:
+
+1. `trackAdded`: the track exists, but no media has arrived yet
+2. `trackReady`: media is arriving, `ctx.track` and `ctx.stream` are set
+3. `trackUpdated`: its metadata changed, for example it was paused
+4. `trackRemoved`: the peer stopped publishing it, or left
+
+```ts
+import { FishjamClient } from "@fishjam-cloud/ts-client";
+const client = new FishjamClient();
+// ---cut---
+client.on("trackReady", (ctx) => {
+  if (!ctx.track) return;
+
+  const element = document.createElement(
+    ctx.track.kind === "video" ? "video" : "audio",
+  );
+  element.id = ctx.trackId;
+  element.autoplay = true;
+  element.srcObject = new MediaStream([ctx.track]);
+  document.body.appendChild(element);
+
+  console.log(`${ctx.endpoint.id} sent a ${ctx.metadata?.type} track`);
+});
+
+client.on("trackUpdated", (ctx) => {
+  console.log(`Track ${ctx.trackId} paused:`, ctx.metadata?.paused);
+});
+
+client.on("trackRemoved", (ctx) => {
+  document.getElementById(ctx.trackId)?.remove();
+});
+```
+
+:::tip
+
+Register these listeners before calling `connect`, so you don't miss the tracks of peers who are already in the room.
+
+:::
+
+## Read the current state
+
+Besides events, you can read a snapshot of the room at any time:
+
+```ts
+import { FishjamClient } from "@fishjam-cloud/ts-client";
+const client = new FishjamClient();
+// ---cut---
+const me = client.getLocalPeer();
+const peers = client.getRemotePeers(); // keyed by peer ID
+const tracks = client.getRemoteTracks(); // keyed by track ID
+```
+
+## Voice activity
+
+Each remote audio track reports whether its peer is speaking:
+
+```ts
+import { FishjamClient } from "@fishjam-cloud/ts-client";
+const client = new FishjamClient();
+// ---cut---
+client.on("trackAdded", (ctx) => {
+  if (ctx.metadata?.type !== "microphone") return;
+
+  ctx.on("voiceActivityChanged", () => {
+    console.log(`${ctx.endpoint.id} is ${ctx.vadStatus}`); // "speech" | "silence"
+  });
+});
+```
+
+## Components
+
+Server-side components, such as recordings, are reported separately from peers:
+
+```ts
+import { FishjamClient } from "@fishjam-cloud/ts-client";
+const client = new FishjamClient();
+// ---cut---
+client.on("componentAdded", (component) => {
+  console.log("Component added:", component.type); // e.g. "recording"
+});
+
+const components = client.getRemoteComponents();
+```
+
+Also available: `componentUpdated` and `componentRemoved`.

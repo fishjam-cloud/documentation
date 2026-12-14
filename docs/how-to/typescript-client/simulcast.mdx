@@ -1,0 +1,60 @@
+---
+title: "Simulcast"
+sidebar_position: 4
+description: Publish your video in several qualities with the TypeScript client and choose the quality you receive from others.
+sidebar_custom_props:
+  group: "Media"
+---
+
+# Simulcast
+
+With [simulcast](../../explanation/simulcast.mdx), you publish your video in several qualities and each receiver picks one.
+The examples use a `client` that has [joined a room](./connecting.mdx).
+
+## Publish several qualities
+
+```ts
+import { FishjamClient } from "@fishjam-cloud/ts-client";
+const client = new FishjamClient();
+const cameraTrack = {} as MediaStreamTrack;
+// ---cut---
+import { Variant } from "@fishjam-cloud/ts-client";
+
+const cameraTrackId = await client.addTrack(
+  cameraTrack,
+  { type: "camera", paused: false },
+  {
+    enabled: true,
+    enabledVariants: [
+      Variant.VARIANT_LOW,
+      Variant.VARIANT_MEDIUM,
+      Variant.VARIANT_HIGH,
+    ],
+    disabledVariants: [],
+  },
+);
+
+// Temporarily stop sending one of the qualities
+await client.disableTrackEncoding(cameraTrackId, Variant.VARIANT_HIGH);
+await client.enableTrackEncoding(cameraTrackId, Variant.VARIANT_HIGH);
+```
+
+## Choose the received quality
+
+```ts
+import { FishjamClient } from "@fishjam-cloud/ts-client";
+const client = new FishjamClient();
+const remoteTrackId = "";
+// ---cut---
+import { Variant } from "@fishjam-cloud/ts-client";
+
+// For example: low quality for thumbnails, high for the active speaker
+client.setTargetTrackEncoding(remoteTrackId, Variant.VARIANT_LOW);
+
+client.on("encodingChanged", (ctx) => {
+  // reason: "other" | "encodingInactive" | "lowBandwidth"
+  console.log(`Now receiving ${ctx.encoding}, reason: ${ctx.encodingReason}`);
+});
+```
+
+If the chosen quality is not available, for example because the sender disabled it or your bandwidth is too low, Fishjam sends another one until it is.

@@ -24,12 +24,19 @@ import type {
  *
  * The index pages of categories (/docs/how-to, /docs/category/recordings)
  * have no source: their copy is the title, the description and a list of
- * what the page's cards link to.
+ * what the page's cards link to. A category's own page (its index.mdx) gets
+ * the same list where it shows its cards with `<DocCardList />`.
  */
 
 const BATCH = 64;
 
-type Page = { source: string; permalink: string; title: string };
+type Page = {
+  source: string;
+  permalink: string;
+  title: string;
+  /** The page lists its category's pages with `<DocCardList />`. */
+  cards?: string;
+};
 type IndexPage = { permalink: string; markdown: string };
 
 /* Unlinked categories that only label a run of pages
@@ -57,23 +64,22 @@ function oneLine(text: string | undefined): string {
   return (text ?? "").replace(/\s+/g, " ").trim();
 }
 
-type IndexCategory = SidebarItemCategory & {
-  link: Extract<SidebarItemCategory["link"], { type: "generated-index" }>;
-};
-
-/** The categories in `items` that have a generated index page. */
-function indexCategories(items: SidebarItem[]): IndexCategory[] {
-  return items.flatMap((item) => {
-    if (item.type !== "category") return [];
-    const nested = indexCategories(item.items);
-    return item.link?.type === "generated-index"
-      ? [item as IndexCategory, ...nested]
-      : nested;
-  });
+/** All categories in `items`, nested ones included. */
+function categoriesIn(items: SidebarItem[]): SidebarItemCategory[] {
+  return items.flatMap((item) =>
+    item.type === "category" ? [item, ...categoriesIn(item.items)] : [],
+  );
 }
 
-/** The Markdown of each category index page of `version`. */
-function indexPagesOf(version: LoadedVersion, baseUrl: string): IndexPage[] {
+/**
+ * What the cards on the category pages of `version` link to, as Markdown:
+ * the whole copy of each generated index page, and the list that stands in
+ * for `<DocCardList />` on a category's own page (keyed by its permalink).
+ */
+function categoryPagesOf(
+  version: LoadedVersion,
+  baseUrl: string,
+): { indexPages: IndexPage[]; cardLists: Map<string, string> } {
   const docs = new Map(version.docs.map((doc) => [doc.id, doc]));
   const base = baseUrl.replace(/\/$/, "");
 
@@ -125,16 +131,9 @@ function indexPagesOf(version: LoadedVersion, baseUrl: string): IndexPage[] {
     return `- [${text}](${url})${about ? `: ${about}` : ""}`;
   };
 
-  const categories = Object.values(version.sidebars).flatMap(indexCategories);
-  const seen = new Set<string>();
-
-  return categories.flatMap((category) => {
-    const { permalink, title, description } = category.link;
-    if (seen.has(permalink)) return [];
-    seen.add(permalink);
-
-    const blocks: string[] = [`# ${title ?? category.label}`];
-    if (oneLine(description)) blocks.push(oneLine(description));
+  /** A list of the category's cards, and a titled list for each group. */
+  const cardsOf = (category: SidebarItemCategory): string => {
+    const blocks: string[] = [];
     let list: string[] = [];
     const flush = () => {
       if (list.length) blocks.push(list.join("\n"));
@@ -154,8 +153,32 @@ function indexPagesOf(version: LoadedVersion, baseUrl: string): IndexPage[] {
       }
     }
     flush();
-    return [{ permalink, markdown: `${blocks.join("\n\n")}\n` }];
-  });
+    return blocks.join("\n\n");
+  };
+
+  const indexPages: IndexPage[] = [];
+  const cardLists = new Map<string, string>();
+  for (const category of Object.values(version.sidebars).flatMap(
+    categoriesIn,
+  )) {
+    const link = category.link;
+    if (link?.type === "generated-index") {
+      if (indexPages.some((page) => page.permalink === link.permalink)) {
+        continue;
+      }
+      const blocks = [`# ${link.title ?? category.label}`];
+      if (oneLine(link.description)) blocks.push(oneLine(link.description));
+      blocks.push(cardsOf(category));
+      indexPages.push({
+        permalink: link.permalink,
+        markdown: `${blocks.join("\n\n")}\n`,
+      });
+    } else if (link?.type === "doc") {
+      const doc = docs.get(link.id);
+      if (doc) cardLists.set(doc.permalink, cardsOf(category));
+    }
+  }
+  return { indexPages, cardLists };
 }
 
 function frontMatterOf(raw: string): { body: string; title?: string } {
@@ -227,14 +250,24 @@ async function expandBody(
     .join("\n");
 }
 
+const CARD_LIST = /^\s*<DocCardList\s*\/>\s*$/;
+
+/** `cards`, when given, stands in for a `<DocCardList />` line. */
 export async function toMarkdown(
   raw: string,
   fallbackTitle: string,
   file: string,
   siteDir: string,
+  cards?: string,
 ): Promise<string> {
   const { body, title } = frontMatterOf(raw);
-  const text = (await expandBody(body, file, siteDir)).replace(/^\s+/, "");
+  const expanded = await expandBody(body, file, siteDir);
+  const text = linesOf(expanded)
+    .map(({ line, code }) =>
+      cards && !code && CARD_LIST.test(line) ? cards : line,
+    )
+    .join("\n")
+    .replace(/^\s+/, "");
   const heading = /^#\s/.test(text) ? "" : `# ${title ?? fallbackTitle}\n\n`;
   return `${heading}${text.trimEnd()}\n`;
 }
@@ -251,16 +284,20 @@ export default function markdownPages(context: LoadContext): Plugin {
         | LoadedContent
         | undefined;
       const versions = docs?.loadedVersions ?? [];
-      pages = versions.flatMap((version) =>
-        version.docs.map((doc) => ({
-          source: doc.source,
-          permalink: doc.permalink,
-          title: doc.title,
-        })),
-      );
-      indexPages = versions.flatMap((version) =>
-        indexPagesOf(version, context.baseUrl),
-      );
+      pages = [];
+      indexPages = [];
+      for (const version of versions) {
+        const categoryPages = categoryPagesOf(version, context.baseUrl);
+        indexPages.push(...categoryPages.indexPages);
+        pages.push(
+          ...version.docs.map((doc) => ({
+            source: doc.source,
+            permalink: doc.permalink,
+            title: doc.title,
+            cards: categoryPages.cardLists.get(doc.permalink),
+          })),
+        );
+      }
     },
 
     async postBuild({ outDir }) {
@@ -280,7 +317,13 @@ export default function markdownPages(context: LoadContext): Plugin {
             const raw = await fs.readFile(file, "utf8");
             await write(
               page.permalink,
-              await toMarkdown(raw, page.title, file, context.siteDir),
+              await toMarkdown(
+                raw,
+                page.title,
+                file,
+                context.siteDir,
+                page.cards,
+              ),
             );
           }),
         );

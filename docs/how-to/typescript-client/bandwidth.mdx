@@ -1,0 +1,57 @@
+---
+title: "Limit bandwidth"
+sidebar_position: 5
+description: Cap the bandwidth of the tracks you publish with the TypeScript client and read the estimate of your incoming bandwidth.
+sidebar_custom_props:
+  group: "Media"
+---
+
+# Limit bandwidth
+
+You can cap how much bandwidth each track you publish uses. All limits are in kilobits per second.
+The examples use a `client` that has [joined a room](./connecting.mdx).
+
+## Cap a track
+
+```ts
+import { FishjamClient, Variant } from "@fishjam-cloud/ts-client";
+const client = new FishjamClient();
+const cameraTrack = {} as MediaStreamTrack;
+const cameraTrackId = "";
+const simulcastConfig = {
+  enabled: false,
+  enabledVariants: [],
+  disabledVariants: [],
+};
+// ---cut---
+// Cap a track when publishing it
+await client.addTrack(
+  cameraTrack,
+  { type: "camera", paused: false },
+  simulcastConfig,
+  1500,
+);
+
+// Change the cap later
+await client.setTrackBandwidth(cameraTrackId, 800);
+
+// For simulcast tracks, cap a single quality
+await client.setEncodingBandwidth(cameraTrackId, Variant.VARIANT_HIGH, 1200);
+```
+
+See [Simulcast](./simulcast.mdx) for publishing a track in several qualities.
+
+## Estimated incoming bandwidth
+
+To see how much bandwidth Fishjam estimates you can receive (in bits per second):
+
+```ts
+import { FishjamClient } from "@fishjam-cloud/ts-client";
+const client = new FishjamClient();
+// ---cut---
+console.log(client.getBandwidthEstimation());
+
+client.on("bandwidthEstimationChanged", (estimation) => {
+  console.log(`Estimated incoming bandwidth: ${estimation} bps`);
+});
+```
