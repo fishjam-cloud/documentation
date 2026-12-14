@@ -13,16 +13,21 @@ import TabItem from "@theme/TabItem";
 # Screen sharing <span className="badge badge--mobile">Mobile</span>
 
 :::note
-This guide is exclusively for **Mobile** (React Native) applications.
+This guide covers **Mobile** (React Native) applications. On web, screen sharing needs no setup: use `startStreaming`, `stopStreaming` and `stream` from the [`useScreenShare`](../../api/web/functions/useScreenShare) hook of `@fishjam-cloud/react-client`, and the browser asks the user what to share.
 :::
 
-Our SDK also allow to stream content of mobile device screen.
+Our SDK also allows streaming the content of a mobile device's screen.
 
 ## Installation
 
 ### Android
 
-To enable screen sharing on android, you need enable foreground services. Here is [instruction on how to enable it](./background-streaming).
+On Android, screen sharing only works while the app runs a foreground service whose type includes `mediaProjection`.
+
+- With Expo, set both `enableForegroundService` and `enableScreensharing` in the `android` options of our plugin, as in the `app.json` below.
+- In a bare project, declare the foreground service as described in [Background calls](./background-streaming), with `mediaProjection` in its `android:foregroundServiceType`.
+
+You also need to start the foreground service with screen sharing enabled. See [Usage](#usage).
 
 ### iOS
 
@@ -55,7 +60,8 @@ You need to modify `app.json` file and add our plugin:
             "enableVoIPBackgroundMode": true
           },
           "android": {
-            "enableForegroundService": true
+            "enableForegroundService": true,
+            "enableScreensharing": true
           }
         }
       ]
@@ -80,8 +86,8 @@ Add the following configuration to ensure the required credentials are generated
             "ios": {
               "appExtensions": [
                 {
-                  "targetName": "FishjamScreenBroadcastExtension",
-                  "bundleIdentifier": "YOUR_BUNDLE_IDENTIFIER.FishjamScreenBroadcastExtension",
+                  "targetName": "ScreenBroadcastExtension",
+                  "bundleIdentifier": "YOUR_BUNDLE_IDENTIFIER.ScreenBroadcastExtension",
                   "entitlements": {
                     "com.apple.security.application-groups": [
                       "group.YOUR_BUNDLE_IDENTIFIER"
@@ -99,6 +105,8 @@ Add the following configuration to ensure the required credentials are generated
 ```
 
 Replace `YOUR_BUNDLE_IDENTIFIER` with your app's bundle identifier (for example, `com.myapp.example`).
+
+`ScreenBroadcastExtension` is the name of the extension target our plugin creates. If you change it with the `ios.broadcastExtensionTargetName` plugin option, use the same name in `targetName` and `bundleIdentifier`. Likewise, if you set a custom App Group with `ios.appGroupContainerId`, list that group in `entitlements`.
 
 :::note
 Learn more about iOS App Extensions with EAS Build in the [Expo documentation](https://docs.expo.dev/build-reference/app-extensions/).
@@ -120,7 +128,9 @@ Configuring screen sharing on iOS is a little complicated.
 
 1. Open your `<your-project>.xcworkspace` in Xcode
 
-1. Create new Broadcast Upload Extension. Select `File → New → Target... → Broadcast Upload Extension → Next`. Choose the name for the new target, select Swift language and deselect "Include UI Extension".
+1. Create new Broadcast Upload Extension. Select `File → New → Target... → Broadcast Upload Extension → Next`. Name the target `ScreenBroadcastExtension`, select Swift language and deselect "Include UI Extension".
+
+   In the extension target's "General" tab, set the minimum iOS deployment version to the same value as your app's. Otherwise, the extension doesn't run on older iOS versions.
 
 1. Configure app group. Go to "Signing & Capabilities" tab, click "+ Capability" button in upper left corner and select "App Groups".
 
@@ -128,77 +138,23 @@ Configuring screen sharing on iOS is a little complicated.
 
 1. A new folder with app extension should appear on the left.
 
-   Replace `SampleHandler.swift` with `FishjamBroadcastHandler.swift` and this code:
+   Our package ships the extension's source files in `node_modules/@fishjam-cloud/react-native-client/plugin/broadcastExtensionFiles/`.
+   Replace the generated `SampleHandler.swift` with the `SampleHandler.swift` from that folder, and add `SampleUploader.swift`, `SocketConnection.swift`, `DarwinNotificationCenter.swift` and `Atomic.swift` to the extension target.
 
-   ```swift
-   import FishjamCloudClient
-   import Foundation
-   import ReplayKit
-   import WebRTC
-   import os.log
+   Then replace the placeholders in the copied files:
+   - `{{GROUP_IDENTIFIER}}` in `SampleHandler.swift` with your App Group (for example, `group.com.myapp.example`)
+   - `{{BUNDLE_IDENTIFIER}}` in `SampleUploader.swift` with your app's bundle identifier
 
-   let appGroup = "group.{{BUNDLE_IDENTIFIER}}"
-
-   let logger = OSLog(subsystem: "{{BUNDLE_IDENTIFIER}}.FishjamBroadcastHandler", category: "Broadcaster")
-
-   class FishjamBroadcastSampleHandler: RPBroadcastSampleHandler {
-       let broadcastSource = BroadcastSampleSource(appGroup: appGroup)
-       var started: Bool = false
-
-       override func broadcastStarted(withSetupInfo _: [String: NSObject]?) {
-           started = broadcastSource.connect()
-
-           guard started else {
-               os_log("failed to connect with ipc server", log: logger, type: .debug)
-
-               super.finishBroadcastWithError(NSError(domain: "", code: 0, userInfo: nil))
-
-               return
-           }
-
-           broadcastSource.started()
-       }
-
-       override func broadcastPaused() {
-           broadcastSource.paused()
-       }
-
-       override func broadcastResumed() {
-           broadcastSource.resumed()
-       }
-
-       override func broadcastFinished() {
-           broadcastSource.finished()
-       }
-
-       override func processSampleBuffer(_ sampleBuffer: CMSampleBuffer, with sampleBufferType: RPSampleBufferType) {
-           guard started else {
-               return
-           }
-
-           broadcastSource.processFrame(sampleBuffer: sampleBuffer, ofType: sampleBufferType)
-       }
-   }
-   ```
-
-   Replace `{{BUNDLE_IDENTIFIER}}` with your bundle identifier.
-
-1. In project's Podfile add the following code:
-
-   ```rb title='Podfile'
-   target 'FishjamScreenBroadcastExtension' do
-     pod 'FishjamCloudClient/Broadcast'
-   end
-   ```
-
-1. Add the following constants in your `Info.plist`:
+1. Add the following constants to your app's `Info.plist`, so the app can find the extension and the App Group:
 
    ```xml title='Info.plist'
-   <key>AppGroupName</key>
+   <key>RTCAppGroupIdentifier</key>
    <string>group.{{BUNDLE_IDENTIFIER}}</string>
-   <key>ScreencastExtensionBundleId</key>
-   <string>{{BUNDLE_IDENTIFIER}}.FishjamScreenBroadcastExtension</string>
+   <key>RTCScreenSharingExtension</key>
+   <string>{{BUNDLE_IDENTIFIER}}.ScreenBroadcastExtension</string>
    ```
+
+   Replace `{{BUNDLE_IDENTIFIER}}` with your app's bundle identifier. `RTCScreenSharingExtension` is the bundle identifier of the extension target.
 
 1. If you want to enable background streaming during screen sharing, add VoIP background mode to your `Info.plist`:
 
@@ -209,7 +165,7 @@ Configuring screen sharing on iOS is a little complicated.
    </array>
    ```
 
-1. Run `pod install`, rebuild your app and enjoy!
+1. Rebuild your app and enjoy!
 
   </TabItem>
 </Tabs>
@@ -224,14 +180,20 @@ Permission request is handled for you as soon as you call [`startStreaming`](../
 
 :::
 
-:::tip[Android Foreground Service]
+:::important[Android Foreground Service]
 
-On Android API level >= 24, you must use a foreground service when screen sharing. This will be handled automatically for you. If you'd like to configure service behavior (like notification content, other permissions). Checkout `useForegroundService` hook.
+On Android, screen sharing needs a running foreground service with screen sharing enabled. The SDK doesn't start it for you.
+Call the [`useForegroundService`](../../api/mobile/variables/useForegroundService) hook with `enableScreenSharing: true` in a component that stays mounted during the call, before you call `startStreaming`.
+If you already use `useForegroundService` for [background calls](./background-streaming#usage), add `enableScreenSharing: true` to that call instead of calling the hook a second time.
+
+The service also needs the `mediaProjection` type in your app's configuration. See [Installation](#android).
 
 :::
 
 You can enable/disable screen sharing with [`startStreaming`](../../api/mobile/functions/useScreenShare) and [`stopStreaming`](../../api/mobile/functions/useScreenShare) methods.
 And check current state by checking if [`stream`](../../api/mobile/functions/useScreenShare) exists.
+
+On iOS, `stopStreaming` makes the system show a "Screen sharing stopped" error dialog. To let the user end the broadcast cleanly, call [`presentBroadcastPicker`](../../api/mobile/type-aliases/UseScreenShareResult#presentbroadcastpicker) instead: while a broadcast is active, it opens the system "Stop Broadcast" sheet. On Android it does nothing.
 
 ```tsx
 import React, { useCallback } from "react";

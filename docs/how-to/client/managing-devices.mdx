@@ -320,7 +320,7 @@ The returned `PermissionStatus` is one of: `'granted'`, `'denied'`, or `'prompt'
 
 :::info
 Requesting permissions manually is optional — `initializeDevices()` will automatically prompt for any permissions that haven't been granted yet.
-However, you must always call `initializeDevices()` to set up camera and microphone devices.
+Call `initializeDevices()` to set up camera and microphone devices: the device lists (`cameraDevices`, `microphoneDevices`) stay empty until you do.
 :::
 
 #### Usage Example
