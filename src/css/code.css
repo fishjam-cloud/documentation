@@ -334,7 +334,9 @@
 }
 
 /* Tabs that hold only code (src/remark/mark-code-tabs.mjs): the tab row is
-   the card's header, the copy button sits at its end. */
+   the card's header, the copy button sits at its end. Size and spacing are
+   those of every tab row (content.css); only the frame and colours are the
+   card's. */
 .tabs-container:has(> .fj-code-tabs) {
   position: relative;
   overflow: hidden;
@@ -343,42 +345,22 @@
   background: var(--fj-code-bg);
 }
 
-.tabs.fj-code-tabs {
-  height: var(--fj-code-header);
-  flex-wrap: nowrap;
-  gap: 0.125rem;
-  margin: 0;
+.markdown .tabs.fj-code-tabs {
   padding: 0 4.75rem 0 0.5rem;
-  overflow-x: auto;
-  border-bottom: 1px solid var(--fj-code-divider);
-  scrollbar-width: none;
+  box-shadow: inset 0 -1px 0 var(--fj-code-divider);
 }
 
-.fj-code-tabs .tabs__item {
-  height: 100%;
-  align-items: center;
-  padding: 0 0.625rem;
-  border: 0;
-  border-radius: 0;
-  box-shadow: inset 0 -2px 0 transparent;
+.markdown .fj-code-tabs .tabs__item {
   color: var(--fj-code-chrome-fg);
-  font-size: var(--font-sizes-xs);
-  font-weight: var(--font-weights-medium);
-  white-space: nowrap;
 }
 
-.fj-code-tabs .tabs__item:hover {
-  background: transparent;
+.markdown .fj-code-tabs .tabs__item:hover {
   color: var(--colors-fishjam-grey-10);
 }
 
-.fj-code-tabs .tabs__item--active {
+.markdown .fj-code-tabs .tabs__item--active {
   box-shadow: inset 0 -2px 0 var(--colors-fishjam-grey-10);
   color: var(--colors-fishjam-grey-10);
-}
-
-.fj-code-tabs .tabs__item:focus-visible {
-  outline-offset: -2px;
 }
 
 /* Infima keeps a 1rem gap above the panel (!important); it stands in for

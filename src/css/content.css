@@ -79,43 +79,56 @@
   margin-bottom: 0;
 }
 
-/* Tabs that switch between prose (platforms, frameworks). Tabs that hold
-   only code are restyled with the code card, in code.css. */
+/* Rows of tabs. Tabs that switch between prose (platforms, frameworks) are
+   a row above their panel; tabs that hold only code are the header of the
+   code card (code.css), in its colours. Both share size, spacing and the
+   marker of the active tab. */
 .tabs-container {
   margin-bottom: 1.5rem;
 }
 
-.tabs {
-  gap: 0.25rem;
-  border-bottom: 1px solid var(--colors-border-default);
+/* Infima's row scrolls sideways (overflow-x: auto), which makes it scroll
+   vertically too as soon as anything sticks out below it: the lines are
+   inset shadows, not borders with a negative margin. */
+.markdown .tabs {
+  height: var(--fj-code-header);
+  flex-wrap: nowrap;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: hidden;
+  box-shadow: inset 0 -1px 0 var(--colors-border-default);
   font-weight: var(--font-weights-medium);
+  scrollbar-width: none;
 }
 
-.tabs__item {
-  margin-bottom: -1px;
-  padding: 0.5rem 0.75rem;
+.markdown .tabs__item {
+  height: 100%;
+  align-items: center;
+  padding: 0 0.625rem;
   border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: var(--radii-lg) var(--radii-lg) 0 0;
+  border-radius: 0;
+  box-shadow: inset 0 -2px 0 transparent;
   color: var(--colors-text-muted);
-  font-size: 0.9375rem;
+  font-size: var(--font-sizes-sm);
+  white-space: nowrap;
   transition:
     color var(--durations-fast) ease,
-    background-color var(--durations-fast) ease;
+    box-shadow var(--durations-fast) ease;
 }
 
-.tabs__item:hover {
-  background: var(--fj-hover-bg);
-  color: var(--colors-text-default);
-}
-
-.tabs__item--active {
-  border-bottom-color: var(--colors-text-default);
-  color: var(--colors-text-default);
-}
-
-.tabs__item--active:hover {
+.markdown .tabs__item:hover {
   background: transparent;
+  color: var(--colors-text-default);
+}
+
+.markdown .tabs__item--active {
+  box-shadow: inset 0 -2px 0 var(--colors-text-default);
+  color: var(--colors-text-default);
+}
+
+.markdown .tabs__item:focus-visible {
+  outline-offset: -2px;
 }
 
 .tabs-container > .margin-top--md {
