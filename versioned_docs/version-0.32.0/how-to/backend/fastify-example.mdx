@@ -47,7 +47,7 @@ Check out [fastify documentation](https://fastify.dev/docs/latest/Reference/Plug
 
 First, extend the `FastifyInstance` interface with `fishjam` entry.  
 This will provide types of FishjamClient wherever you access `fastify.fishjam` in the codebase.  
-Then, declare the plugin by invoking the `fp` function with the setup function with as an argument.
+Then, declare the plugin by invoking the `fastifyPlugin` function with the setup function as an argument.
 
 ```ts title='fishjamPlugin.ts'
 import fastifyPlugin from "fastify-plugin";
@@ -154,6 +154,9 @@ fastify.post<{ Body: ServerNotification[] }>("/fishjam-webhook", (request) => {
   for (const { type, notification } of request.body) {
     console.log(type, notification);
   }
+
+  // send a response, otherwise the request is left hanging
+  return { received: true };
 });
 ```
 

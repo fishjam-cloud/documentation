@@ -16,8 +16,8 @@ This guide focuses on a low-level way to communicate with Fishjam.
 The majority of use-cases should prefer to use the methods described in [Livestreaming with Fishjam](../../tutorials/livestreaming).
 :::
 
-If you've reading this guide, it is more than likely that you've already heard of **WHIP** (WebRTC HTTP Ingress Protocol) and **WHEP** (WebRTC HTTP Egress Protocol).
-If not, then we recommend to read our [article about WHIP/WHEP](https://blog.swmansion.com/building-interactive-streaming-apps-webrtc-whip-whep-explained-d38f4825ec90).
+If you're reading this guide, it is more than likely that you've already heard of **WHIP** (WebRTC HTTP Ingress Protocol) and **WHEP** (WebRTC HTTP Egress Protocol).
+If not, then we recommend reading our [article about WHIP/WHEP](https://blog.swmansion.com/building-interactive-streaming-apps-webrtc-whip-whep-explained-d38f4825ec90).
 In short, these are two protocols which standardize real-time livestreaming.
 This prevents vendor lock-in and allows implementations and solutions to be reused in different scenarios.
 
@@ -41,6 +41,7 @@ https://fishjam.io/api/v1/live/api/whip
 ```
 
 You can paste this URL in your WHIP client of choice to start streaming.
+The server SDKs also return it: `fishjamClient.livestreamWhipUrl()` in TypeScript or `fishjam_client.livestream_whip_url()` in Python.
 
 ### Getting the token
 
@@ -71,11 +72,12 @@ You can read about this in detail in [Production Livestreaming with Server SDKs]
   <TabItem value="python" label="Python">
 
     ```python
+    import os
     from fishjam import FishjamClient, RoomOptions
 
     fishjam_client = FishjamClient(
-      fishjam_id=fishjam_id,
-      management_token=management_token,
+      fishjam_id=os.environ["FISHJAM_ID"],
+      management_token=os.environ["FISHJAM_MANAGEMENT_TOKEN"],
     )
 
     room = fishjam_client.create_room(RoomOptions(room_type="livestream"))
@@ -117,6 +119,7 @@ https://fishjam.io/api/v1/live/api/whep
 ```
 
 You can paste this URL in your WHEP client of choice to start viewing.
+The Python server SDK also returns it from `fishjam_client.livestream_whep_url()`.
 
 #### Getting the token
 
@@ -150,11 +153,12 @@ You can read about this in detail in [Production Livestreaming with Server SDKs]
   <TabItem value="python" label="Python">
 
     ```python
+    import os
     from fishjam import FishjamClient, RoomOptions
 
     fishjam_client = FishjamClient(
-      fishjam_id=fishjam_id,
-      management_token=management_token,
+      fishjam_id=os.environ["FISHJAM_ID"],
+      management_token=os.environ["FISHJAM_MANAGEMENT_TOKEN"],
     )
 
     room = fishjam_client.create_room(RoomOptions(room_type="livestream", public=False))
@@ -201,7 +205,7 @@ For public livestreams, you don't need a token, however you still need a room of
   <TabItem value="python" label="Python">
 
     ```python
-    room = fishjam_client.create_room(room_type="livestream", public=True)
+    room = fishjam_client.create_room(RoomOptions(room_type="livestream", public=True))
     # now you can use room.id to start viewing
     ```
 
@@ -211,7 +215,7 @@ For public livestreams, you don't need a token, however you still need a room of
 Once you have such a room, you can view a stream published to that room by supplying the following URL:
 
 ```sh
-http://fishjam.io/api/v1/live/api/whep/[ROOM-ID]
+https://fishjam.io/api/v1/live/api/whep/[ROOM-ID]
 ```
 
 ## See also

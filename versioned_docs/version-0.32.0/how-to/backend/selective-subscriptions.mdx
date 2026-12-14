@@ -49,7 +49,7 @@ import { FishjamClient } from "@fishjam-cloud/js-server-sdk";
 
 const fishjamClient = new FishjamClient({
   fishjamId: process.env.FISHJAM_ID!,
-  managementToken: process.env.MANAGEMENT_TOKEN!,
+  managementToken: process.env.FISHJAM_MANAGEMENT_TOKEN!,
 });
 
 // ---cut---
@@ -73,17 +73,28 @@ const { peer: viewer } = await fishjamClient.createPeer(room.id, {
   </TabItem>
 
   <TabItem value="python" label="Python">
-from fishjam import RoomOptions, PeerOptions
 
 ```python
-room_options = RoomOptions(room_type="conference")
-room = fishjam_client.create_room(room_options)
+import os
+from fishjam import FishjamClient, PeerOptions, RoomOptions
+
+fishjam_client = FishjamClient(
+    fishjam_id=os.environ["FISHJAM_ID"],
+    management_token=os.environ["FISHJAM_MANAGEMENT_TOKEN"],
+)
+
+# Create a conference room
+room = fishjam_client.create_room(RoomOptions(room_type="conference"))
+
+# Create a normal publisher
+publisher, publisher_token = fishjam_client.create_peer(
+    room.id, PeerOptions(subscribe_mode="auto")
+)
 
 # Create a manual subscriber
-peer_options = PeerOptions(subscribe_mode="manual")
-publisher = fishjam_client.create_peer(room.id, peer_options)
-viewer = fishjam_client.create_peer(room.id, peer_options)
-
+viewer, viewer_token = fishjam_client.create_peer(
+    room.id, PeerOptions(subscribe_mode="manual")
+)
 ```
 
   </TabItem>
@@ -102,7 +113,7 @@ Use this when you want your manual subscriber to receive **all tracks** publishe
 import { FishjamClient } from "@fishjam-cloud/js-server-sdk";
 const fishjamClient = new FishjamClient({
   fishjamId: process.env.FISHJAM_ID!,
-  managementToken: process.env.MANAGEMENT_TOKEN!,
+  managementToken: process.env.FISHJAM_MANAGEMENT_TOKEN!,
 });
 
 const room = await fishjamClient.createRoom({
@@ -127,7 +138,8 @@ await fishjamClient.subscribePeer(room.id, subscriber.id, publisher.id);
   <TabItem value="python" label="Python">
 
 ```python
-fishjam_client.subscribe_peer(room.id, viewer_id, publisher_id)
+# Subscribe viewer to everything published by publisher
+fishjam_client.subscribe_peer(room.id, viewer.id, publisher.id)
 ```
 
   </TabItem>
@@ -152,7 +164,7 @@ Sometimes you only want a subset of a publisher’s tracks, for example:
 import { FishjamClient, type TrackId } from "@fishjam-cloud/js-server-sdk";
 const fishjamClient = new FishjamClient({
   fishjamId: process.env.FISHJAM_ID!,
-  managementToken: process.env.MANAGEMENT_TOKEN!,
+  managementToken: process.env.FISHJAM_MANAGEMENT_TOKEN!,
 });
 
 const room = await fishjamClient.createRoom({
@@ -187,21 +199,22 @@ await fishjamClient.subscribeTracks(room.id, subscriber.id, [
   <TabItem value="python" label="Python">
 
 ```python
+# Get track IDs from your room state or webhook events
 audio_track_id = "track_audio_abc"
 screen_track_id = "track_screen_xyz"
 
 # Subscribe to one track
-fishjam_client.subscribe_tracks(room.id, subscriber_id, [audio_track_id])
+fishjam_client.subscribe_tracks(room.id, viewer.id, [audio_track_id])
 
 # Or multiple
-fishjam_client.subscribe_tracks(room.id, subscriber_id, [audio_track_id, screen_track_id])
+fishjam_client.subscribe_tracks(room.id, viewer.id, [audio_track_id, screen_track_id])
 ```
 
   </TabItem>
 </Tabs>
 
 :::note
-📘 Track IDs are available from [Fishjam’s events in your backend](/how-to/backend/server-setup#listening-to-events).
+Track IDs are available from [Fishjam’s events in your backend](/how-to/backend/server-setup#listening-to-events).
 :::
 
 ---
@@ -218,7 +231,7 @@ Each call to `subscribePeer` adds more publishers — it doesn’t overwrite the
 import { FishjamClient, type PeerOptions } from "@fishjam-cloud/js-server-sdk";
 const fishjamClient = new FishjamClient({
   fishjamId: process.env.FISHJAM_ID!,
-  managementToken: process.env.MANAGEMENT_TOKEN!,
+  managementToken: process.env.FISHJAM_MANAGEMENT_TOKEN!,
 });
 
 const room = await fishjamClient.createRoom({
@@ -242,8 +255,15 @@ await fishjamClient.subscribePeer(room.id, subscriber.id, publisherB.id);
   <TabItem value="python" label="Python">
 
 ```python
-fishjam_client.subscribe_peer(room.id, subscriber_id, publisher_a_id)
-fishjam_client.subscribe_peer(room.id, subscriber_id, publisher_b_id)
+options = PeerOptions(subscribe_mode="manual")
+
+subscriber, _ = fishjam_client.create_peer(room.id, options)
+publisher_a, _ = fishjam_client.create_peer(room.id, options)
+publisher_b, _ = fishjam_client.create_peer(room.id, options)
+
+# Subscribe subscriber to two publishers
+fishjam_client.subscribe_peer(room.id, subscriber.id, publisher_a.id)
+fishjam_client.subscribe_peer(room.id, subscriber.id, publisher_b.id)
 ```
 
   </TabItem>
@@ -268,7 +288,7 @@ import { FishjamClient, type Peer } from "@fishjam-cloud/js-server-sdk";
 
 const fishjamClient = new FishjamClient({
   fishjamId: process.env.FISHJAM_ID!,
-  managementToken: process.env.MANAGEMENT_TOKEN!,
+  managementToken: process.env.FISHJAM_MANAGEMENT_TOKEN!,
 });
 
 const room = await fishjamClient.createRoom({
@@ -283,7 +303,10 @@ const { peer: publisher } = await fishjamClient.createPeer(room.id, {
 
 // fetch room to get actual list of peers
 const fetchedRoom = await fishjamClient.getRoom(room.id);
-const currentSpeakers = fetchedRoom.peers;
+// speakers are the peers in auto mode
+const currentSpeakers = fetchedRoom.peers.filter(
+  (peer) => peer.subscribeMode === "auto",
+);
 
 // audience joins in manual mode
 const { peer: audience } = await fishjamClient.createPeer(room.id, {
@@ -303,10 +326,17 @@ await Promise.all(
   <TabItem value="python" label="Python">
 
 ```python
+# fetch room to get actual list of peers
+fetched_room = fishjam_client.get_room(room.id)
+# speakers are the peers in auto mode
+current_speakers = [peer for peer in fetched_room.peers if peer.subscribe_mode == "auto"]
 
-audience = fishjam_client.create_peer(room.id, PeerOptions(subscribe_mode="manual"))
-current_speakers = fishjam_client.get_room(room.id).peers
-# audience peer already exists (manual)
+# audience joins in manual mode
+audience, audience_token = fishjam_client.create_peer(
+    room.id, PeerOptions(subscribe_mode="manual")
+)
+
+# subscribe them to all current speakers
 for speaker in current_speakers:
     fishjam_client.subscribe_peer(room.id, audience.id, speaker.id)
 ```
@@ -328,4 +358,4 @@ Unsubscribe support is not yet implemented (for now, just remove peer sessions w
 - [React quick start](../../tutorials/react-quick-start)
 - [React Native quick start](../../tutorials/react-native-quick-start)
 
-> 🗒️ For server-side recording or media processing, see [Agents](../../tutorials/agents.mdx) (documented separately).
+> For server-side recording or media processing, see [Agents](../../tutorials/agents.mdx) (documented separately).

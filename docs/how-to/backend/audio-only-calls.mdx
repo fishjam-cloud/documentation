@@ -59,9 +59,12 @@ Set `roomType` to `audio_only` when creating a room:
   </TabItem>
   <TabItem value="python" label="Python">
     ```python
+    from fishjam import RoomOptions
+
     options = RoomOptions(room_type="audio_only")
     audio_only_room = fishjam_client.create_room(options)
     ```
+
   </TabItem>
 </Tabs>
 
@@ -86,9 +89,12 @@ Set `roomType` to `audio_only_livestream` when creating a room:
   </TabItem>
   <TabItem value="python" label="Python">
     ```python
+    from fishjam import RoomOptions
+
     options = RoomOptions(room_type="audio_only_livestream")
     audio_only_room = fishjam_client.create_room(options)
     ```
+
   </TabItem>
 </Tabs>
 
@@ -96,5 +102,6 @@ Refer to our [Livestreaming tutorial](../../tutorials/livestreaming.mdx) to lear
 
 :::info
 The React Native and React SDKs will log a warning in the console if any attempt to add video to an audio-only room is made.
-This aims to assist in debugging, as adding video to an audio-only room has no effect and is most likely a mistake.
+This aims to assist in debugging, as video is not sent in an audio-only room and adding it is most likely a mistake.
+Turning the camera on after joining (for example with `toggleCamera`) also rejects with an error, so handle that rejection; a camera that is already on when you join is skipped with just the warning.
 :::

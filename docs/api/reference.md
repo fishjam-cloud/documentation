@@ -12,6 +12,8 @@ Fishjam publishes documentation for the Sandbox API, Fishjam Server APIs, the Co
 
 [Sandbox API OpenAPI](https://github.com/fishjam-cloud/documentation/tree/main/static/api/room-manager-openapi.yaml)
 
+The spec is titled "Fishjam Room Manager", another name for the Sandbox API, and its paths start with `/room-manager`.
+
 See also: [What is the Sandbox API?](../explanation/sandbox-api-concept)
 
 ## Server
@@ -46,11 +48,11 @@ For more information see also [server setup documentation](../how-to/backend/ser
 #### Websocket
 
 After opening the Websocket connection to
-`https://fishjam.io/api/v1/connect/{fishjamId}/socket/server/websocket`,
+`wss://fishjam.io/api/v1/connect/{fishjamId}/socket/server/websocket`,
 the first message that must be sent is an `AuthRequest`,
 with a valid Management Token.
 
-Next, you can should subscribe to notifications by sending `SubscribeRequest` event with `SERVER_NOTIFICATION` event type.
+Next, subscribe to notifications by sending a `SubscribeRequest` with the `EVENT_TYPE_SERVER_NOTIFICATION` event type.
 
 ## Compositions
 
@@ -60,7 +62,7 @@ Next, you can should subscribe to notifications by sending `SubscribeRequest` ev
 
 [Composition REST API Reference](/api/compositions)
 
-Calls authenticate with your Management Token, from the [**Fishjam developer panel**](https://fishjam.io/app).
+Calls authenticate with your Management Token, from the [**Fishjam Dashboard**](https://fishjam.io/app).
 
 Request bodies are snake_case and closed: a field the endpoint does not define is rejected with `422` rather than ignored, so a misspelling fails loudly instead of silently doing nothing.
 
@@ -72,4 +74,4 @@ The Insights API lets you browse your rooms that ended in the last 60 days. For 
 
 [Insights REST API Reference](/api/insights)
 
-Calls authenticate with your Management Token, from the [**Fishjam developer panel**](https://fishjam.io/app).
+Calls authenticate with your Management Token, from the [**Fishjam Dashboard**](https://fishjam.io/app).
