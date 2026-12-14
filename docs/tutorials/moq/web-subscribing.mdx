@@ -52,7 +52,7 @@ To obtain a MoQ connection URL you'll need your Sandbox API URL. If you don't ha
     });
 
     // Request a subscriber connection URL scoped to the subscriber path
-    const { connection_url: subscribeUrl } = await getSandboxMoqSubscriberAccess(SUBSCRIBER_PATH);
+    const { connectionUrl: subscribeUrl } = await getSandboxMoqSubscriberAccess(SUBSCRIBER_PATH);
     ```
 
   </TabItem>
@@ -67,7 +67,7 @@ To obtain a MoQ connection URL you'll need your Sandbox API URL. If you don't ha
     const SANDBOX_API_URL = "YOUR_SANDBOX_API_URL";
 
     const response = await fetch(
-      `${SANDBOX_API_URL}/moq/${SUBSCRIBER_PATH}/subscriber`,
+      `${SANDBOX_API_URL}/moq/${encodeURIComponent(SUBSCRIBER_PATH)}/subscriber`,
     );
     const { connection_url: subscribeUrl } = await response.json();
     ```
@@ -80,8 +80,10 @@ To obtain a MoQ connection URL you'll need your Sandbox API URL. If you don't ha
 Install the MoQ packages:
 
 ```bash npm2yarn
-npm install @moq/lite @moq/watch
+npm install @moq/net@0.1.9 @moq/signals@0.1.10 @moq/watch@0.2.17
 ```
+
+The code on this page is written for these versions. Newer `@moq/*` releases have a different JavaScript API, so install the versions shown.
 
 Add a `<canvas>` element to your page — `MultiBackend` will paint decoded frames onto it:
 
@@ -93,7 +95,7 @@ Then use the connection URL to connect and render the stream onto that canvas:
 
 ```ts
 // @noErrors
-import * as Moq from "@moq/lite";
+import * as Moq from "@moq/net";
 import * as Watch from "@moq/watch";
 
 const SUBSCRIBER_PATH = "stream-alice";
@@ -207,6 +209,10 @@ A **subscriber connection URL** grants read access to a specific path. Generate 
 
 Deliver this connection URL to the viewing client, then use it to connect as described in [Connecting and subscribing](#connecting-and-subscribing).
 
+:::note[Token lifetime]
+The token in a connection URL is valid for one hour by default, and the relay closes the connection when it expires. To stay connected for longer, pass `ttl` (in seconds) to `createMoqAccess` / `create_moq_access`, or get a new connection URL and reconnect. See [Token lifetime](../../explanation/moq-with-fishjam#token-lifetime).
+:::
+
 ### Subscribe to a namespace
 
 When multiple publishers join a room, you won't know their exact paths in advance.
@@ -274,7 +280,7 @@ Then on the client, read connection.announced — a reactive Set of the paths cu
 
 ```ts
 // @noErrors
-import * as Moq from "@moq/lite";
+import * as Moq from "@moq/net";
 import { Effect, Signal } from "@moq/signals";
 import * as Watch from "@moq/watch";
 

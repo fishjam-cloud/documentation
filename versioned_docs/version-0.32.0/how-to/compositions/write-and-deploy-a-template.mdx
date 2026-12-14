@@ -253,11 +253,11 @@ import {
 const compositionClient = new CompositionClient({ managementToken: "" });
 const fishjamClient = new FishjamClient({ fishjamId: "", managementToken: "" });
 const compositionId = "" as CompositionId;
-const roomId = "" as RoomId;
+const streamId = "" as RoomId;
 
 // ---cut---
 await compositionClient.deleteComposition(compositionId);
-await fishjamClient.deleteRoom(roomId);
+await fishjamClient.deleteRoom(streamId);
 ```
 
   </TabItem>
@@ -265,7 +265,7 @@ await fishjamClient.deleteRoom(roomId);
 
 ```python
 composition_client.delete_composition(composition_id)
-fishjam_client.delete_room(room_id)
+fishjam_client.delete_room(stream_id)
 ```
 
   </TabItem>
