@@ -42,7 +42,7 @@ When creating a peer, set `subscribeMode` to `"manual"`.
 This peer will start with zero subscriptions — it will not receive anyone’s audio or video.
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import { FishjamClient } from "@fishjam-cloud/js-server-sdk";
@@ -96,7 +96,7 @@ viewer = fishjam_client.create_peer(room.id, peer_options)
 Use this when you want your manual subscriber to receive **all tracks** published by another peer.
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import { FishjamClient } from "@fishjam-cloud/js-server-sdk";
@@ -146,7 +146,7 @@ Sometimes you only want a subset of a publisher’s tracks, for example:
 - only **audio**, without video.
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import { FishjamClient, type TrackId } from "@fishjam-cloud/js-server-sdk";
@@ -212,7 +212,7 @@ A manual peer can subscribe to **several** publishers at once.
 Each call to `subscribePeer` adds more publishers — it doesn’t overwrite the previous ones.
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import { FishjamClient, type PeerOptions } from "@fishjam-cloud/js-server-sdk";
@@ -261,7 +261,7 @@ You can implement a “stage” system where:
 - audience members are manual subscribers (they only see the stage).
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import { FishjamClient, type Peer } from "@fishjam-cloud/js-server-sdk";

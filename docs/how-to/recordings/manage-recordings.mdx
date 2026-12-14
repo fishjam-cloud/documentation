@@ -20,7 +20,7 @@ export RECORDING="<RECORDING_ID>"
 ## Check the status
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import { FishjamClient, type Recording } from "@fishjam-cloud/js-server-sdk";
@@ -66,7 +66,7 @@ Instead of polling, you can subscribe to [server notifications](./../../api/refe
 ## Stop the recording
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import { FishjamClient, type Recording } from "@fishjam-cloud/js-server-sdk";
@@ -127,7 +127,7 @@ Fishjam keeps recordings for 3 months after they are created, so download any fi
 `GET /recordings` lists every recording in your app and accepts filters on status and metadata. A metadata filter matches recordings whose metadata contains all of the given pairs. Values are compared as strings, so numeric and boolean metadata values cannot be matched this way.
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import { FishjamClient } from "@fishjam-cloud/js-server-sdk";
@@ -169,7 +169,7 @@ The SDK methods filter by metadata only. To filter by status as well, call the R
 Recordings persist independently of the composition for 3 months. To remove one sooner, delete it. Deleting a recording also removes its files:
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import { FishjamClient, type Recording } from "@fishjam-cloud/js-server-sdk";

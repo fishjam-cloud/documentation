@@ -1,0 +1,125 @@
+/* The row of section tabs under the navbar (src/components/NavTabs), and the
+   same tabs at the top of the mobile menu. */
+
+/* From 997px the tabs get a row of their own under the navbar, and every
+   sticky offset (sidebar, table of contents, anchors) reads the height of
+   both rows from --ifm-navbar-height. */
+@media (min-width: 997px) {
+  :root {
+    --ifm-navbar-height: calc(var(--fj-navbar-row) + var(--fj-navbar-tabs));
+  }
+}
+
+/* Row of section tabs. */
+.fj-navtabs {
+  display: none;
+}
+
+@media (min-width: 997px) {
+  .fj-navtabs {
+    display: block;
+    height: var(--fj-navbar-tabs);
+    padding: 0 var(--ifm-navbar-padding-horizontal);
+  }
+
+  .fj-navtabs__list {
+    display: flex;
+    height: 100%;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .fj-navtabs__list > li {
+    display: flex;
+  }
+
+  .fj-navtabs__list > li:last-child {
+    margin-left: auto;
+  }
+
+  .fj-navtabs__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 0.75rem;
+    color: var(--colors-text-soft);
+    font-size: 0.9375rem;
+    font-weight: var(--font-weights-medium);
+    text-decoration: none;
+    transition: color var(--durations-fast) ease;
+  }
+
+  .fj-navtabs__link::after {
+    position: absolute;
+    right: 0.75rem;
+    bottom: -1px;
+    left: 0.75rem;
+    height: 2px;
+    border-radius: 2px 2px 0 0;
+    background: transparent;
+    content: "";
+    transition: background-color var(--durations-fast) ease;
+  }
+
+  .fj-navtabs__link svg {
+    color: var(--colors-text-muted);
+    transition: color var(--durations-fast) ease;
+  }
+
+  .fj-navtabs__link:hover {
+    color: var(--colors-text-default);
+    text-decoration: none;
+  }
+
+  .fj-navtabs__link:hover::after {
+    background: var(--colors-border-emphasis);
+  }
+
+  .fj-navtabs__link--active,
+  .fj-navtabs__link--active svg {
+    color: var(--colors-text-default);
+  }
+
+  .fj-navtabs__link--active::after,
+  .fj-navtabs__link--active:hover::after {
+    background: var(--colors-text-default);
+  }
+
+  .fj-navtabs__link--accent svg {
+    color: var(--colors-fishjam-orange-60);
+  }
+
+  .fj-navtabs__link:focus-visible {
+    border-radius: var(--radii-lg);
+    outline-offset: -4px;
+  }
+}
+
+/* In the mobile menu. */
+.fj-navtabs-menu__item .menu__link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: var(--font-weights-medium);
+}
+
+.fj-navtabs-menu__item .menu__link svg {
+  color: var(--colors-text-muted);
+}
+
+.fj-navtabs-menu__item .menu__link--active svg {
+  color: currentColor;
+}
+
+.fj-navtabs-menu__link--accent svg {
+  color: var(--colors-fishjam-orange-60) !important;
+}
+
+.fj-navtabs-menu__item:last-of-type {
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--colors-border-default);
+}

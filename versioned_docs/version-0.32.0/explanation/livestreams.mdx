@@ -1,8 +1,10 @@
 ---
 type: explanation
 title: Livestreams
-sidebar_position: 4
+sidebar_position: 5
 description: Understand the difference between private and public livestreams in Fishjam and how to configure them.
+sidebar_custom_props:
+  group: "Features"
 ---
 
 import Tabs from "@theme/Tabs";
@@ -18,7 +20,7 @@ When livestreaming with Fishjam, you can chose to make your livestream `private`
 By default, created livestreams are `private`, to prevent possible bugs.
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
   
     ```ts
     const fishjamId = '';
@@ -69,7 +71,7 @@ Below we show how you would create a livestream viewer token in a production sce
 Note that for development purposes, you can [use the Sandbox API to generate a viewer token](../tutorials/livestreaming#obtaining-a-token-1).
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
   
     ```ts
     const fishjamId = '';
@@ -112,7 +114,7 @@ Note that for development purposes, you can [use the Sandbox API to generate a v
 Once you've created a viewer token, you can connect to a room using the Fishjam client SDKs (examples below), or alternatively you can use [WHEP](../how-to/backend/whip-whep#private-livestreams).
 
 <Tabs groupId="platform">
-  <TabItem value="react" label="React">
+  <TabItem value="web" label="React (Web)">
   
     ```tsx
     const viewerToken = '';
@@ -132,7 +134,7 @@ Once you've created a viewer token, you can connect to a room using the Fishjam 
 
   </TabItem>
 
-  <TabItem value="react-native" label="React Native">
+  <TabItem value="mobile" label="React Native (Mobile)">
 
     ```tsx
     import React from 'react';
@@ -174,7 +176,7 @@ Such an application will benefit from the token-based authorization in [private 
 Once you've created a room of type `livestream` with the `public` flag enabled, you may start connecting viewers to the stream via the Fishjam client SDKs or [WHEP](../how-to/backend/whip-whep#public-livestreams).
 
 <Tabs groupId="platform">
-  <TabItem value="react" label="React">
+  <TabItem value="web" label="React (Web)">
   
     ```tsx
     const roomId = '';
@@ -194,7 +196,7 @@ Once you've created a room of type `livestream` with the `public` flag enabled, 
 
   </TabItem>
 
-  <TabItem value="react-native" label="React Native">
+  <TabItem value="mobile" label="React Native (Mobile)">
 
     ```tsx
     import React from 'react';

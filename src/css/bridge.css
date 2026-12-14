@@ -1,0 +1,253 @@
+/* The bridge between the Fishjam design system and Docusaurus.
+ *
+ * Docusaurus styles itself with Infima's --ifm-* variables. Here every one we
+ * rely on reads a design-system token, so the site follows the tokens and
+ * their dark values (under [data-theme="dark"]) without a second palette.
+ * The --fj-* variables are the docs' own roles on top of the tokens: chrome,
+ * hover and selected fills, tints for callouts. They are set once for light
+ * and once for dark, below.
+ *
+ * This file is unlayered while Infima sits in the docusaurus.infima cascade
+ * layer (future.v4), so these declarations win over Infima's whatever their
+ * specificity. */
+
+:root {
+  /* Type. DM Sans for everything; the system's mono stack for code, with the
+     platform names in front so macOS never falls back to Courier. */
+  --ifm-font-family-base: var(--fonts-body);
+  --ifm-heading-font-family: var(--fonts-heading);
+  --ifm-font-family-monospace:
+    ui-monospace, "SF Mono", Menlo, var(--fonts-mono);
+  --ifm-font-size-base: 100%;
+  --ifm-line-height-base: 1.7;
+  --ifm-font-weight-semibold: var(--font-weights-semibold);
+  --ifm-font-weight-bold: var(--font-weights-semibold);
+  --ifm-heading-font-weight: var(--font-weights-medium);
+  --ifm-heading-line-height: 1.25;
+  --ifm-h1-font-size: 2.5rem;
+  --ifm-h2-font-size: 1.625rem;
+  --ifm-h3-font-size: 1.25rem;
+  --ifm-h4-font-size: 1.0625rem;
+  --ifm-h5-font-size: 1rem;
+  --ifm-h6-font-size: 0.9375rem;
+  --ifm-code-font-size: 0.875em;
+  --ifm-code-padding-horizontal: 0.35em;
+  --ifm-code-padding-vertical: 0.1em;
+  --ifm-paragraph-margin-bottom: 1.25rem;
+  --ifm-list-item-margin: 0.375rem;
+
+  /* Text, links and surfaces. */
+  --ifm-background-color: var(--colors-bg-surface);
+  --ifm-background-surface-color: var(--colors-bg-surface);
+  --ifm-font-color-base: var(--colors-text-body);
+  --ifm-font-color-secondary: var(--colors-text-muted);
+  --ifm-color-content: var(--colors-text-body);
+  --ifm-color-content-secondary: var(--colors-text-soft);
+  --ifm-heading-color: var(--colors-text-default);
+  --ifm-link-color: var(--colors-text-link);
+  --ifm-link-hover-color: var(--fj-link-hover);
+  --ifm-link-hover-decoration: underline;
+
+  /* Infima's primary is the link colour in all its shades: Fishjam has no
+     brand-coloured text, and coral fails contrast as text. */
+  --ifm-color-primary: var(--colors-text-link);
+  --ifm-color-primary-dark: var(--colors-text-link);
+  --ifm-color-primary-darker: var(--colors-text-link);
+  --ifm-color-primary-darkest: var(--colors-text-link);
+  --ifm-color-primary-light: var(--colors-text-link);
+  --ifm-color-primary-lighter: var(--colors-text-link);
+  --ifm-color-primary-lightest: var(--colors-text-link);
+
+  /* Infima's grey ramp, from the page surface to full ink. */
+  --ifm-color-emphasis-0: var(--colors-bg-surface);
+  --ifm-color-emphasis-100: var(--colors-bg-surface-muted);
+  --ifm-color-emphasis-200: var(--colors-border-default);
+  --ifm-color-emphasis-300: var(--colors-border-emphasis);
+  --ifm-color-emphasis-400: var(--colors-border-strong);
+  --ifm-color-emphasis-500: var(--colors-border-strong);
+  --ifm-color-emphasis-600: var(--colors-text-placeholder);
+  --ifm-color-emphasis-700: var(--colors-text-muted);
+  --ifm-color-emphasis-800: var(--colors-text-soft);
+  --ifm-color-emphasis-900: var(--colors-text-body);
+  --ifm-color-emphasis-1000: var(--colors-text-default);
+
+  /* Shape: the system's radii, hairlines, and no shadows anywhere. */
+  --ifm-global-radius: var(--radii-lg);
+  --ifm-global-border-width: 1px;
+  --ifm-global-shadow-lw: none;
+  --ifm-global-shadow-md: none;
+  --ifm-global-shadow-tl: none;
+  --ifm-code-border-radius: var(--radii-sm);
+  --ifm-pre-border-radius: var(--radii-xl);
+  --ifm-card-border-radius: var(--radii-2xl);
+  --ifm-alert-border-radius: var(--radii-xl);
+  --ifm-alert-border-left-width: 0;
+  --ifm-alert-shadow: none;
+  --ifm-pagination-nav-border-radius: var(--radii-xl);
+  --ifm-pagination-nav-color-hover: var(--colors-border-strong);
+  --ifm-hr-background-color: var(--colors-border-default);
+  --ifm-hr-height: 1px;
+  --ifm-transition-fast: var(--durations-fast);
+  --ifm-transition-slow: var(--durations-slow);
+
+  /* Pieces of the page. */
+  --ifm-code-background: var(--fj-code-inline-bg);
+  --ifm-blockquote-border-color: var(--colors-fishjam-orange-60);
+  --ifm-blockquote-color: var(--colors-text-soft);
+  --ifm-table-border-color: var(--colors-border-default);
+  --ifm-table-head-background: var(--colors-bg-surface-muted);
+  --ifm-table-head-color: var(--colors-text-default);
+  --ifm-table-head-font-weight: var(--font-weights-semibold);
+  --ifm-table-stripe-background: transparent;
+  --ifm-toc-border-color: var(--colors-border-default);
+  --ifm-toc-link-color: var(--colors-text-muted);
+  --ifm-tabs-color: var(--colors-text-muted);
+  --ifm-tabs-color-active: var(--colors-text-default);
+  --ifm-tabs-color-active-border: var(--colors-text-default);
+  --ifm-dropdown-background-color: var(--colors-bg-surface);
+  --ifm-dropdown-hover-background-color: var(--fj-hover-bg);
+  --ifm-dropdown-link-color: var(--colors-text-soft);
+  --ifm-menu-color: var(--colors-text-soft);
+  --ifm-menu-color-active: var(--fj-selected-fg);
+  --ifm-menu-color-background-active: var(--fj-selected-bg);
+  --ifm-menu-color-background-hover: var(--fj-hover-bg);
+  --ifm-navbar-background-color: var(--fj-chrome-bg);
+  --ifm-navbar-link-color: var(--colors-text-soft);
+  --ifm-navbar-link-hover-color: var(--colors-text-default);
+  --ifm-navbar-link-active-color: var(--colors-text-default);
+  --ifm-navbar-shadow: none;
+  --ifm-footer-background-color: var(--fj-chrome-bg);
+  --ifm-footer-color: var(--colors-text-soft);
+  --ifm-footer-link-color: var(--colors-text-soft);
+  --ifm-footer-link-hover-color: var(--colors-text-default);
+  --ifm-footer-title-color: var(--colors-text-default);
+  --ifm-breadcrumb-color-active: var(--colors-text-default);
+  --ifm-breadcrumb-item-background-active: transparent;
+  --ifm-scrollbar-thumb-background-color: var(--colors-border-emphasis);
+  --ifm-scrollbar-thumb-hover-background-color: var(--colors-border-strong);
+  --ifm-scrollbar-track-background-color: transparent;
+
+  /* The docs' own roles. */
+  --fj-chrome-bg: var(--colors-fishjam-yellow-20);
+  --fj-chrome-border: color-mix(
+    in srgb,
+    var(--colors-fishjam-almost-black) 8%,
+    transparent
+  );
+  --fj-chrome-hover-bg: var(--colors-fishjam-yellow-30);
+  --fj-hover-bg: var(--colors-interactive-ghost-hover);
+  --fj-selected-bg: var(--colors-fishjam-blue-20);
+  --fj-selected-fg: var(--colors-text-default);
+  --fj-selected-marker: var(--colors-fishjam-blue-40);
+  --fj-link-hover: var(--colors-fishjam-blue-60);
+  --fj-link-underline: color-mix(in srgb, currentColor 35%, transparent);
+  --fj-code-inline-bg: var(--colors-fishjam-yellow-20);
+  --fj-code-inline-border: color-mix(
+    in srgb,
+    var(--colors-fishjam-yellow-60) 35%,
+    transparent
+  );
+  --fj-code-inline-fg: var(--colors-text-default);
+  --fj-card-bg: var(--colors-bg-surface);
+  --fj-card-border: var(--colors-border-default);
+  --fj-card-hover-border: var(--colors-border-strong);
+  --fj-tile-bg: var(--colors-fishjam-blue-30);
+  --fj-tile-fg: var(--colors-fishjam-almost-black);
+  --fj-panel-bg: var(--colors-bg-surface-muted);
+
+  /* Tints for callouts: a fill and an accent per kind. */
+  --fj-note-bg: var(--colors-bg-surface-muted);
+  --fj-note-accent: var(--colors-text-muted);
+  --fj-info-bg: var(--colors-fishjam-blue-20);
+  --fj-info-accent: var(--colors-fishjam-blue-80);
+  --fj-tip-bg: var(--colors-fishjam-yellow-20);
+  /* Sun and coral darkened with ink until they read as text (4.5:1+ on
+     their own tints); the palette has no text-weight yellow or coral. */
+  --fj-tip-accent: color-mix(
+    in srgb,
+    var(--colors-fishjam-yellow-60) 50%,
+    var(--colors-fishjam-almost-black)
+  );
+  --fj-warning-bg: var(--colors-fishjam-orange-20);
+  --fj-warning-accent: color-mix(
+    in srgb,
+    var(--colors-fishjam-orange-60) 68%,
+    var(--colors-fishjam-almost-black)
+  );
+  --fj-danger-bg: color-mix(
+    in srgb,
+    var(--colors-fishjam-red-60) 9%,
+    var(--colors-white)
+  );
+  --fj-danger-accent: var(--colors-fishjam-red-60);
+
+  /* Platform tags. */
+  --fj-tag-web-bg: var(--colors-fishjam-blue-30);
+  --fj-tag-mobile-bg: var(--colors-fishjam-orange-30);
+  --fj-tag-fg: var(--colors-fishjam-almost-black);
+
+  /* Layout. */
+  --fj-navbar-row: 3.75rem;
+  --fj-navbar-tabs: 2.75rem;
+  --doc-sidebar-width: 17.5rem;
+}
+
+/* Dark. The semantic tokens flip by themselves; the --fj-* roles that read
+   raw palette colours need their own dark values. The design system's dark
+   values are still a draft, so everything dark lives here or in the tokens. */
+[data-theme="dark"] {
+  --fj-chrome-bg: var(--colors-fishjam-grey-100);
+  --fj-chrome-border: color-mix(in srgb, var(--colors-white) 9%, transparent);
+  --fj-chrome-hover-bg: color-mix(in srgb, var(--colors-white) 8%, transparent);
+  --fj-hover-bg: color-mix(in srgb, var(--colors-white) 6%, transparent);
+  --fj-selected-bg: color-mix(
+    in srgb,
+    var(--colors-fishjam-blue-40) 16%,
+    transparent
+  );
+  --fj-selected-fg: var(--colors-fishjam-blue-30);
+  --fj-selected-marker: var(--colors-fishjam-blue-40);
+  --fj-link-hover: var(--colors-fishjam-blue-30);
+  --fj-code-inline-bg: var(--colors-fishjam-grey-100);
+  --fj-code-inline-border: var(--colors-fishjam-grey-80);
+  --fj-code-inline-fg: var(--colors-fishjam-grey-10);
+  --fj-card-bg: color-mix(in srgb, var(--colors-white) 3%, transparent);
+  --fj-card-border: var(--colors-fishjam-grey-80);
+  --fj-card-hover-border: var(--colors-fishjam-grey-60);
+  --fj-tile-bg: color-mix(
+    in srgb,
+    var(--colors-fishjam-blue-40) 18%,
+    transparent
+  );
+  --fj-tile-fg: var(--colors-fishjam-blue-30);
+  --fj-panel-bg: var(--colors-fishjam-grey-100);
+
+  --fj-note-bg: color-mix(in srgb, var(--colors-white) 5%, transparent);
+  --fj-note-accent: var(--colors-fishjam-grey-40);
+  --fj-info-bg: color-mix(
+    in srgb,
+    var(--colors-fishjam-blue-40) 12%,
+    transparent
+  );
+  --fj-info-accent: var(--colors-fishjam-blue-30);
+  --fj-tip-bg: color-mix(
+    in srgb,
+    var(--colors-fishjam-yellow-60) 10%,
+    transparent
+  );
+  --fj-tip-accent: var(--colors-fishjam-yellow-30);
+  --fj-warning-bg: color-mix(
+    in srgb,
+    var(--colors-fishjam-orange-60) 12%,
+    transparent
+  );
+  --fj-warning-accent: var(--colors-fishjam-orange-30);
+  --fj-danger-bg: color-mix(
+    in srgb,
+    var(--colors-fishjam-orange-60) 16%,
+    transparent
+  );
+  --fj-danger-accent: var(--colors-fishjam-orange-60);
+
+  --ifm-table-head-background: var(--colors-fishjam-grey-100);
+}

@@ -1,246 +1,43 @@
-/**
- * Any CSS included here will be global. The classic template
- * bundles Infima by default. Infima is a CSS framework designed to
- * work well for content-centric websites.
- */
+/* The docs' stylesheet: the Fishjam design system (@fishjam-cloud/design-system
+ * on npm), then the docs' own layers on top of Docusaurus.
+ *
+ * Imports only, in cascade order. Docusaurus puts Infima and its theme in
+ * cascade layers (future.v4), so everything here wins over them. */
 
-/* The Fishjam design system (@fishjam-cloud/design-system on npm): DM Sans,
-   bundled into the site instead of loaded from Google Fonts, and the tokens
-   (--colors-*, --fonts-*), with their dark values under [data-theme="dark"]. */
+/* DM Sans, the tokens (--colors-*, --fonts-*, ..., with their dark values
+   under [data-theme="dark"]) and the fjx-* primitives. */
 @import "@fishjam-cloud/design-system/fonts.css";
 @import "@fishjam-cloud/design-system/tokens.css";
+@import "@fishjam-cloud/design-system/primitives.css";
 
-/* You can override the default Infima variables here. */
+/* Infima's variables read the tokens; the docs' own roles. */
+@import "./bridge.css";
 
-/* The Infima variables read the design system's tokens. The link colour stands
-   for Infima's primary in all its shades; the tokens carry their own dark
-   values under [data-theme="dark"]. */
-:root {
-  --ifm-font-family-base: var(--fonts-body);
-  --ifm-color-primary: var(--colors-text-link);
-  --ifm-color-primary-dark: var(--colors-text-link);
-  --ifm-color-primary-darker: var(--colors-text-link);
-  --ifm-color-primary-darkest: var(--colors-text-link);
-  --ifm-color-primary-light: var(--colors-text-link);
-  --ifm-color-primary-lighter: var(--colors-text-link);
-  --ifm-color-primary-lightest: var(--colors-text-link);
-  --ifm-code-font-size: 95%;
-  --docusaurus-highlighted-code-line-bg: var(--colors-alpha-white-55);
-}
+/* Text, headings, links, lists, tables. */
+@import "./base.css";
 
-[data-theme="dark"] {
-  --docusaurus-highlighted-code-line-bg: var(--colors-alpha-ink-40);
-}
+/* Navbar, sidebar, mobile menu, footer. */
+@import "./shell.css";
+@import "./navtabs.css";
 
-html[data-theme="light"] body {
-  color: var(--colors-text-body);
-}
+/* Doc page: section path, table of contents, prev/next. */
+@import "./doc.css";
 
-/* The link colour is close to the text's, so a link inside the text is also
-   underlined and what is current takes a second cue next to the colour.
-   Docusaurus gives a link written in Markdown an empty class attribute. */
-.markdown a:is(:not([class]), [class=""]) {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
+/* Callouts, tabs, cards, diagrams. */
+@import "./content.css";
 
-.navbar__link--active {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.4em;
-}
+/* Code blocks. */
+@import "./code.css";
 
-.table-of-contents__link--active {
-  font-weight: var(--ifm-font-weight-semibold);
-}
+/* The docs' home page and the 404 page. */
+@import "./landing.css";
 
-html[data-theme="light"] footer.footer {
-  background-color: var(--colors-fishjam-yellow-20);
-}
+/* The SDK reference pages written by TypeDoc. */
+@import "./api.css";
 
-footer.footer {
-  padding: 48px 24px 32px;
-}
+/* Classes used in the content of older versions. */
+@import "./legacy.css";
 
-footer.footer .container {
-  max-width: 1000px;
-}
-
-footer.footer .footer__links {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr;
-  align-items: start;
-  gap: 40px;
-  margin: 0 0 40px;
-}
-
-footer.footer .footer__col {
-  padding: 0;
-  max-width: none;
-}
-
-footer.footer .footer__title {
-  font-size: 0.95rem;
-  line-height: 1.5;
-  margin-bottom: 16px;
-}
-
-footer.footer .footer__items {
-  margin: 0;
-}
-
-footer.footer .footer__item {
-  margin: 0 0 10px;
-}
-
-/* Infima sets line-height 2 on link items while a paragraph resolves to ~1.5,
-   so the extra half-leading pushed the link columns below the brand text.
-   One shared line-height puts every column's first row on the same baseline. */
-footer.footer .footer__link-item,
-footer.footer .footer__brand-text {
-  font-size: 0.9rem;
-  line-height: 1.5;
-}
-
-footer.footer .footer__link-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-footer.footer .footer__brand-text {
-  margin: 0;
-  color: var(--ifm-color-emphasis-700);
-  max-width: 280px;
-}
-
-footer.footer .footer__link-item svg {
-  width: 12px;
-  height: 12px;
-  opacity: 0.7;
-}
-
-footer.footer .footer__bottom {
-  border-top: 1px solid var(--ifm-color-emphasis-500);
-  padding-top: 24px;
-  font-size: 0.85rem;
-}
-
-@media (max-width: 996px) {
-  footer.footer .footer__links {
-    grid-template-columns: 1fr 1fr;
-    gap: 32px;
-  }
-}
-
-@media (max-width: 640px) {
-  footer.footer .footer__links {
-    grid-template-columns: 1fr;
-    gap: 32px;
-  }
-}
-
-html[data-theme="light"] nav.navbar--fixed-top {
-  background-color: var(--colors-fishjam-yellow-20);
-}
-
-html[data-theme="light"] header.heroBanner_src-pages-index-module {
-  background-color: var(--colors-fishjam-blue-30);
-  color: var(--colors-text-body);
-}
-
-.navbar__search input {
-  border-radius: var(--ifm-global-radius);
-  background-color: var(--colors-bg-surface);
-}
-
-.smalltabs {
-  font-size: 0.8rem;
-}
-
-/* Platform badges for documentation */
-.badge {
-  display: inline-block;
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-left: 0.5rem;
-  vertical-align: middle;
-}
-
-.scalar-api-reference .badge {
-  text-transform: unset;
-}
-
-/* Tints of the palette with ink text, as the design system's tags. The tints
-   stay light in the dark theme, so the text on them stays ink. */
-.badge--web {
-  background-color: var(--colors-fishjam-blue-30);
-  color: var(--colors-fishjam-almost-black);
-}
-
-.badge--mobile {
-  background-color: var(--colors-fishjam-orange-30);
-  color: var(--colors-fishjam-almost-black);
-}
-
-/* Badge in headings */
-h1 .badge,
-h2 .badge,
-h3 .badge {
-  font-size: 0.65em;
-  vertical-align: middle;
-  margin-left: 0.75rem;
-}
-
-/* Ask AI sidepanel — fix white color that Docusaurus overrides to transparent */
-.DocSearch-Sidepanel-Container {
-  --docsearch-sidepanel-primary: var(--ifm-color-primary);
-  --docsearch-sidepanel-primary-dark: var(--ifm-color-primary-dark);
-  --docsearch-sidepanel-primary-disabled: var(--ifm-color-primary-lightest);
-  --docsearch-sidepanel-white: var(--colors-white);
-}
-
-/* Floating trigger button — keep site branding
-extra spacing keeps it from overlapping with cookies button */
-.DocSearch-SidepanelButton.floating {
-  color: var(--colors-text-inverse);
-  background: var(--colors-interactive-primary);
-  right: 5rem;
-}
-
-@media screen and (min-width: 769px) {
-  .DocSearch-SidepanelButton.floating {
-    right: 4.5rem;
-  }
-}
-
-@import url("./_shiki.css");
-
-/* Align the Scalar API reference typography with the rest of the docs. */
-:root {
-  --scalar-font-size-1: var(--ifm-h3-font-size);
-  --scalar-font-size-2: var(--ifm-h4-font-size);
-  --scalar-font-size-3: 0.9375rem;
-  --scalar-font-size-4: 0.9rem;
-  --scalar-font-size-5: 0.85rem;
-  --scalar-font-size-6: 0.8rem;
-  --scalar-font-size-7: 0.75rem;
-
-  --scalar-paragraph: 0.9375rem;
-  --scalar-small: 0.9rem;
-  --scalar-mini: 0.75rem;
-
-  --scalar-heading-1: var(--ifm-h1-font-size);
-  --scalar-heading-2: var(--ifm-h2-font-size);
-  --scalar-heading-3: var(--ifm-h3-font-size);
-  --scalar-heading-4: var(--ifm-h4-font-size);
-  --scalar-heading-5: var(--ifm-h5-font-size);
-  --scalar-heading-6: var(--ifm-h6-font-size);
-
-  --scalar-font: var(--ifm-font-family-base);
-  --scalar-font-code: var(--ifm-font-family-monospace);
-}
+/* Third-party widgets. */
+@import "./docsearch.css";
+@import "./scalar.css";

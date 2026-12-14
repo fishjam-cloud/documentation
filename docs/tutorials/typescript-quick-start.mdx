@@ -1,7 +1,9 @@
 ---
 type: tutorial
-sidebar_position: 1.5
+sidebar_position: 2
 description: Short guide to joining a Fishjam room from plain TypeScript with the framework-agnostic ts-client, without React.
+sidebar_custom_props:
+  group: "Quick starts"
 ---
 
 # TypeScript Quick Start
@@ -24,6 +26,8 @@ A single web page that joins a room, publishes your camera and microphone, and s
 
 - A TypeScript web project with a bundler, for example `npm create vite@latest my-app -- --template vanilla-ts`
 - Access to [Fishjam Dashboard](https://fishjam.io/app)
+
+<Steps>
 
 ## Step 1: Install and set up
 
@@ -150,6 +154,8 @@ const client = new FishjamClient();
 // ---cut---
 client.disconnect();
 ```
+
+</Steps>
 
 ## Complete example
 

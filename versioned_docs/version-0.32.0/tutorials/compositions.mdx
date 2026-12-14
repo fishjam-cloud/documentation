@@ -1,8 +1,10 @@
 ---
 type: tutorial
 title: Compositions
-sidebar_position: 3.5
+sidebar_position: 5
 description: Create your first composition end to end, overlaying one video on another and watching the composed result in your browser.
+sidebar_custom_props:
+  group: "Features"
 ---
 
 import Tabs from "@theme/Tabs";
@@ -59,7 +61,7 @@ export TOKEN="<YOUR_MANAGEMENT_TOKEN>"
 By default a composition auto-starts, and cleans itself up after five minutes in which none of its inputs carry any media.
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 const managementToken = "";
@@ -114,7 +116,7 @@ export COMPOSITION="abc123"
 Register two `mp4` inputs, looping so they never run dry. The composition downloads them itself, so there is nothing to publish:
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import {
@@ -224,7 +226,7 @@ The output connects to `endpoint_url` while it is being registered, so the endpo
 :::
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import {
@@ -387,7 +389,7 @@ You should see the race running.
 A scene is not fixed once the output is registered. Leave the player watching and swap the corner overlay for a side-by-side grid:
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import {
@@ -480,7 +482,7 @@ An update has to carry the same sides the output was registered with. This outpu
 Delete the composition and the livestream when you are done. The Sandbox API only creates, so removing the livestream goes through the Server API with your Management Token:
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import {

@@ -1,158 +1,102 @@
 ---
 sidebar_position: 0
+title: Welcome to Fishjam
+description: Learn how to create live video and audio streaming applications with Fishjam, the all-in-one multimedia streaming toolkit.
+hide_title: true
+hide_table_of_contents: true
+landing: true
 ---
 
-import QuickNavigation from "@site/src/components/QuickNavigation";
 import SkillCallout from "@site/src/components/SkillCallout";
-import { items } from "@site/src/content/cardItems";
-import { useVersionedLink } from "@site/src/hooks/useVersionedLink";
+import { Hero, HeroAction, HeroActions } from "@site/src/components/Landing";
+
+<Hero>
 
 # Welcome to Fishjam
 
-<p style={{ fontSize: "1.1rem" }}>
-Welcome to the Fishjam documentation!
-
 Learn how to create live video and audio streaming applications with Fishjam, the all-in-one multimedia streaming toolkit.
-To get started, check out one of our guides or browse the examples below:
 
-</p>
+<HeroActions>
+  <HeroAction href="#start-building" primary>
+    Choose a quick start
+  </HeroAction>
+  <HeroAction href="explanation/what-is-fishjam">What is Fishjam?</HeroAction>
+</HeroActions>
 
-<QuickNavigation items={items} />
+</Hero>
+
+## Start building
+
+Pick your platform and have video streaming between two devices in minutes.
+
+<Cards cols={4}>
+  <Card title="React" icon="browser" href="tutorials/react-quick-start">
+    A video call web app with the React SDK.
+  </Card>
+  <Card
+    title="React Native"
+    icon="phone"
+    href="tutorials/react-native-quick-start"
+  >
+    A video call app for iOS and Android.
+  </Card>
+  <Card
+    title="TypeScript"
+    icon="terminal"
+    href="tutorials/typescript-quick-start"
+  >
+    Join a room from plain TypeScript, without React.
+  </Card>
+  <Card title="Backend" icon="server" href="tutorials/backend-quick-start">
+    Create rooms and peers from your server.
+  </Card>
+</Cards>
+
+## What you can build
+
+<Cards cols={3}>
+  <Card title="Video calls" icon="video" href="explanation/rooms">
+    Rooms where everyone sees and hears each other.
+  </Card>
+  <Card title="Livestreaming" icon="broadcast" href="tutorials/livestreaming">
+    One streamer, any number of viewers.
+  </Card>
+  <Card title="Compositions" icon="layers" href="tutorials/compositions">
+    Combine several videos into one stream.
+  </Card>
+  <Card title="Recordings" icon="record" href="explanation/recordings">
+    Keep what happens in a room for later.
+  </Card>
+  <Card title="AI agents" icon="bot" href="tutorials/agents">
+    Agents that listen and talk in a room.
+  </Card>
+  <Card
+    title="Camera effects"
+    icon="sparkles"
+    href="explanation/camera-effects"
+  >
+    Blur the background or draw your own effects.
+  </Card>
+</Cards>
 
 <SkillCallout />
 
-## Tutorials
+## Explore the docs
 
-<div
-  style={{
-    display: "flex",
-    justifyContent: "space-between",
-    marginBottom: "2rem",
-  }}
->
-  <div style={{ flex: 1}}>
-    <p>
-      Learning-oriented lessons that take you through a series of steps to
-      complete a project. Most useful when you want to get started with Fishjam.
-    </p>
+<Cards cols={4}>
+  <Card title="Tutorials" icon="tutorials" href="tutorials">
+    Learning-oriented lessons that take you through a series of steps to
+    complete a project.
+  </Card>
+  <Card title="Guides" icon="guides" href="how-to">
+    Practical step-by-step guides to help you achieve a specific goal.
+  </Card>
+  <Card title="Concepts" icon="concepts" href="explanation">
+    Big-picture explanations of higher-level Fishjam concepts.
+  </Card>
+  <Card title="API reference" icon="api" href="api">
+    Technical descriptions of the SDKs and REST APIs.
+  </Card>
+</Cards>
 
-  </div>
-    <div style={{ flex: 1, display: "flex", justifyContent: "flex-end" }}>
-      <ul style={{ listStyle: "none", textAlign: "right" }}>
-      <li>[React Native Quick Start](./tutorials/react-native-quick-start.mdx)</li>
-      <li>[React Quick Start](./tutorials/react-quick-start.mdx)</li>
-      <li>[Backend Quick Start](./tutorials/backend-quick-start.mdx)</li>
-      <li><a href={useVersionedLink("tutorials")} style={{ fontSize: "1.1rem", fontWeight: "bold" }}>See all →</a></li>
-    </ul>
-
-  </div>
-</div>
-
-## How-to Guides
-
-<div
-  style={{
-    display: "flex",
-    justifyContent: "space-between",
-    marginBottom: "2rem",
-  }}
->
-  <div style={{ flex: 1}}>
-    <p>
-      Practical step-by-step guides to help you achieve a specific goal. Most
-      useful when you're trying to get something done.
-    </p>
-
-  </div>
-    <div style={{ flex: 1, display: "flex", justifyContent: "flex-end" }}>
-      <ul style={{ listStyle: "none", textAlign: "right" }}>
-      <li>[React & React Native Installation](./how-to/client/installation.mdx)</li>
-      <li>[Backend Production Deployment](./how-to/backend/production-deployment.mdx)</li>
-      <li><a href={useVersionedLink("how-to")} style={{ fontSize: "1.1rem", fontWeight: "bold" }}>See all →</a></li>
-    </ul>
-
-  </div>
-</div>
-
-## Explanation
-
-<div
-  style={{
-    display: "flex",
-    justifyContent: "space-between",
-    marginBottom: "2rem",
-  }}
->
-  <div style={{ flex: 1}}>
-    <p>
-      Big-picture explanations of higher-level Fishjam concepts. Most useful for
-      building understanding of a particular topic.
-    </p>
-
-  </div>
-    <div style={{ flex: 1, display: "flex", justifyContent: "flex-end" }}>
-      <ul style={{ listStyle: "none", textAlign: "right" }}>
-      <li>[What is Fishjam?](./explanation/what-is-fishjam.mdx)</li>
-      <li>[Architecture Overview](./explanation/architecture.mdx)</li>
-      <li>[Sandbox API](./explanation/sandbox-api-concept.mdx)</li>
-      <li><a href={useVersionedLink("explanation")} style={{ fontSize: "1.1rem", fontWeight: "bold" }}>See all →</a></li>
-    </ul>
-
-  </div>
-</div>
-
-## Examples
-
-<div
-  style={{
-    display: "flex",
-    justifyContent: "space-between",
-    marginBottom: "2rem",
-  }}
->
-  <div style={{ flex: 1}}>
-    <p>
-      Ready-to-run example applications for web and mobile. Most useful when
-      you want to see Fishjam in action or use a project as a starting point.
-    </p>
-
-  </div>
-    <div style={{ flex: 1, display: "flex", justifyContent: "flex-end" }}>
-      <ul style={{ listStyle: "none", textAlign: "right" }}>
-      <li>[React Examples](./examples/react.mdx)</li>
-      <li>[React Native Examples](./examples/react-native.mdx)</li>
-    </ul>
-
-  </div>
-</div>
-
-## API Reference
-
-<div
-  style={{
-    display: "flex",
-    justifyContent: "space-between",
-    marginBottom: "2rem",
-  }}
->
-  <div style={{ flex: 1}}>
-    <p>
-      Nitty-gritty technical descriptions of how Fishjam works. Most useful when
-      you need detailed information about Fishjam's APIs.
-    </p>
-
-  </div>
-    <div style={{ flex: 1, display: "flex", justifyContent: "flex-end" }}>
-      <ul style={{ listStyle: "none", textAlign: "right" }}>
-      <li>[React Native SDK API](./api/mobile/index.md)</li>
-      <li>[React SDK API](./api/web/index.md)</li>
-      <li>[Server SDK API](./api/server/index.md)</li>
-      <li><a href={useVersionedLink("api")} style={{ fontSize: "1.1rem", fontWeight: "bold" }}>See all →</a></li>
-    </ul>
-
-  </div>
-</div>
-
----
-
-**Looking for live examples?** Check out our [Fishjam Chat demo](https://room.fishjam.io/) →
+**Looking for live examples?** Try the [Fishjam Chat demo](https://room.fishjam.io/), or start from the [React](./examples/react.mdx) and [React Native](./examples/react-native.mdx) example apps.

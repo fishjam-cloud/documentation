@@ -99,7 +99,7 @@ A templated output is registered with `registerTemplateOutput` in a **single req
 `endpoint_url` is wherever the composed stream should go. The quickest destination to watch is a Fishjam livestream, exactly as in [the tutorial](./../../tutorials/compositions#step-3-create-a-livestream-to-publish-to): create one, take its streamer token, and publish to `https://fishjam.io/api/v1/live/api/whip`.
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import {
@@ -196,7 +196,7 @@ curl -X POST "https://rtc.fishjam.io/api/composition/$COMPOSITION/output/main/te
 Unregister the output first, then deploy again:
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import {
@@ -240,7 +240,7 @@ Rebuild with `npm run build` and repeat the deploy request. The inputs stay regi
 Deleting the composition removes its inputs and outputs with it, so a finished experiment takes two calls:
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
 ```ts
 import {
