@@ -148,6 +148,15 @@ const redirectGroups: RedirectGroup[] = [
       },
     ],
   },
+  {
+    since: "0.29.0",
+    description:
+      "Legacy paths still linked from SDK error messages and package READMEs",
+    rules: [
+      { from: "/audio-calls", to: "/how-to/backend/audio-only-calls" },
+      { from: "/react/installation", to: "/how-to/client/installation" },
+    ],
+  },
 ];
 
 function compareVersions(a: string, b: string): number {
