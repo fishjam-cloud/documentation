@@ -9,7 +9,7 @@ import DocCardList from "@theme/DocCardList";
 
 Camera effects change the camera video before it leaves the device: blur the background, replace it with an image, or draw your own shaders into every frame. You can also read camera frames without changing the video, for example to run on-device ML.
 
-All of this works on the camera Fishjam already manages. You keep using [`useCamera`](../../../api/mobile/functions/useCamera) to start, stop and switch the camera, and set the effect with `setCameraTrackMiddleware`. Other peers receive the result as your regular `cameraTrack`, so nothing changes on the receiving side.
+All of this works on the camera Fishjam already manages. You keep using [`useCamera`](../../../api/mobile/functions/useCamera.md) to start, stop and switch the camera, and set the effect with `setCameraTrackMiddleware`. Other peers receive the result as your regular `cameraTrack`, so nothing changes on the receiving side.
 
 ```tsx
 import type { TrackMiddleware } from "@fishjam-cloud/react-native-client";
