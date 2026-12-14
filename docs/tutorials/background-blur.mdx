@@ -31,8 +31,8 @@ The Quick Start video call app with a **Blur on / Blur off** button. When blur i
 
 ## Prerequisites
 
-- The finished app from the [React Native Quick Start](./react-native-quick-start), on Expo SDK 57 (React Native 0.86) with the New Architecture enabled
-- `@fishjam-cloud/react-native-client` **0.30.2** or newer, `@fishjam-cloud/video-effects` **0.1.5** or newer and `react-native-webgpu` **0.10.1** or newer
+- The finished app from the [React Native Quick Start](./react-native-quick-start), on Expo SDK 57 (React Native 0.86) with the New Architecture enabled. Expo SDK 58 (React Native 0.88) is not supported yet.
+- `@fishjam-cloud/react-native-client` **0.30.2** or newer, `@fishjam-cloud/video-effects` **0.1.5** or newer and `react-native-webgpu` **0.10.1** to **0.11.x**
 - A physical device (iOS 16.4+ or Android 8.0+), or the iOS Simulator with a virtual camera from [SimCam](../how-to/client/ios-simulator-camera.mdx)
 - A second device or simulator to join the room and see the result
 
@@ -41,15 +41,23 @@ The Quick Start video call app with a **Blur on / Blur off** button. When blur i
 ### Install the packages
 
 ```bash npm2yarn
-npm install @fishjam-cloud/video-effects @fishjam-cloud/react-native-worklets react-native-worklets react-native-webgpu expo-asset expo-file-system expo-build-properties
+npm install @fishjam-cloud/video-effects @fishjam-cloud/react-native-worklets react-native-worklets@~0.12.1 react-native-webgpu@0.11
 npm install --save-dev unplugin-typegpu @babel/plugin-transform-class-static-block
 ```
 
+Then add the Expo modules with `npx expo install`, which picks the versions that match your Expo SDK:
+
+```bash
+npx expo install expo-asset expo-file-system expo-build-properties
+```
+
 - `@fishjam-cloud/video-effects` contains the blur effect and the model that finds you in the picture.
-- `@fishjam-cloud/react-native-worklets` and `react-native-worklets` run the effect on every camera frame, off the JS thread.
-- `react-native-webgpu` gives the effect a GPU to draw with.
+- `@fishjam-cloud/react-native-worklets` and `react-native-worklets` run the effect on every camera frame, off the JS thread. They must share a minor version, so `react-native-worklets` is pinned to 0.12.
+- `react-native-webgpu` gives the effect a GPU to draw with. Version 0.12 and newer don't work with `@fishjam-cloud/video-effects` 0.1.5, so it is pinned to 0.11.
 - `expo-asset` and `expo-file-system` load the model file that ships inside `@fishjam-cloud/video-effects`.
 - `expo-build-properties` raises the Android minimum SDK version.
+
+Expo SDK 57 recommends `react-native-worklets` 0.10, but the effect needs 0.12. If your app uses `react-native-reanimated`, upgrade it to 4.6, the release that works with `react-native-worklets` 0.12, and don't let `npx expo install --fix` downgrade the two packages.
 
 ### Update the Babel config
 
@@ -130,6 +138,8 @@ npx expo run:ios # or run:android
 
   </TabItem>
   <TabItem value="rn" label="Bare workflow">
+
+Config plugins don't run in a bare app, so set the minimum versions yourself: `platform :ios, '16.4'` in `ios/Podfile` and `minSdkVersion = 26` in `android/build.gradle`. Then install the pods:
 
 ```bash
 cd ios && pod install

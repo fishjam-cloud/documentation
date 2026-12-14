@@ -24,7 +24,7 @@ If you only need background blur or a background image, use the [ready-made back
 
 ## Prerequisites
 
-- The packages (`@fishjam-cloud/video-effects` 0.1.5 or newer, `react-native-webgpu` 0.10.1 or newer) and the Babel and minimum OS configuration from [Background effects](./background-effects.mdx#install). The segmentation model and the Metro and `expo-asset` setup are not needed.
+- The packages (`@fishjam-cloud/video-effects` 0.1.5 or newer, `react-native-webgpu` 0.10.1 to 0.11.x) and the Babel and minimum OS configuration from [Background effects](./background-effects.mdx#install). The segmentation model and the Metro and `expo-asset` setup are not needed.
 - `typegpu` in your app, if you write your shaders in TypeGPU as below
 
 ```bash npm2yarn
@@ -213,7 +213,7 @@ The rest of this guide builds a worked example that renders the camera in graysc
 
 ## Browser support
 
-WebGPU is available in modern Chromium browsers, Safari 26+, and Firefox 141+. It requires a secure context (HTTPS or `localhost`). Always feature-detect with `navigator.gpu` and fall back to a WebGL/canvas path where it matters.
+WebGPU support still depends on the browser, the operating system and the GPU; check [Can I use](https://caniuse.com/webgpu) for the current state. It requires a secure context (HTTPS or `localhost`). Always feature-detect with `navigator.gpu` and fall back to a WebGL/canvas path where it matters.
 
 ## Example: the camera in grayscale
 
@@ -458,6 +458,6 @@ Pipelines written against plain 2D textures can copy the video in with [`queue.c
 - [Background effects](./background-effects.mdx): ready-made background blur and background image
 - [Process camera frames in a worklet](./frame-processing.mdx): read camera frames without changing the video
 - [Custom sources on the web](../custom-sources/web.mdx): other ways to obtain a `MediaStream` on the web
-- [WebGPU effects with VisionCamera](../../../integrations/vision-camera/webgpu-effects.mdx): the same toolkit on a VisionCamera feed
+- [WebGPU effects with VisionCamera](../../../integrations/vision-camera/webgpu-effects.mdx): the same approach on a VisionCamera feed, with the toolkit from `@fishjam-cloud/react-native-vision-camera-source/webgpu`
 - [How camera effects work](../../../explanation/camera-effects.mdx)
 - API reference: [`createCameraFrameProcessorSession`](../../../api/video-effects/fishjam-react-native/functions/createCameraFrameProcessorSession.md), [`createCameraShaderBindings`](../../../api/video-effects/fishjam-react-native/functions/createCameraShaderBindings.md), [Video Effects package](../../../api/video-effects/index.md)

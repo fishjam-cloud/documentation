@@ -30,7 +30,7 @@ Every custom source follows the same contract: you register a `MediaStream` unde
 
 :::info[Platform support]
 
-On the web you can publish both video and audio from any `MediaStream`. In React Native, custom video comes from the [low-level frame API](./low-level-frame-api.mdx) or the [VisionCamera integration](../../../integrations/vision-camera/vision-camera-source.mdx), and custom audio from the [`useCustomAudioSource`](./react-native.mdx#publish-custom-audio) hook, which publishes PCM samples your app pushes.
+On the web you can publish both video and audio from any `MediaStream`. In React Native, any `MediaStream` you hold can be published too; custom video typically comes from the [low-level frame API](./low-level-frame-api.mdx) or the [VisionCamera integration](../../../integrations/vision-camera/vision-camera-source.mdx), and custom audio from the [`useCustomAudioSource`](./react-native.mdx#publish-custom-audio) hook, which publishes PCM samples your app pushes.
 
 :::
 

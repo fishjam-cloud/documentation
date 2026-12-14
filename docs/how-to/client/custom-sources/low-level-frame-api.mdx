@@ -32,8 +32,10 @@ Each hook manages the track's asynchronous lifecycle: creation, the published `s
 - The New Architecture; custom video tracks require it and reject with a clear error on the old architecture
 
 ```bash npm2yarn
-npm install @fishjam-cloud/react-native-custom-video-source
+npm install @fishjam-cloud/react-native-custom-video-source @fishjam-cloud/react-native-webrtc
 ```
+
+The examples import from `@fishjam-cloud/react-native-webrtc`, so add it as a direct dependency, at the same version as `@fishjam-cloud/react-native-client`.
 
 ## Publish the managed stream
 
@@ -154,7 +156,7 @@ If you render with WebGPU, prefer the `/webgpu` toolkit of this package, or [`cr
 ## Lifecycle and errors
 
 - `track`, `stream` and `bufferDescriptors` are `null` until asynchronous creation finishes; failures surface in the hook's `error` field rather than throwing.
-- Set `enabled: false` to tear everything down; the hooks stop the tracks (and dispose the pool) in the correct order on unmount too.
+- Pass `false` as the first argument (`enabled`) to tear everything down; the hooks stop the tracks (and dispose the pool) in the correct order on unmount too.
 - Changing the pooled dimensions reallocates the pool, so release any GPU objects you imported when `bufferDescriptors` changes.
 
 ## Raw track primitives

@@ -25,16 +25,22 @@ The [background blur tutorial](../../../tutorials/background-blur.mdx) builds th
 
 - `@fishjam-cloud/react-native-client` **0.30.2** or newer, with your app wrapped in `FishjamProvider` (see [Installation](../installation.mdx))
 - `@fishjam-cloud/video-effects` **0.1.5** or newer
-- `react-native-webgpu` **0.10.1** or newer. Older versions leak one camera frame of graphics memory per frame on Android until the JavaScript garbage collector runs.
-- React Native 0.86 (Expo SDK 57) with the New Architecture enabled
+- `react-native-webgpu` **0.10.1** to **0.11.x**. Older versions leak one camera frame of graphics memory per frame on Android until the JavaScript garbage collector runs. Version 0.12 and newer reject the `rnwebgpu/native-texture` GPU feature that `@fishjam-cloud/video-effects` 0.1.5 requests, so the effects can't get a GPU device.
+- React Native 0.86 (Expo SDK 57) with the New Architecture enabled. Expo SDK 58 (React Native 0.88) is not supported yet, because `@fishjam-cloud/react-native-worklets` is built for React Native 0.86.
 - iOS 16.4 or newer, or Android 8.0 (API 26) or newer
 - A physical device, or the iOS Simulator with a virtual camera from [SimCam](../ios-simulator-camera.mdx)
 
 ## Install
 
 ```bash npm2yarn
-npm install @fishjam-cloud/video-effects @fishjam-cloud/react-native-worklets react-native-worklets react-native-webgpu expo-asset expo-file-system expo-build-properties
+npm install @fishjam-cloud/video-effects @fishjam-cloud/react-native-worklets react-native-worklets@~0.12.1 react-native-webgpu@0.11
 npm install --save-dev unplugin-typegpu @babel/plugin-transform-class-static-block
+```
+
+Install the Expo modules with `npx expo install`, so you get the versions that match your Expo SDK:
+
+```bash
+npx expo install expo-asset expo-file-system expo-build-properties
 ```
 
 What each package does:
@@ -44,6 +50,8 @@ What each package does:
 - `react-native-webgpu`: the GPU the effects render with
 - `expo-asset` and `expo-file-system`: load the bundled segmentation model
 - `expo-build-properties`: raises the Android minimum SDK version
+
+Expo SDK 57 recommends `react-native-worklets` 0.10, but the effects need 0.12. If your app uses `react-native-reanimated`, upgrade it to 4.6, the release that works with `react-native-worklets` 0.12, and don't let `npx expo install --fix` downgrade the two packages.
 
 ### Configure Babel
 
@@ -348,7 +356,9 @@ export function CallControls() {
 }
 ```
 
-While the effect loads, the hook publishes the plain camera. `useBackgroundImage` is the matching hook for image backgrounds.
+While the effect loads, the hook publishes the plain camera. `status` is `"idle"` while no effect is set, then `"loading"`, `"ready"`, `"unsupported"` when the device can't provide a camera-capable GPU, or `"error"`. `useBackgroundImage` is the matching hook for image backgrounds.
+
+Unlike a middleware from `createCameraEffectMiddleware`, the hooks pick up option changes while the effect is on: pass a new `radius` to `useBackgroundBlur` and the published video follows. You don't need to switch the effect off and on.
 
 :::warning[One camera middleware at a time]
 The camera has a single middleware slot. `useFishjamCameraEffect` and `setCameraTrackMiddleware` write to the same slot, so don't mix them, or they replace each other's effect.

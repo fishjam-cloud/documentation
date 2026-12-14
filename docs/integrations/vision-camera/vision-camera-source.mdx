@@ -19,15 +19,15 @@ Use this package when you need VisionCamera capabilities alongside a Fishjam cal
 
 ## Prerequisites
 
-- `react-native-vision-camera` **v5** and `react-native-vision-camera-worklets`
-- [`react-native-worklets`](https://docs.swmansion.com/react-native-worklets/) with its Babel plugin configured (required by VisionCamera's frame outputs)
+- `react-native-vision-camera` **v5** and `react-native-vision-camera-worklets`, with VisionCamera's own dependencies `react-native-nitro-modules` and `react-native-nitro-image`
+- [`react-native-worklets`](https://docs.swmansion.com/react-native-worklets/) with its Babel plugin configured (required by VisionCamera's frame outputs). The install command below pins 0.13, the version Expo SDK 58 ships, which supports React Native 0.86 to 0.88. If your app uses `react-native-reanimated`, use its 4.7 release, which works with `react-native-worklets` 0.13.
 - `@fishjam-cloud/react-native-client` with your app wrapped in `FishjamProvider` (see [Installation](../../how-to/client/installation.mdx))
 - The New Architecture; custom video tracks require it
 
 ## Install
 
 ```bash npm2yarn
-npm install @fishjam-cloud/react-native-vision-camera-source react-native-vision-camera react-native-vision-camera-worklets react-native-worklets
+npm install @fishjam-cloud/react-native-vision-camera-source react-native-vision-camera react-native-vision-camera-worklets react-native-nitro-modules react-native-nitro-image react-native-worklets@0.13
 ```
 
 Add the worklets Babel plugin as the last entry in your Babel plugins, then restart Metro with a cleared cache:
@@ -130,7 +130,7 @@ Keep the identity of `onFrame` stable (`useCallback` or module scope). A new fun
 | `onFrameDropped`           | —            | Worklet called with the reason whenever a frame is skipped (for example when the pipeline is busy). |
 | `frameIntervalNanoseconds` | `33_333_333` | Fallback frame spacing used when a frame arrives without a usable native timestamp.                 |
 
-The options also accept VisionCamera's `FrameOutputOptions`. The hook forces `pixelFormat: 'native'` (the copy-free path) and defaults `dropFramesWhileBusy` to `true`.
+The options also accept VisionCamera's `FrameOutputOptions`. The hook defaults `pixelFormat` to `'native'` (the copy-free path) and `dropFramesWhileBusy` to `true`. Override `pixelFormat` only if a frame-processor plugin needs `'rgb'` or `'yuv'` frames.
 
 ## Next steps
 
