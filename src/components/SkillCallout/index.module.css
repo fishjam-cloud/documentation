@@ -135,8 +135,10 @@
 }
 
 @container (max-width: 46rem) {
+  /* minmax(0, …): the one-line install command scrolls in its box rather
+     than widening the band, and the page with it, on a phone. */
   .inner {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .heading {
