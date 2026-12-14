@@ -1,4 +1,5 @@
-import type { Config } from "@docusaurus/types";
+import type { Config, ParseFrontMatter } from "@docusaurus/types";
+import { parseMarkdownContentTitle } from "@docusaurus/utils";
 import type * as Preset from "@docusaurus/preset-classic";
 import type { UserThemeConfig as DocSearchThemeConfig } from "@docsearch/docusaurus-adapter";
 import { BundledLanguage, bundledLanguages } from "shiki";
@@ -22,6 +23,29 @@ import markdownPages from "./src/plugins/markdown-pages";
 import scalarPages, {
   type ScalarPageOptions,
 } from "./src/plugins/scalar-pages";
+
+/* A heading with a tag, `# Reconnect <span className="badge
+   badge--mobile">Mobile</span>`, or with escapes, `# Type Alias: Brand\<T\>`
+   (TypeDoc), would be the page's title as written: in the browser tab, link
+   previews and search results. Unless its front matter sets a title, such a
+   page gets the heading's plain text as its title. */
+const TAG = /<(\w+)\b[^>]*>[^<]*<\/\1>|<\w+\b[^>]*\/>/g;
+const ESCAPE = /\\([!-/:-@[-`{-~])/g;
+
+const parseFrontMatter: ParseFrontMatter = async (params) => {
+  const result = await params.defaultParseFrontMatter(params);
+  if (result.frontMatter.title !== undefined) return result;
+  const heading = parseMarkdownContentTitle(result.content).contentTitle;
+  const title = heading
+    ?.replace(TAG, "")
+    .replace(ESCAPE, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (heading && title && title !== heading) {
+    result.frontMatter.title = title;
+  }
+  return result;
+};
 
 function isErrorFromUncheckedDocs(options: { meta?: { __raw?: string } }) {
   if (options.meta?.__raw?.includes("loc=")) {
@@ -120,6 +144,7 @@ const config: Config = {
 
   markdown: {
     mermaid: true,
+    parseFrontMatter,
     hooks: {
       onBrokenMarkdownLinks: "log",
     },
