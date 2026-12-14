@@ -37,6 +37,10 @@ A token that your backend should pass to end clients to allow access to a specif
 
 The ID of your Fishjam instance. It is used by your backend server to add peers to rooms (and create rooms). It is also used by end client apps to join rooms.
 
+### Fishjam Dashboard
+
+The web app at [fishjam.io/app](https://fishjam.io/app) where you manage your Fishjam instance. Its **Home** page shows your Fishjam ID and management token, the **Sandbox** tab has your Sandbox API URL, and the **Webhooks** tab is where you configure webhooks.
+
 ### Sandbox API
 
-A simple testing API allowing you to test Fishjam features without requiring you to add any functionalities to your backend. It is intended for development and testing only, not for production use. You can find more details [here](/how-to/backend/sandbox-api-testing).
+A simple testing API allowing you to test Fishjam features without requiring you to add any functionalities to your backend. It is intended for development and testing only, not for production use. It is also called the **Room Manager**, which is why Sandbox API URLs end in `/room-manager`. You can find more details [here](/how-to/backend/sandbox-api-testing).

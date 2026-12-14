@@ -56,7 +56,7 @@ sequenceDiagram
 
 The sender controls which variants to publish via the `sentQualities` option in `FishjamProvider`'s `videoConfig`:
 
-- **All variants** (default): Omit `sentQualities` or pass `[Variant.VARIANT_LOW, Variant.VARIANT_MEDIUM, Variant.VARIANT_HIGH]`
+- **All variants** (default): Omit `videoConfig`, or pass `sentQualities: [Variant.VARIANT_LOW, Variant.VARIANT_MEDIUM, Variant.VARIANT_HIGH]`. If you pass a `videoConfig` without `sentQualities`, a single quality stream is sent.
 - **Subset**: Pass only the variants you need, e.g. `[Variant.VARIANT_LOW, Variant.VARIANT_HIGH]`
 - **Disabled**: Pass `false` to send a single quality stream (no simulcast)
 

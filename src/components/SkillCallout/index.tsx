@@ -4,7 +4,8 @@ import Icon from "@site/src/components/Icon";
 import { useVersionedLink } from "@site/src/hooks/useVersionedLink";
 import styles from "./index.module.css";
 
-const INSTALL_COMMAND = "npx skills add software-mansion-labs/skills";
+const INSTALL_COMMAND =
+  "npx skills add software-mansion-labs/skills --skill fishjam";
 
 export default function SkillCallout() {
   const skillHref = useVersionedLink("ai-skill");

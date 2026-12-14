@@ -13,12 +13,15 @@ Fishjam uses a token-based security model to ensure secure access control while 
 
 ## Security Architecture Overview
 
-Fishjam's security is built on a **two-tier token system**:
+Fishjam's security is built on two main types of tokens:
 
 1. **Management Tokens**: For backend-to-Fishjam server communication
 2. **Peer Tokens**: For client-to-Fishjam server communication
 
 This separation ensures that sensitive operations remain on your backend while allowing clients secure, limited access to media streaming.
+
+Livestreams and MoQ use their own client tokens, which your backend creates:
+streamer tokens are covered in the [Livestreaming tutorial](../tutorials/livestreaming#production-livestreaming-with-server-sdks), viewer tokens in [Livestreams](../explanation/livestreams#private-livestreams), and MoQ tokens in [MoQ with Fishjam](../explanation/moq-with-fishjam#access-control-moq-tokens).
 
 ## Management Tokens
 
@@ -37,7 +40,7 @@ Management tokens provide your backend server with administrative access to Fish
 Management tokens give permission to:
 
 - Create and manage rooms and peers
-- Setup [webhooks](../how-to/backend/server-setup#webhooks)
+- Listen to [server notifications](../how-to/backend/server-setup#sdk-notifier) with the SDK notifier ([webhooks](../how-to/backend/server-setup#webhooks) are configured in the Fishjam Dashboard instead)
 - Set [immutable peer metadata](../how-to/backend/server-setup#metadata)
 
 ## Peer Tokens
@@ -48,7 +51,7 @@ Peer tokens provide client applications with limited, time-bound access to join 
 
 ### Characteristics
 
-- **Short-lived**: Peer tokens expire 24h after creation.
+- **Short-lived**: Peer tokens expire 24h after creation. To keep using a peer for longer, your backend can [refresh its token](../how-to/backend/production-deployment#issue-token-expiration-handling).
 - **Scope-limited**: Peer tokens give access to one specific room as one specific peer only.
 - **Client-safe**: Peer tokens are safe to send to frontend applications.
 
@@ -93,11 +96,13 @@ res.json({
 ### Client Usage
 
 ```typescript
-import { useConnection } from "@fishjam-cloud/react-client";
-const joinRoom = {} as any;
 const peerToken = "";
 
 // ---cut---
+import { useConnection } from "@fishjam-cloud/react-client";
+
+const { joinRoom } = useConnection();
+
 // Client uses peer token to connect (safe to use in frontend)
 await joinRoom({ peerToken }); // This is safe in client code
 ```
