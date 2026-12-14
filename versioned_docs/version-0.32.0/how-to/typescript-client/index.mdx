@@ -1,0 +1,37 @@
+---
+title: "TypeScript client"
+description: Use the framework-agnostic @fishjam-cloud/ts-client, one guide per feature, each with a short example.
+---
+
+import DocCardList from "@theme/DocCardList";
+
+# TypeScript client
+
+`@fishjam-cloud/ts-client` is the framework-agnostic Fishjam client.
+It has no UI bindings: you call methods on a `FishjamClient` and listen to its events.
+These guides cover what it can do, one feature per page, each with a short example.
+
+If you have not used it before, start with the [TypeScript Quick Start](../../tutorials/typescript-quick-start.mdx).
+
+:::tip
+
+Unless stated otherwise, the examples assume you have already created a client:
+
+```ts
+import { FishjamClient } from "@fishjam-cloud/ts-client";
+
+const client = new FishjamClient();
+```
+
+:::
+
+<DocCardList />
+
+## Not included
+
+The React and React Native SDKs add features on top of the TypeScript client. With the TypeScript client, use browser APIs directly instead:
+
+- Listing and selecting cameras and microphones: use `navigator.mediaDevices`
+- [Camera effects](../../explanation/camera-effects.mdx) and [custom sources](../../explanation/custom-sources.mdx): process or create the `MediaStreamTrack` yourself before `addTrack`
+- Picture in Picture: use the browser's Picture-in-Picture API
+- Sandbox API helpers: call the Sandbox API with `fetch`, as in the [quick start](../../tutorials/typescript-quick-start.mdx#step-2-get-a-peer-token)

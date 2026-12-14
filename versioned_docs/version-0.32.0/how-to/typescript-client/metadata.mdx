@@ -1,0 +1,39 @@
+---
+title: "Metadata"
+sidebar_position: 8
+description: Set, update and read typed peer metadata with the TypeScript client.
+sidebar_custom_props:
+  group: "Room & peers"
+---
+
+# Metadata
+
+Each peer can carry metadata that other peers see, for example a display name.
+
+Pass a type to `FishjamClient` to get typed peer metadata:
+
+```ts
+import { FishjamClient } from "@fishjam-cloud/ts-client";
+const FISHJAM_ID = "";
+const peerToken = "";
+// ---cut---
+type PeerMetadata = { name: string };
+
+const client = new FishjamClient<PeerMetadata>();
+
+await client.connect({
+  url: `wss://fishjam.io/api/v1/connect/${FISHJAM_ID}`,
+  token: peerToken,
+  peerMetadata: { name: "Alice" },
+});
+
+// Change it later; other peers get a "peerUpdated" event
+client.updatePeerMetadata({ name: "Alice (away)" });
+
+client.on("peerUpdated", (peer) => {
+  console.log(peer.metadata?.peer?.name); // set by the peer
+  console.log(peer.metadata?.server); // set by your backend when creating the peer
+});
+```
+
+See [Metadata](../client/metadata.mdx) for how peer and server metadata differ.

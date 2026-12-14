@@ -1,0 +1,79 @@
+---
+title: "Connecting"
+sidebar_position: 1
+description: Create a FishjamClient, join a room with a peer token, handle connection errors and leave.
+sidebar_custom_props:
+  group: "Getting started"
+---
+
+# Connecting
+
+To join a room you need a `FishjamClient`, your Fishjam ID and a peer token from your backend.
+The [TypeScript Quick Start](../../tutorials/typescript-quick-start.mdx#step-2-get-a-peer-token) shows how to get a token while you develop.
+
+## Create the client
+
+```ts
+import { FishjamClient } from "@fishjam-cloud/ts-client";
+// ---cut---
+const client = new FishjamClient({
+  debug: true, // log SDK internals to the console
+  reconnect: true, // the default
+});
+```
+
+See [Reconnect](./reconnect.mdx) for what `reconnect` does and how to configure it.
+
+## Join
+
+`connect` resolves once you have joined the room and rejects if the token is rejected or the room can't be joined:
+
+```ts
+import { FishjamClient } from "@fishjam-cloud/ts-client";
+const client = new FishjamClient();
+const FISHJAM_ID = "";
+const peerToken = "";
+// ---cut---
+await client.connect({
+  url: `wss://fishjam.io/api/v1/connect/${FISHJAM_ID}`,
+  token: peerToken,
+  peerMetadata: {},
+});
+```
+
+## Handle connection errors
+
+Fishjam closes the connection with a reason you can check with `isAuthError` and `isJoinError`:
+
+```ts
+import { FishjamClient } from "@fishjam-cloud/ts-client";
+const client = new FishjamClient();
+// ---cut---
+client.on("authError", (reason) => {
+  // "missing token" | "invalid token" | "expired token" | "room not found" | "peer not found"
+  console.error("Token rejected:", reason);
+});
+
+client.on("joinError", (reason) => {
+  // e.g. "reached peers limit" | "room not found"
+  console.error("Could not join:", reason);
+});
+
+client.on("connectionError", ({ message }) => {
+  console.error("Media connection failed:", message);
+});
+```
+
+Other connection events: `connectionStarted`, `socketOpen`, `socketClose`, `socketError`, `authSuccess`, `joined` and `disconnected`.
+
+## Leave
+
+```ts
+import { FishjamClient } from "@fishjam-cloud/ts-client";
+const client = new FishjamClient();
+// ---cut---
+// Leave the room and close the connection
+client.disconnect();
+```
+
+`client.leave()` only leaves the room and keeps the connection open. In most apps you want `disconnect()`.
