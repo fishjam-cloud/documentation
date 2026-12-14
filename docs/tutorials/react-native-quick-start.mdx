@@ -36,9 +36,24 @@ A simple React Native app that can join conference calls and stream audio/video 
 
 ### Install the package
 
+<Tabs groupId="app-type">
+  <TabItem value="expo" label="Expo (SDK 54+)">
+
 ```bash npm2yarn
-npm install @fishjam-cloud/react-native-client
+npm install @fishjam-cloud/react-native-client react-native-get-random-values@1.11.0
 ```
+
+  </TabItem>
+  <TabItem value="rn" label="Bare React Native / Expo SDK < 54">
+
+```bash npm2yarn
+npm install @fishjam-cloud/react-native-client @fishjam-cloud/react-native-webrtc react-native-get-random-values@1.11.0
+```
+
+Bare React Native and Expo SDK versions below 54 only autolink direct dependencies, so `@fishjam-cloud/react-native-webrtc` must be in your app's `package.json`. See [Installation](../how-to/client/installation#step-1-install-the-package) for details.
+
+  </TabItem>
+</Tabs>
 
 ### Configure app permissions
 
@@ -74,7 +89,8 @@ Add required permissions to the `AndroidManifest.xml` file:
 ```xml title='AndroidManifest.xml'
 <uses-permission android:name="android.permission.CAMERA"/>
 <uses-permission android:name="android.permission.RECORD_AUDIO"/>
-<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTING"/>
+<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
 ```
 
   </TabItem>
@@ -203,7 +219,7 @@ export function JoinRoomButton() {
     // For production apps, get the peerToken from your own backend instead
     const peerToken = await getSandboxPeerToken(roomName, peerName);
 
-    // Start camera by selecting the first available camera
+    // Start the camera
     await initializeDevices({ enableAudio: false }); // or just initializeDevices(); if you want both camera and mic
 
     // Join the room

@@ -170,8 +170,8 @@ Create your Fishjam client:
     // ---cut---
     import { FishjamClient } from '@fishjam-cloud/js-server-sdk';
 
-    const fishjamId = process.env.FISHJAM_ID;
-    const managementToken = process.env.FISHJAM_MANAGEMENT_TOKEN;
+    const fishjamId = process.env.FISHJAM_ID!;
+    const managementToken = process.env.FISHJAM_MANAGEMENT_TOKEN!;
 
     const fishjamClient = new FishjamClient({ fishjamId, managementToken });
     ```
@@ -276,7 +276,9 @@ Create a peer and get a token for your client app:
 
 ## Step 6: Create a simple API endpoint
 
-Build a simple HTTP endpoint that your client apps can call:
+Build a simple HTTP endpoint that your client apps can call.
+It keeps a map from room names to Fishjam room IDs, so every peer that asks for the same `roomName` joins the same room.
+Save the code as `server.ts` (TypeScript) or `main.py` (Python):
 
 <Tabs groupId="language">
   <TabItem value="ts" label="Node.js / TypeScript">
@@ -286,7 +288,7 @@ Build a simple HTTP endpoint that your client apps can call:
     process.env.FISHJAM_MANAGEMENT_TOKEN = "";
     // ---cut---
     import express from 'express';
-    import { FishjamClient } from '@fishjam-cloud/js-server-sdk';
+    import { FishjamClient, type RoomId } from '@fishjam-cloud/js-server-sdk';
 
     const app = express();
     app.use(express.json());
@@ -296,20 +298,32 @@ Build a simple HTTP endpoint that your client apps can call:
       managementToken: process.env.FISHJAM_MANAGEMENT_TOKEN!
     });
 
+    // Map room names to Fishjam room IDs (use your database in production)
+    const roomIds = new Map<string, RoomId>();
+
+    const getOrCreateRoom = async (roomName: string): Promise<RoomId> => {
+      const existing = roomIds.get(roomName);
+      if (existing) return existing;
+
+      const room = await fishjamClient.createRoom();
+      roomIds.set(roomName, room.id);
+      return room.id;
+    };
+
     app.post('/join-room', async (req, res) => {
       try {
         const { roomName, peerName } = req.body;
 
-        // Create room
-        const room = await fishjamClient.createRoom();
+        // Reuse the room with this name, or create it
+        const roomId = await getOrCreateRoom(roomName);
 
         // Add peer
-        const { peer, peerToken } = await fishjamClient.createPeer(room.id, {
+        const { peerToken } = await fishjamClient.createPeer(roomId, {
           metadata: { name: peerName },
         });
 
         res.json({
-          roomId: room.id,
+          roomId,
           peerToken,
         });
       } catch (error: any) {
@@ -328,7 +342,8 @@ Build a simple HTTP endpoint that your client apps can call:
       <TabItem value="npm" label="npm">
 
         ```bash
-        npm install express @types/express
+        npm install express
+        npm install --save-dev @types/express tsx
         ```
 
       </TabItem>
@@ -336,7 +351,8 @@ Build a simple HTTP endpoint that your client apps can call:
       <TabItem value="yarn" label="yarn">
 
         ```bash
-        yarn add express @types/express
+        yarn add express
+        yarn add --dev @types/express tsx
         ```
 
       </TabItem>
@@ -344,7 +360,8 @@ Build a simple HTTP endpoint that your client apps can call:
       <TabItem value="pnpm" label="pnpm">
 
         ```bash
-        pnpm add express @types/express
+        pnpm add express
+        pnpm add --save-dev @types/express tsx
         ```
 
       </TabItem>
@@ -371,18 +388,30 @@ Build a simple HTTP endpoint that your client apps can call:
         room_name: str
         peer_name: str
 
+    # Map room names to Fishjam room IDs (use your database in production)
+    room_ids: dict[str, str] = {}
+
+    def get_or_create_room(room_name: str) -> str:
+        room_id = room_ids.get(room_name)
+        if room_id is not None:
+            return room_id
+        room = fishjam_client.create_room()
+        room_ids[room_name] = room.id
+        return room.id
+
+    # Plain `def`, not `async def`: the SDK client is blocking, so FastAPI runs this in a thread pool
     @app.post("/join-room")
-    async def join_room(request: JoinRoomRequest):
+    def join_room(request: JoinRoomRequest):
         try:
-            # Create room
-            room = fishjam_client.create_room()
+            # Reuse the room with this name, or create it
+            room_id = get_or_create_room(request.room_name)
 
             # Add peer
             options = PeerOptions(metadata={"name": request.peer_name})
-            peer, peer_token = fishjam_client.create_peer(room.id, options=options)
+            _, peer_token = fishjam_client.create_peer(room_id, options=options)
 
             return {
-                "room_id": room.id,
+                "room_id": room_id,
                 "peer_token": peer_token,
             }
         except Exception as e:
@@ -428,11 +457,7 @@ Start your backend server:
   <TabItem value="ts" label="Node.js / TypeScript">
   
     ```bash
-    # If using TypeScript directly
     npx tsx server.ts
-
-    # Or compile and run
-    npx tsc server.ts && node server.js
     ```
 
   </TabItem>
@@ -440,7 +465,7 @@ Start your backend server:
   <TabItem value="python" label="Python">
 
     ```bash
-    fastapi run --port 3000
+    fastapi run main.py --port 3000
     ```
 
   </TabItem>
@@ -474,7 +499,7 @@ Test your endpoint:
 
 You should receive a response with:
 
-- `roomId` / `room_id` - The ID of the created room
+- `roomId` / `room_id` - The ID of the room. The room is created on the first request for a given room name, and later requests with the same name return the same room.
 - `peerToken` / `peer_token` - Token for the client to join the room
 
 </Steps>
@@ -491,7 +516,7 @@ Here's a complete working backend:
     process.env.FISHJAM_MANAGEMENT_TOKEN = "";
     // ---cut---
     import express from 'express';
-    import { FishjamClient } from '@fishjam-cloud/js-server-sdk';
+    import { FishjamClient, type RoomId } from '@fishjam-cloud/js-server-sdk';
 
     const app = express();
     app.use(express.json());
@@ -501,17 +526,29 @@ Here's a complete working backend:
       managementToken: process.env.FISHJAM_MANAGEMENT_TOKEN!
     });
 
+    // Map room names to Fishjam room IDs (use your database in production)
+    const roomIds = new Map<string, RoomId>();
+
+    const getOrCreateRoom = async (roomName: string): Promise<RoomId> => {
+      const existing = roomIds.get(roomName);
+      if (existing) return existing;
+
+      const room = await fishjamClient.createRoom();
+      roomIds.set(roomName, room.id);
+      return room.id;
+    };
+
     app.post('/join-room', async (req, res) => {
       try {
         const { roomName, peerName } = req.body;
 
-        const room = await fishjamClient.createRoom();
-        const { peer, peerToken } = await fishjamClient.createPeer(room.id, {
+        const roomId = await getOrCreateRoom(roomName);
+        const { peerToken } = await fishjamClient.createPeer(roomId, {
           metadata: { name: peerName },
         });
 
         res.json({
-          roomId: room.id,
+          roomId,
           peerToken,
         });
       } catch (error: any) {
@@ -545,15 +582,26 @@ Here's a complete working backend:
         room_name: str
         peer_name: str
 
+    # Map room names to Fishjam room IDs (use your database in production)
+    room_ids: dict[str, str] = {}
+
+    def get_or_create_room(room_name: str) -> str:
+        room_id = room_ids.get(room_name)
+        if room_id is not None:
+            return room_id
+        room = fishjam_client.create_room()
+        room_ids[room_name] = room.id
+        return room.id
+
     @app.post("/join-room")
-    async def join_room(request: JoinRoomRequest):
+    def join_room(request: JoinRoomRequest):
         try:
-            room = fishjam_client.create_room()
+            room_id = get_or_create_room(request.room_name)
             options = PeerOptions(metadata={"name": request.peer_name})
-            peer, peer_token = fishjam_client.create_peer(room.id, options=options)
+            _, peer_token = fishjam_client.create_peer(room_id, options=options)
 
             return {
-                "room_id": room.id,
+                "room_id": room_id,
                 "peer_token": peer_token
             }
         except Exception as e:

@@ -10,13 +10,23 @@ _Runnable reference apps demonstrating common Fishjam use cases in React Native_
 Each example is a standalone Expo application you can run locally and use as a starting point for your own project.
 All examples use `@fishjam-cloud/react-native-client`. You need a Fishjam ID to connect to the media server, and a Sandbox API URL to create rooms and get peer tokens. Get your Fishjam ID from the [Fishjam Dashboard](https://fishjam.io/app), and your Sandbox API URL from the [Sandbox tab](https://fishjam.io/app/sandbox). See [What is the Sandbox API?](../explanation/sandbox-api-concept) for an in-depth explanation.
 
-| Example                                   | What it demonstrates                                                  |
-| ----------------------------------------- | --------------------------------------------------------------------- |
-| [Minimal Video Room](#minimal-video-room) | Simplest possible video call — the baseline for all other examples    |
-| [Fishjam Chat](#fishjam-chat)             | Full-featured video conferencing and livestreaming app with simulcast |
-| [Background Blur](#background-blur)       | Applying real-time video effects via camera track middleware          |
-| [Text Chat](#text-chat)                   | Peer-to-peer text messaging with WebRTC data channels                 |
-| [Video Player](#video-player)             | Livestream broadcaster and viewer with separate UI modes              |
+The examples live in the `mobile-react-native` directory of the [examples repository](https://github.com/fishjam-cloud/examples). Clone it first:
+
+```bash
+git clone https://github.com/fishjam-cloud/examples.git
+cd examples/mobile-react-native
+```
+
+Each example reads its configuration from a `.env` file. Copy the example's `.env.example` to `.env` and set `EXPO_PUBLIC_FISHJAM_ID` to your Fishjam ID and `EXPO_PUBLIC_SANDBOX_API_URL` to your Sandbox API URL.
+
+| Example                                   | What it demonstrates                                               |
+| ----------------------------------------- | ------------------------------------------------------------------ |
+| [Minimal Video Room](#minimal-video-room) | Simplest possible video call — the baseline for all other examples |
+| [Fishjam Chat](#fishjam-chat)             | Full-featured video conferencing and livestreaming app             |
+| [Background Blur](#background-blur)       | Applying real-time video effects via camera track middleware       |
+| [Text Chat](#text-chat)                   | Peer-to-peer text messaging with WebRTC data channels              |
+| [Video Player](#video-player)             | Livestream broadcaster and viewer with separate UI modes           |
+| [VoIP Call](#voip-call)                   | Two-user calling app that rings through the native call UI         |
 
 ---
 
@@ -35,13 +45,14 @@ The simplest way to get video calling working — joining a room, displaying you
 
 ```bash
 cd minimal-react-native
+cp .env.example .env  # then fill in the values
 yarn install
 npx expo prebuild
 npx expo run:android  # or run:ios
 ```
 
 :::important
-This won't work on the iOS Simulator — the Simulator can't access the camera. Test on a real device.
+The iOS Simulator has no camera. To test camera features, use a real device or [SimCam](https://simcam.swmansion.com/), which injects a virtual camera the simulator picks up automatically. See [Camera on iOS Simulator](../how-to/client/ios-simulator-camera).
 :::
 
 The room screen uses `usePeers` to retrieve all participants and renders their camera streams in a two-column grid with `RTCView`.
@@ -61,12 +72,12 @@ A full-featured application covering two distinct room types: a video conferenci
 - Environment switching between staging and production
 - Screen sharing from a livestream broadcaster
 - Permission handling with a reusable `useMediaPermissions` hook
-- Selecting received video quality with simulcast (`setReceivedQuality`)
 
 ### Running the example
 
 ```bash
 cd fishjam-chat
+cp .env.example .env  # then fill in the values
 yarn install
 npx expo prebuild
 npx expo run:android  # or run:ios
@@ -88,20 +99,15 @@ Demonstrates how to apply real-time background blur to a local camera feed using
 
 **Demonstrates:**
 
-- Installing and using `@fishjam-cloud/react-native-webrtc-background-blur`
+- Using `@fishjam-cloud/react-native-webrtc-background-blur`
 - Applying a video effect with `setCameraTrackMiddleware`
 - Removing an effect by passing `null` to `setCameraTrackMiddleware`
 
 ### Running the example
 
-Install the additional blur package first:
-
-```bash npm2yarn
-npm install @fishjam-cloud/react-native-webrtc-background-blur
-```
-
 ```bash
 cd blur-example
+cp .env.example .env  # then fill in the values
 yarn install
 npx expo prebuild
 npx expo run:android  # or run:ios
@@ -111,12 +117,12 @@ npx expo run:android  # or run:ios
 Blur applies only to the local camera feed sent to other participants. Remote participants' video is unaffected.
 :::
 
-The blur hook from `useBackgroundBlur` provides a `middleware` function that is passed directly to `setCameraTrackMiddleware`. Passing `null` disables the effect.
+The `useBackgroundBlur` hook returns a `blurMiddleware` function that is passed directly to `setCameraTrackMiddleware`. Passing `null` disables the effect.
 
 Browse the full source: [blur-example on GitHub](https://github.com/fishjam-cloud/examples/tree/main/mobile-react-native/blur-example)
 
 :::tip
-For new apps, use `@fishjam-cloud/video-effects`, which blurs or replaces the background on the GPU on both iOS and Android. See [Background effects](../how-to/client/camera-effects/background-effects.mdx) and the [background blur tutorial](../tutorials/background-blur.mdx).
+`@fishjam-cloud/react-native-webrtc-background-blur` is deprecated. For new apps, use `@fishjam-cloud/video-effects`, which blurs or replaces the background on the GPU on both iOS and Android. See [Background effects](../how-to/client/camera-effects/background-effects.mdx) and the [background blur tutorial](../tutorials/background-blur.mdx).
 :::
 
 ---
@@ -129,13 +135,14 @@ Demonstrates peer-to-peer text messaging over WebRTC data channels — no separa
 
 - Initializing a data channel with `useDataChannel`
 - Publishing messages with `publishData`
-- Receiving incoming messages via the `onDataReceived` callback
+- Receiving incoming messages with `subscribeData`
 - Encoding and decoding message payloads with JSON
 
 ### Running the example
 
 ```bash
 cd text-chat
+cp .env.example .env  # then fill in the values
 yarn install
 npx expo prebuild
 npx expo run:android  # or run:ios
@@ -145,7 +152,7 @@ npx expo run:android  # or run:ios
 Data channels use `reliable` mode by default, which guarantees message delivery and ordering — similar to TCP.
 :::
 
-Messages are `Uint8Array` payloads encoded and decoded with JSON and `TextEncoder`/`TextDecoder`. The `useDataChannel` hook wires together `publishData` for sending and `onDataReceived` for receiving.
+Messages are `Uint8Array` payloads encoded and decoded with JSON and `TextEncoder`/`TextDecoder`. The `useDataChannel` hook wires together `publishData` for sending and `subscribeData` for receiving.
 
 Browse the full source: [text-chat on GitHub](https://github.com/fishjam-cloud/examples/tree/main/mobile-react-native/text-chat)
 
@@ -166,6 +173,7 @@ A focused livestreaming example with two separate modes: a streamer who broadcas
 
 ```bash
 cd video-player
+cp .env.example .env  # then fill in the values
 yarn install
 npx expo prebuild
 npx expo run:android  # or run:ios
@@ -174,6 +182,30 @@ npx expo run:android  # or run:ios
 The streamer side uses `useLivestreamStreamer` and `useInitializeDevices` to start broadcasting, while the viewer side uses `useLivestreamViewer` to connect and render the incoming stream with `RTCView`.
 
 Browse the full source: [video-player on GitHub](https://github.com/fishjam-cloud/examples/tree/main/mobile-react-native/video-player)
+
+---
+
+## VoIP Call
+
+A two-user calling app: an Expo client and a small push and signaling server. Calls ring through the native call UI even when the app is in the background or killed, and connect through a Fishjam room.
+
+**Demonstrates:**
+
+- Ringing through CallKit on iOS and Telecom on Android
+- Receiving calls while the app is in the background or killed
+- Push signaling over APNs and FCM
+
+### Running the example
+
+The example needs your own APNs and/or FCM push credentials and a running push server. Follow the steps in the example's [README](https://github.com/fishjam-cloud/examples/tree/main/mobile-react-native/voip-call#running-the-example).
+
+:::important
+CallKit's incoming call screen doesn't work on the iOS Simulator. Test on a real iOS device.
+:::
+
+See [VoIP calls](../how-to/client/voip-calls) for how the native configuration and call flow work.
+
+Browse the full source: [voip-call on GitHub](https://github.com/fishjam-cloud/examples/tree/main/mobile-react-native/voip-call)
 
 ---
 

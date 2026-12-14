@@ -13,7 +13,7 @@ import AgentDefinition from "../_common/agents/definition.mdx";
 import RememberToDisconnect from "../_common/agents/remember-to-disconnect.mdx";
 import Subscriptions from "../_common/agents/subscriptions.mdx";
 
-# Fishjam Agent Introduction
+# Agents
 
 :::tip
 We recommend going through the steps in the [Backend Quick Start](../tutorials/backend-quick-start)
@@ -64,6 +64,8 @@ Additionally, we will also create a peer so that the agent has someone to listen
 
   </TabItem>
 </Tabs>
+
+The snippets on this page build on this setup: `fishjamId` and `managementToken` (`fishjam_id` and `management_token` in Python) hold your credentials, as in [Step 3 of the Backend Quick Start](../tutorials/backend-quick-start#step-3-set-up-the-client), and `room` is the room created above.
 
 ### Creating a listening Agent
 
@@ -117,7 +119,7 @@ However, it's likely that in your scenario you'll want to use the [Selective Sub
     fishjam_client = FishjamClient(fishjam_id, management_token)
 
     agent_options = AgentOptions(subscribe_mode="auto")
-    agent = fishjam_client.create_agent(room_id, agent_options)
+    agent = fishjam_client.create_agent(room.id, agent_options)
 
     async def run():
         # the agent will disconnect once you exit the context
@@ -185,8 +187,8 @@ Each agent operates independently, with its own set of tracks and callbacks.
 
     fishjam_client = FishjamClient(fishjam_id, management_token)
 
-    agent1 = fishjam_client.create_agent(room_id)
-    agent2 = fishjam_client.create_agent(room_id)
+    agent1 = fishjam_client.create_agent(room.id)
+    agent2 = fishjam_client.create_agent(room.id)
     ```
 
   </TabItem>
@@ -232,8 +234,11 @@ You can interrupt the currently played audio chunk. See the example below.
     chatbot.on('response', (response: Uint8Array) => {
       // [!code highlight:1]
       agent.sendData(agentTrack.id, response);
+    });
 
-      // you're able to interrupt the currently played audio chunk
+    // you're able to interrupt the currently played audio,
+    // e.g. when the peer starts speaking over the agent
+    chatbot.on('interrupted', () => {
       // [!code highlight:1]
       agent.interruptTrack(agentTrack.id);
     });
@@ -254,7 +259,7 @@ You can interrupt the currently played audio chunk. See the example below.
 
     agent_options = AgentOptions(subscribe_mode="auto")
 
-    agent = fishjam_client.create_agent(room_id, agent_options)
+    agent = fishjam_client.create_agent(room.id, agent_options)
 
     track_options = OutgoingAudioTrackOptions(encoding=TrackEncoding.TRACK_ENCODING_PCM16)
 
@@ -282,6 +287,7 @@ You can interrupt the currently played audio chunk. See the example below.
 
 Agents can also request video frames (JPEG images) from peers' video tracks.
 Unlike audio, which streams continuously, video frames must be explicitly requested and arrive asynchronously.
+To request a frame, pass the ID of a peer's video track (`trackId` in TypeScript, `track_id` in Python).
 
 :::important
 Video frame capture is rate-limited to one frame per second per track.
@@ -291,7 +297,6 @@ Video frame capture is rate-limited to one frame per second per track.
   <TabItem value="ts" label="TypeScript">
 
     ```ts
-    // @noErrors
     import { RoomId, FishjamClient, TrackId } from '@fishjam-cloud/js-server-sdk';
 
     const fishjamId = '';
@@ -302,19 +307,11 @@ Video frame capture is rate-limited to one frame per second per track.
     const trackId: TrackId = '' as TrackId;
 
     // ---cut---
-    import type { IncomingTrackImage } from '@fishjam-cloud/js-server-sdk';
-
-    // Listen for incoming video frames
-    agent.on('trackImage', (message: IncomingTrackImage) => {
-      const { contentType, data } = message;
-      // process the image data
-    });
-
-    // Request a frame periodically
-    setInterval(() => {
-      // [!code highlight:1]
-      agent.captureImage(trackId);
-    }, 1000);
+    // Request a frame from a peer's video track.
+    // The promise resolves with the image, or rejects if no image arrives in time
+    // [!code highlight:1]
+    const { contentType, data } = await agent.captureImage(trackId);
+    // process the image data
 
     ```
 
@@ -330,11 +327,11 @@ Video frame capture is rate-limited to one frame per second per track.
 
     fishjam_client = FishjamClient(fishjam_id, management_token)
 
-    agent = fishjam_client.create_agent(room_id)
+    agent = fishjam_client.create_agent(room.id)
 
     async def run():
         async with agent.connect() as session:
-            # Request a frame
+            # Request a frame from a peer's video track
             # [!code highlight:1]
             await session.capture_image(track_id)
 

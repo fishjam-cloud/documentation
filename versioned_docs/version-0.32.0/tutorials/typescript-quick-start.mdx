@@ -58,6 +58,9 @@ async function getPeerToken(roomName: string, peerName: string) {
   url.searchParams.set("peerName", peerName);
 
   const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Failed to get a peer token: ${response.status}`);
+  }
   const { peerToken } = await response.json();
   return peerToken as string;
 }
@@ -69,19 +72,44 @@ The Sandbox API is for prototyping only. In production, get the peer token from 
 
 :::
 
-## Step 3: Connect to a room
+## Step 3: Display other participants
 
-Create a `FishjamClient` and call `connect`. The returned promise resolves once you have joined the room:
+Create a `FishjamClient`. The client emits `trackReady` when media from another peer starts arriving, and `trackRemoved` when it stops.
+Register these listeners **before** calling `connect` in the next step, so you also receive the tracks of peers who are already in the room:
 
 ```ts
-const getPeerToken = async (roomName: string, peerName: string) => "";
-// ---cut---
 import { FishjamClient } from "@fishjam-cloud/ts-client";
 
+const client = new FishjamClient();
+
+client.on("trackReady", (ctx) => {
+  if (!ctx.track) return;
+
+  const element = document.createElement(
+    ctx.track.kind === "video" ? "video" : "audio",
+  );
+  element.id = ctx.trackId;
+  element.autoplay = true;
+  element.srcObject = new MediaStream([ctx.track]);
+  document.body.appendChild(element);
+});
+
+client.on("trackRemoved", (ctx) => {
+  document.getElementById(ctx.trackId)?.remove();
+});
+```
+
+## Step 4: Connect to a room
+
+Call `connect`. The returned promise resolves once you have joined the room:
+
+```ts
+import { FishjamClient } from "@fishjam-cloud/ts-client";
+const client = new FishjamClient();
+const getPeerToken = async (roomName: string, peerName: string) => "";
+// ---cut---
 // Check https://fishjam.io/app/ for your Fishjam ID
 const FISHJAM_ID = "YOUR_FISHJAM_ID";
-
-const client = new FishjamClient();
 
 const peerToken = await getPeerToken("testRoom", `user_${Date.now()}`);
 
@@ -92,7 +120,7 @@ await client.connect({
 });
 ```
 
-## Step 4: Publish your camera and microphone
+## Step 5: Publish your camera and microphone
 
 Get a `MediaStream` from the browser and add each of its tracks to the client:
 
@@ -118,32 +146,6 @@ myVideo.autoplay = true;
 myVideo.muted = true;
 myVideo.srcObject = localStream;
 document.body.appendChild(myVideo);
-```
-
-## Step 5: Display other participants
-
-The client emits `trackReady` when media from another peer starts arriving, and `trackRemoved` when it stops.
-Register these listeners **before** calling `connect`, so you also receive the tracks of peers who are already in the room:
-
-```ts
-import { FishjamClient } from "@fishjam-cloud/ts-client";
-const client = new FishjamClient();
-// ---cut---
-client.on("trackReady", (ctx) => {
-  if (!ctx.track) return;
-
-  const element = document.createElement(
-    ctx.track.kind === "video" ? "video" : "audio",
-  );
-  element.id = ctx.trackId;
-  element.autoplay = true;
-  element.srcObject = new MediaStream([ctx.track]);
-  document.body.appendChild(element);
-});
-
-client.on("trackRemoved", (ctx) => {
-  document.getElementById(ctx.trackId)?.remove();
-});
 ```
 
 ## Step 6: Leave the room
@@ -194,6 +196,9 @@ async function getPeerToken(roomName: string, peerName: string) {
 
   // For production apps, get the peerToken from your own backend instead
   const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Failed to get a peer token: ${response.status}`);
+  }
   const { peerToken } = await response.json();
   return peerToken as string;
 }
