@@ -66,7 +66,8 @@ export const sidebarItemsGenerator: SidebarItemsGeneratorOption = async ({
 };
 
 /** A category card shows the category's description, or "4 items" without
-    one. A category whose link is a page borrows that page's description. */
+    one. A category whose link is a page borrows that page's description,
+    one with a generated index the description of that index. */
 function describeCategories(
   items: NormalizedSidebar,
   docs: Parameters<SidebarItemsGeneratorOption>[0]["docs"],
@@ -77,9 +78,11 @@ function describeCategories(
     const linked =
       link?.type === "doc" ? docs.find((doc) => doc.id === link.id) : undefined;
     const description =
-      typeof linked?.frontMatter.description === "string"
-        ? linked.frontMatter.description
-        : undefined;
+      link?.type === "generated-index"
+        ? link.description
+        : typeof linked?.frontMatter.description === "string"
+          ? linked.frontMatter.description
+          : undefined;
     return {
       ...item,
       description: item.description ?? description,
