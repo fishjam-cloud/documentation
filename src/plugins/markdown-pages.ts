@@ -208,16 +208,38 @@ function linesOf(body: string): { line: string; code: boolean }[] {
   });
 }
 
+type Sources = {
+  siteDir: string;
+  /** The URL of the Markdown copy of the doc in `file`, if it is a doc. */
+  copyOf: (file: string) => string | undefined;
+};
+
+/* A link to a source file, `[Join](./connecting.mdx#join)`. Docusaurus
+   resolves it to the page; in a copy it would lead nowhere, so it becomes
+   a link to the copy of that page, in the same version. */
+const FILE_LINK = /\]\((?![a-z][a-z+.-]*:|\/|#)([^)\s]+?\.mdx?)(#[^)\s]*)?\)/gi;
+
+function relinked(line: string, file: string, sources: Sources): string {
+  return line.replace(FILE_LINK, (link, target: string, hash = "") => {
+    const copy = sources.copyOf(
+      path.resolve(path.dirname(file), decodeURI(target)),
+    );
+    return copy ? `](${copy}${hash})` : link;
+  });
+}
+
 /**
  * The MDX body as Markdown: imports dropped, imported Markdown fragments
- * written out where they are used. `file` is where the body comes from.
+ * written out where they are used, links to source files turned into links
+ * to their copies. `file` is where the body comes from.
  */
 async function expandBody(
   body: string,
   file: string,
-  siteDir: string,
+  sources: Sources,
   depth = 0,
 ): Promise<string> {
+  const { siteDir } = sources;
   const lines = linesOf(body);
 
   const fragments = new Map<string, string>();
@@ -233,7 +255,7 @@ async function expandBody(
       const text = await expandBody(
         frontMatterOf(raw).body,
         fragment,
-        siteDir,
+        sources,
         depth + 1,
       );
       fragments.set(name, text.trim());
@@ -245,7 +267,7 @@ async function expandBody(
       if (code) return [line];
       if (IMPORT.test(line)) return [];
       const fragment = fragments.get(line.match(FRAGMENT_USE)?.[1] ?? "");
-      return [fragment ?? line];
+      return [fragment ?? relinked(line, file, sources)];
     })
     .join("\n");
 }
@@ -257,11 +279,11 @@ export async function toMarkdown(
   raw: string,
   fallbackTitle: string,
   file: string,
-  siteDir: string,
+  sources: Sources,
   cards?: string,
 ): Promise<string> {
   const { body, title } = frontMatterOf(raw);
-  const expanded = await expandBody(body, file, siteDir);
+  const expanded = await expandBody(body, file, sources);
   const text = linesOf(expanded)
     .map(({ line, code }) =>
       cards && !code && CARD_LIST.test(line) ? cards : line,
@@ -301,6 +323,19 @@ export default function markdownPages(context: LoadContext): Plugin {
     },
 
     async postBuild({ outDir }) {
+      const fileOf = (page: Page) =>
+        path.join(context.siteDir, page.source.replace(/^@site\//, ""));
+      const copies = new Map(
+        pages.map((page) => [
+          fileOf(page),
+          markdownUrl(page.permalink, context.baseUrl),
+        ]),
+      );
+      const sources: Sources = {
+        siteDir: context.siteDir,
+        copyOf: (file) => copies.get(file),
+      };
+
       const write = async (permalink: string, markdown: string) => {
         const target = targetOf(permalink, context.baseUrl, outDir);
         await fs.mkdir(path.dirname(target), { recursive: true });
@@ -310,20 +345,11 @@ export default function markdownPages(context: LoadContext): Plugin {
       for (let start = 0; start < pages.length; start += BATCH) {
         await Promise.all(
           pages.slice(start, start + BATCH).map(async (page) => {
-            const file = path.join(
-              context.siteDir,
-              page.source.replace(/^@site\//, ""),
-            );
+            const file = fileOf(page);
             const raw = await fs.readFile(file, "utf8");
             await write(
               page.permalink,
-              await toMarkdown(
-                raw,
-                page.title,
-                file,
-                context.siteDir,
-                page.cards,
-              ),
+              await toMarkdown(raw, page.title, file, sources, page.cards),
             );
           }),
         );
