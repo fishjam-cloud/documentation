@@ -44,8 +44,10 @@ A React Native app that joins a room and publishes the device camera through Vis
 ### Install the packages
 
 ```bash npm2yarn
-npm install @fishjam-cloud/react-native-vision-camera-source react-native-vision-camera react-native-vision-camera-worklets react-native-worklets
+npm install @fishjam-cloud/react-native-vision-camera-source react-native-vision-camera react-native-vision-camera-worklets react-native-nitro-modules react-native-nitro-image react-native-worklets@0.13
 ```
+
+VisionCamera v5 needs `react-native-nitro-modules` and `react-native-nitro-image` next to it. `react-native-worklets` is pinned to 0.13, the version Expo SDK 58 ships, which supports React Native 0.86 to 0.88. If your app uses `react-native-reanimated`, use its 4.7 release, which works with `react-native-worklets` 0.13.
 
 ### Configure the Babel plugin
 

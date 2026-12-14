@@ -13,6 +13,7 @@ The Sandbox API is a development tool that simplifies getting started with Fishj
 ## What can the Sandbox API do?
 
 The Sandbox API is an HTTP server provided by us for development and testing.
+It is also called the **Room Manager**, which is why Sandbox API URLs end in `/room-manager`.
 It provides basic room creation and peer management functionality without requiring you to set up your own backend infrastructure.
 
 ### Key Characteristics
@@ -29,7 +30,7 @@ The **Sandbox API** is a hosted HTTP backend you can use to test Fishjam without
 
 You can use your sandbox credentials by passing them to the `useSandbox` hook in the client SDK, which will create rooms and peer tokens for you, or by calling the Sandbox API URL directly from your client and using the returned `peerToken` to connect to Fishjam.
 
-The **Fishjam ID** from the [Dashboard tab](https://fishjam.io/app) is passed to `FishjamProvider` so the client can connect to the Fishjam media server after it gets a peer token.
+The **Fishjam ID** from the **Home** page of the [Fishjam Dashboard](https://fishjam.io/app) is passed to `FishjamProvider` so the client can connect to the Fishjam media server after it gets a peer token.
 
 If your Sandbox API URL is exposed or your credentials are compromised, generate a new URL from the Sandbox tab to invalidate the old one. You can also disable the Sandbox API and enable it again when you want to resume sandbox testing.
 If you expose your Sandbox API URL in a public deployment, it can leak (for example through client code or network requests). Anyone who obtains that URL can create rooms and peers on your behalf.
@@ -64,12 +65,12 @@ const fishjamClient = new FishjamClient({ fishjamId, managementToken });
 app.get("/", async (req: express.Request, res: express.Response) => {
   const { roomName, peerName, roomType } = req.query;
 
-  // Create or get room
+  // Create a room
   const room = await fishjamClient.createRoom({
     roomType: roomType as RoomType,
   });
 
-  // Create or get peer
+  // Create a peer
   const { peer, peerToken } = await fishjamClient.createPeer(room.id);
 
   res.json({ peerToken });
@@ -80,9 +81,9 @@ This shows you exactly what your production backend needs to do, just with prope
 
 ## See also
 
-To understand how to use The Sandbox API for development:
+To understand how to use the Sandbox API for development:
 
-- [How to use The Sandbox API for testing](../how-to/backend/sandbox-api-testing)
+- [How to use the Sandbox API for testing](../how-to/backend/sandbox-api-testing)
 
 To learn about building your own backend:
 

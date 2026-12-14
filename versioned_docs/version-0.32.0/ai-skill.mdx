@@ -2,13 +2,13 @@
 sidebar_position: 1
 title: Build Fishjam apps with AI
 sidebar_label: Build with AI
-description: "The Fishjam Skill gives your AI coding assistant up-to-date, correct guidance for building Fishjam apps: right SDK, real APIs, secure auth."
+description: "The Fishjam Skill gives your AI coding assistant accurate guidance for building Fishjam apps: right SDK, real APIs, secure auth."
 slug: /ai-skill
 ---
 
 # Build Fishjam apps with AI
 
-The **Fishjam Skill** gives any skills-compatible coding assistant accurate, always-current Fishjam expertise. With it installed, your assistant generates code that uses the right SDK, real API names, and secure auth patterns from the first prompt.
+The **Fishjam Skill** gives any skills-compatible coding assistant accurate Fishjam expertise. With it installed, your assistant generates code that uses the right SDK, real API names, and secure auth patterns from the first prompt.
 
 ## What it covers
 
@@ -18,13 +18,22 @@ The skill is one entry in Software Mansion's `skills` plugin, and it spans the w
 - **Server SDKs (Node & Python)** — including AI voice agents and the Gemini Live integration.
 - **React web client** — the `@fishjam-cloud/react-client` hooks and providers.
 - **React Native / Expo client** — permissions, foreground service, CallKit, screen share, and Picture-in-Picture.
+- **Compositions** — mixing live streams into new outputs with scenes, React templates, and room forwarding.
 
 ## Install
 
-Install the skill into Claude Code (recommended) or any skills-compatible assistant:
+In Claude Code, add the Software Mansion plugin marketplace and install the `skills` plugin, which includes the Fishjam Skill:
+
+```text
+/plugin marketplace add software-mansion-labs/skills
+/plugin install skills@swmansion
+/reload-plugins
+```
+
+For other skills-compatible assistants, install only the Fishjam Skill with the [`skills` CLI](https://www.npmjs.com/package/skills):
 
 ```bash
-npx skills add software-mansion-labs/skills
+npx skills add software-mansion-labs/skills --skill fishjam
 ```
 
 ## How it activates
@@ -35,12 +44,12 @@ No command needed. The skill auto-loads whenever you mention Fishjam or a Fishja
 
 The skill turns your assistant into a Fishjam specialist:
 
-- **Always current** — it tracks the latest SDKs and APIs, so your assistant builds on today's Fishjam instead of stale examples.
+- **Real APIs** — it describes the actual Fishjam SDKs and APIs, so your assistant doesn't fall back on stale examples or guessed names.
 - **Secure by default** — authentication and tokens follow the patterns we recommend for production, from the first line of code.
 - **Full-stack in one place** — backend, web, and mobile share the same guidance, so features connect cleanly end to end.
 
 :::tip
-The skill follows the latest Fishjam release, so your assistant always works against current SDKs and APIs.
+Keep the skill up to date: run `/plugin marketplace update swmansion` in Claude Code, or `npx skills update fishjam` if you installed it with the `skills` CLI.
 :::
 
 ## Links

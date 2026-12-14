@@ -36,7 +36,7 @@ reach your app as the same state changes described in this guide.
 
 :::tip[Working example]
 Everything in this guide is wired together in the
-[voip-call example](https://github.com/fishjam-cloud/web-client-sdk/tree/main/examples/mobile-client/voip-call),
+[voip-call example](https://github.com/fishjam-cloud/examples/tree/main/mobile-react-native/voip-call),
 whose README covers running it, including the APNs and FCM push credentials you must
 generate yourself.
 :::
@@ -46,7 +46,7 @@ Delivering a push notification is your backend's job: it sends a **VoIP push via
 or a **high-priority data message via FCM** (Android) to the device token your app
 reports. This guide covers only the **app** side: wiring, native config, and the JS
 call flow. For a working sender, see our
-[voip-call example server](https://github.com/fishjam-cloud/web-client-sdk/tree/main/examples/mobile-client/voip-call/server).
+[voip-call example server](https://github.com/fishjam-cloud/examples/tree/main/mobile-react-native/voip-call/server).
 
 Wiring up the sending credentials is backend work too. For iOS, connect to APNs with a
 [certificate-based](https://developer.apple.com/documentation/usernotifications/establishing-a-certificate-based-connection-to-apns)
@@ -131,6 +131,10 @@ The three options do different jobs, and VoIP calls need all three:
   that it is **present** — every value inside it is optional, so `"voip": {}` is enough
   to take the defaults: **45s** incoming ring, **60s** unconnected outgoing, and **10s**
   for the answer handshake.
+
+The `voip` block also accepts `notificationIcon`: the Android resource used as the small
+icon of the incoming-call notification, for example `"@drawable/ic_call"`. It defaults to
+the app's launcher icon.
 
 Because the block is what turns on the iOS wiring, setting it without
 `@fishjam-cloud/ios-expo-voip` installed fails `expo prebuild` outright, with
@@ -298,6 +302,11 @@ Then declare the SDK's VoIP components in `AndroidManifest.xml`:
   <meta-data
       android:name="firebase_messaging_installation_id_enabled"
       android:value="true"/>
+
+  <!-- Optional: small icon of the incoming-call notification (defaults to the app icon) -->
+  <meta-data
+      android:name="VoIPNotificationIcon"
+      android:resource="@mipmap/ic_launcher"/>
 </application>
 ```
 
@@ -592,7 +601,7 @@ On Android the push must be a **data message** carrying the discriminator
 `"fishjam": "voip-incoming"`, or the SDK won't treat it as a call. Send it with
 [high priority](https://firebase.google.com/docs/cloud-messaging/android/message-priority).
 For the exact message our example server sends, see
-[`main.ts`](https://github.com/fishjam-cloud/web-client-sdk/blob/main/examples/mobile-client/voip-call/server/main.ts).
+[`fcm.ts`](https://github.com/fishjam-cloud/examples/blob/main/mobile-react-native/voip-call/server/src/push/fcm.ts).
 :::
 
 ## 7. Place an outgoing call

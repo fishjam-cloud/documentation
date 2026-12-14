@@ -84,11 +84,29 @@ You need both values for React/React Native apps:
 curl "$SANDBOX_API_URL?roomName=testRoom&peerName=testUser&videoCodec=h264"
 ```
 
+With the `useSandbox` hook, pass the room type and then the codec in the options object:
+
+```ts
+import { useSandbox } from "@fishjam-cloud/react-client";
+const SANDBOX_API_URL = "your-sandbox-api-url-here";
+const { getSandboxPeerToken } = useSandbox({ sandboxApiUrl: SANDBOX_API_URL });
+// ---cut---
+const peerToken = await getSandboxPeerToken(
+  "testRoom",
+  "testUser",
+  "conference",
+  {
+    videoCodec: "h264",
+  },
+);
+```
+
 ### Room types available
 
 - `conference` - For video/audio conferencing (default)
 - `audio_only` - For audio-only conferencing
 - `livestream` - For one-to-many video/audio streaming
+- `audio_only_livestream` - For one-to-many audio-only streaming (accepted by the Sandbox API query parameter, but not by the `useSandbox` hook)
 
 ## Step 3: Handle the response
 
@@ -99,7 +117,8 @@ The Sandbox API returns a JSON response with connection details:
   "peerToken": "<PEER_TOKEN>",
   "room": {
     "id": "<ROOM_ID>",
-    "name": "foo"
+    "name": "foo",
+    "type": "conference"
   },
   "peer": {
     "id": "<PEER_ID>",
@@ -107,6 +126,9 @@ The Sandbox API returns a JSON response with connection details:
   }
 }
 ```
+
+For `livestream` and `audio_only_livestream` rooms, `peerToken` is a streamer token used to publish the livestream, and `peer.id` is a random ID rather than a peer in the room.
+Viewers need a viewer token instead, see [Testing livestream rooms](#testing-livestream-rooms).
 
 ## Step 4: Use the tokens in your client app
 
@@ -249,10 +271,10 @@ const SANDBOX_API_URL = "your-sandbox-api-url-here";
 const { getSandboxPeerToken } = useSandbox({ sandboxApiUrl: SANDBOX_API_URL });
 // ---cut---
 // First peer
-const peer1Response = await getSandboxPeerToken("multiTest", "alice");
+const alicePeerToken = await getSandboxPeerToken("multiTest", "alice");
 
 // Second peer
-const peer2Response = await getSandboxPeerToken("multiTest", "bob");
+const bobPeerToken = await getSandboxPeerToken("multiTest", "bob");
 ```
 
 Both peers will join the same room (`multiTest`) and can communicate with each other.

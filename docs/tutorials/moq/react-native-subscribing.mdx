@@ -81,7 +81,7 @@ To obtain a MoQ connection URL you'll need your Sandbox API URL. If you don't ha
     });
 
     // Request a subscriber connection URL scoped to the subscriber path
-    const { connection_url: subscribeUrl } = await getSandboxMoqSubscriberAccess(SUBSCRIBER_PATH);
+    const { connectionUrl: subscribeUrl } = await getSandboxMoqSubscriberAccess(SUBSCRIBER_PATH);
     ```
 
   </TabItem>
@@ -96,7 +96,7 @@ To obtain a MoQ connection URL you'll need your Sandbox API URL. If you don't ha
     const SANDBOX_API_URL = "YOUR_SANDBOX_API_URL";
 
     const response = await fetch(
-      `${SANDBOX_API_URL}/moq/${SUBSCRIBER_PATH}/subscriber`,
+      `${SANDBOX_API_URL}/moq/${encodeURIComponent(SUBSCRIBER_PATH)}/subscriber`,
     );
     const { connection_url: subscribeUrl } = await response.json();
     ```
@@ -239,6 +239,10 @@ A **subscriber connection URL** grants read access to a specific path. Generate 
 </Tabs>
 
 Deliver this connection URL to the mobile client, then use it to connect as described in [Connecting and subscribing](#connecting-and-subscribing).
+
+:::note[Token lifetime]
+The token in a connection URL is valid for one hour by default, and the relay closes the connection when it expires. To stay connected for longer, pass `ttl` (in seconds) to `createMoqAccess` / `create_moq_access`, or get a new connection URL and reconnect. See [Token lifetime](../../explanation/moq-with-fishjam#token-lifetime).
+:::
 
 ### Subscribe to a namespace
 

@@ -52,7 +52,7 @@ To obtain a MoQ connection URL you'll need your Sandbox API URL. If you don't ha
     });
 
     // Request a publisher connection URL scoped to the publisher path
-    const { connection_url: publishUrl } = await getSandboxMoqPublisherAccess(PUBLISHER_PATH);
+    const { connectionUrl: publishUrl } = await getSandboxMoqPublisherAccess(PUBLISHER_PATH);
     ```
 
   </TabItem>
@@ -67,7 +67,7 @@ To obtain a MoQ connection URL you'll need your Sandbox API URL. If you don't ha
     const SANDBOX_API_URL = "YOUR_SANDBOX_API_URL";
 
     const response = await fetch(
-      `${SANDBOX_API_URL}/moq/${PUBLISHER_PATH}/publisher`,
+      `${SANDBOX_API_URL}/moq/${encodeURIComponent(PUBLISHER_PATH)}/publisher`,
     );
     const { connection_url: publishUrl } = await response.json();
     ```
@@ -80,14 +80,16 @@ To obtain a MoQ connection URL you'll need your Sandbox API URL. If you don't ha
 Install the MoQ packages:
 
 ```bash npm2yarn
-npm install @moq/lite @moq/publish
+npm install @moq/net@0.1.9 @moq/publish@0.2.15
 ```
+
+The code below is written for these versions. Newer `@moq/*` releases have a different JavaScript API, so install the versions shown.
 
 Use the connection URL to connect to the Fishjam MoQ relay and start broadcasting:
 
 ```ts
 // @noErrors
-import * as Moq from "@moq/lite";
+import * as Moq from "@moq/net";
 import * as Publish from "@moq/publish";
 
 const PUBLISHER_PATH = "stream-alice";
@@ -169,6 +171,10 @@ A **publisher connection URL** grants write access to a specific path. Generate 
 </Tabs>
 
 Deliver this connection URL to the broadcasting client, then use it to connect as described in [Connecting and publishing](#connecting-and-publishing).
+
+:::note[Token lifetime]
+The token in a connection URL is valid for one hour by default, and the relay closes the connection when it expires. To stay connected for longer, pass `ttl` (in seconds) to `createMoqAccess` / `create_moq_access`, or get a new connection URL and reconnect. See [Token lifetime](../../explanation/moq-with-fishjam#token-lifetime).
+:::
 
 ## See also
 

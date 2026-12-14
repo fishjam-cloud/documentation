@@ -27,7 +27,7 @@ import { FishjamClient, type Recording } from "@fishjam-cloud/js-server-sdk";
 
 const fishjamClient = new FishjamClient({
   fishjamId: process.env.FISHJAM_ID!,
-  managementToken: process.env.MANAGEMENT_TOKEN!,
+  managementToken: process.env.FISHJAM_MANAGEMENT_TOKEN!,
 });
 declare const recording: Recording;
 // ---cut---
@@ -73,7 +73,7 @@ import { FishjamClient, type Recording } from "@fishjam-cloud/js-server-sdk";
 
 const fishjamClient = new FishjamClient({
   fishjamId: process.env.FISHJAM_ID!,
-  managementToken: process.env.MANAGEMENT_TOKEN!,
+  managementToken: process.env.FISHJAM_MANAGEMENT_TOKEN!,
 });
 declare const recording: Recording;
 // ---cut---
@@ -112,6 +112,7 @@ Once the status is `available`, the recording's `files` field lists its media fi
     "id": "<RECORDING_ID>",
     "status": "available",
     "files": [{ "url": "https://media.fishjam.io/.../index.mp4" }],
+    "hls": { "url": "<HLS_PLAYLIST_URL>" },
     "source": { "...": "..." },
     "metadata": { "show": "weekly-standup" }
   }
@@ -119,6 +120,8 @@ Once the status is `available`, the recording's `files` field lists its media fi
 ```
 
 You can download the file or serve the URL to your users directly. Until the recording is `available`, `files` is empty.
+
+To watch a recording before the MP4 is ready, use the HLS playlist in `hls.url`, which is playable while the recording is still `active`. See [Lifecycle](./../../explanation/recordings#lifecycle).
 
 Fishjam keeps recordings for 3 months after they are created, so download any file you need for longer. See [Retention](./../../explanation/recordings#retention).
 
@@ -134,7 +137,7 @@ import { FishjamClient } from "@fishjam-cloud/js-server-sdk";
 
 const fishjamClient = new FishjamClient({
   fishjamId: process.env.FISHJAM_ID!,
-  managementToken: process.env.MANAGEMENT_TOKEN!,
+  managementToken: process.env.FISHJAM_MANAGEMENT_TOKEN!,
 });
 // ---cut---
 const recordings = await fishjamClient.getAllRecordings({
@@ -176,7 +179,7 @@ import { FishjamClient, type Recording } from "@fishjam-cloud/js-server-sdk";
 
 const fishjamClient = new FishjamClient({
   fishjamId: process.env.FISHJAM_ID!,
-  managementToken: process.env.MANAGEMENT_TOKEN!,
+  managementToken: process.env.FISHJAM_MANAGEMENT_TOKEN!,
 });
 declare const recording: Recording;
 // ---cut---

@@ -93,29 +93,35 @@ Removing a source unpublishes its tracks but does not stop them; the producer of
 React Native has no equivalent of the web's `captureStream()` or Web Audio, so audio your app generates does not arrive as a `MediaStream`. The [`useCustomAudioSource`](../../../api/mobile/functions/useCustomAudioSource) hook covers this case: it creates a custom audio track, publishes it under its source ID, and cleans it up. Your code pushes raw PCM samples with `pushAudioSamples` whenever your source produces them, for example a synthesizer, a decoder, or [`react-native-audio-api`](https://docs.swmansion.com/react-native-audio-api/):
 
 ```tsx
+import { useEffect } from "react";
 import {
   useCustomAudioSource,
   pushAudioSamples,
 } from "@fishjam-cloud/react-native-client";
 
-declare function onAudioChunk(callback: (chunk: Float32Array) => void): void; // your audio source
+// your audio source; returns a function that stops the callbacks
+declare function onAudioChunk(
+  callback: (chunk: Float32Array) => void,
+): () => void;
 
 // ---cut---
-const { startStreaming, stopStreaming, track } = useCustomAudioSource({
-  sampleRateHz: 48000,
-  channelCount: 1,
-});
+export function useCustomAudio() {
+  const { startStreaming, stopStreaming, track } = useCustomAudioSource({
+    sampleRateHz: 48000,
+    channelCount: 1,
+  });
 
-await startStreaming();
+  // `track` is null until streaming starts, so push from an effect that re-runs when it changes.
+  useEffect(() => {
+    if (!track) return;
+    return onAudioChunk((chunk) => pushAudioSamples(track, chunk));
+  }, [track]);
 
-// Whenever your source produces audio:
-onAudioChunk((chunk) => {
-  if (track) pushAudioSamples(track, chunk);
-});
-
-// When done:
-await stopStreaming();
+  return { startStreaming, stopStreaming };
+}
 ```
+
+Call `startStreaming()` to publish the track; your source's audio is pushed from then on. Call `stopStreaming()` when you're done.
 
 The published track behaves like a live microphone: pushes are re-paced into a continuous stream, and pauses in pushing play as silence. The device microphone is not involved; publishing does not trigger the recording permission, and microphone capture stays with [`useMicrophone`](../../../api/mobile/functions/useMicrophone).
 

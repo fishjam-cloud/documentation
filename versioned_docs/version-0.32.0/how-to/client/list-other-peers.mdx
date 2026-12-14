@@ -36,8 +36,8 @@ export function Component() {
     <ul>
       {remotePeers.map(({ id, cameraTrack, microphoneTrack }) => (
         <li key={id}>
-          <VideoRenderer stream={cameraTrack?.stream} /> // remember to import
-          your VideoRenderer component
+          {/* remember to import your VideoRenderer component */}
+          <VideoRenderer stream={cameraTrack?.stream} />
           <AudioPlayer stream={microphoneTrack?.stream} />
         </li>
       ))}

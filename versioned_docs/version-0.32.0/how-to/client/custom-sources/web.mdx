@@ -29,15 +29,16 @@ To create a custom source, you only need to do two things:
 #### Usage Example
 
 ```tsx
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { useCustomSource } from "@fishjam-cloud/react-client";
 
-const stream: MediaStream | null = null; // Replace with your MediaStream object
-const { setStream } = useCustomSource("my-custom-source");
+export function usePublishStream(stream: MediaStream | null) {
+  const { setStream } = useCustomSource("my-custom-source");
 
-useEffect(() => {
-  setStream(stream);
-}, [stream, setStream]);
+  useEffect(() => {
+    setStream(stream);
+  }, [stream, setStream]);
+}
 ```
 
 ### Using a created custom source
@@ -96,7 +97,7 @@ If you are using [Smelter](https://smelter.dev), then all you need to do is regi
 
 :::tip
 
-If you want to see a full example React app which uses Fishjam with Smelter, then you can check out our [full example on GitHub](https://github.com/fishjam-cloud/web-client-sdk/tree/main/examples/react-client/minimal-smelter).
+If you want to see a full example React app which uses Fishjam with Smelter, then you can check out our [full example on GitHub](https://github.com/fishjam-cloud/examples/tree/main/web-react/minimal-smelter).
 
 :::
 
@@ -116,6 +117,7 @@ async function run() {
     },
   });
   await smelter.init();
+  // Publish `stream` with `setStream` from `useCustomSource`
 }
 ```
 
@@ -133,7 +135,7 @@ If you have a `<video>` or `<audio>` element, then you need to call their [`capt
 
     const hasCaptureStream = (video: HTMLVideoElement): video is HTMLVideoElement & { captureStream: () => MediaStream } => "captureStream" in video && typeof video.captureStream === "function";
 
-    export function CanvasExample() {
+    export function VideoExample() {
       const [stream, setStream] = useState<MediaStream>();
 
       const streamFromVideo = useCallback((video: HTMLVideoElement | null) => {
@@ -159,7 +161,7 @@ If you have a `<video>` or `<audio>` element, then you need to call their [`capt
     ```tsx
     import React, { useCallback, useState } from "react";
 
-    export function CanvasExample() {
+    export function AudioExample() {
       const [stream, setStream] = useState<MediaStream>();
 
       const streamFromAudio = useCallback((audio: HTMLAudioElement | null) => {

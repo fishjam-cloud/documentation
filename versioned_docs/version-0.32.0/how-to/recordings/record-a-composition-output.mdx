@@ -24,7 +24,7 @@ flowchart LR
 
 ## Prerequisites
 
-A running composition with its inputs registered, a livestream for it to publish to, and the livestream's streamer token. The [tutorial](./../../tutorials/compositions) sets these up in Steps 1 to 3; stop before Step 4, which registers the same output as Step 1 below.
+A running composition with its inputs registered, a livestream for it to publish to, and the livestream's streamer token. The [tutorial](./../../tutorials/compositions) sets these up in Steps 1 to 3; stop before Step 4, which registers an output with the same id, `main`, as Step 1 below.
 
 ```bash
 export FISHJAM_URL="https://fishjam.io/api/v1/connect/<YOUR_FISHJAM_ID>"
@@ -54,13 +54,12 @@ import {
 const compositionClient = new CompositionClient({ managementToken: "" });
 const fishjamClient = new FishjamClient({ fishjamId: "", managementToken: "" });
 const compositionId = "" as CompositionId;
-const outputId = "" as OutputId;
 const streamerToken = "";
 const race = "race" as InputId;
 const player = "player" as InputId;
 
 // ---cut---
-await compositionClient.registerWhipOutput(compositionId, outputId, {
+await compositionClient.registerWhipOutput(compositionId, "main" as OutputId, {
   endpointUrl: fishjamClient.livestreamWhipUrl(),
   bearerToken: streamerToken,
   video: {
@@ -169,7 +168,7 @@ import { FishjamClient } from "@fishjam-cloud/js-server-sdk";
 
 const fishjamClient = new FishjamClient({
   fishjamId: process.env.FISHJAM_ID!,
-  managementToken: process.env.MANAGEMENT_TOKEN!,
+  managementToken: process.env.FISHJAM_MANAGEMENT_TOKEN!,
 });
 // ---cut---
 const recording = await fishjamClient.createCompositionRecording({
@@ -194,7 +193,7 @@ from fishjam.recording import CompositionSource
 
 fishjam_client = FishjamClient(
     fishjam_id=os.environ["FISHJAM_ID"],
-    management_token=os.environ["MANAGEMENT_TOKEN"],
+    management_token=os.environ["FISHJAM_MANAGEMENT_TOKEN"],
 )
 
 recording = fishjam_client.create_composition_recording(

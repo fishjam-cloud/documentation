@@ -75,7 +75,7 @@ Build the bundle:
 npm run build
 ```
 
-The bundle, `dist/App.js`, can weigh at most 1 MiB.
+The bundle, `dist/App.js`, can weigh at most 950,000 bytes, and `npm run build` fails for a larger one. That leaves room in the upload for the rest of the request.
 
 ## Step 2: Start the recording
 
@@ -89,7 +89,7 @@ import { FishjamClient } from "@fishjam-cloud/js-server-sdk";
 
 const fishjamClient = new FishjamClient({
   fishjamId: process.env.FISHJAM_ID!,
-  managementToken: process.env.MANAGEMENT_TOKEN!,
+  managementToken: process.env.FISHJAM_MANAGEMENT_TOKEN!,
 });
 // ---cut---
 const recording = await fishjamClient.createTemplateRecording(
@@ -117,7 +117,7 @@ from fishjam.recording import TemplateSource, TemplateSourceResolution
 
 fishjam_client = FishjamClient(
     fishjam_id=os.environ["FISHJAM_ID"],
-    management_token=os.environ["MANAGEMENT_TOKEN"],
+    management_token=os.environ["FISHJAM_MANAGEMENT_TOKEN"],
 )
 
 recording = fishjam_client.create_template_recording(

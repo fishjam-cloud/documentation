@@ -89,7 +89,7 @@ A typical room setup uses a combination of both patterns:
 
 1. The backend issues each broadcaster a **specific** publisher token — `publishPath: "my-room/<user-id>"` — so each user can only occupy their own slot.
 2. The backend issues viewers a **broad** subscriber token — `subscribePath: "my-room"` — so they discover and consume every broadcast in the room.
-3. When a new publisher joins or leaves, the viewer is informed by the relay
+3. When a new publisher joins or leaves, the viewer is informed by the relay.
 
 ## Access Control: MoQ Tokens
 
@@ -104,6 +104,12 @@ A token is attached to the relay URL as a query parameter (`?jwt=<token>`). The 
 
 Keeping publisher and subscriber tokens separate ensures that a viewer can never accidentally publish to the stream, and a publisher cannot subscribe to paths it does not own.
 
+### Token lifetime
+
+A MoQ token is valid for one hour by default. The relay enforces it for the whole session, not only when the client connects: once the token expires, the relay closes the connection, and the client has to reconnect with a new connection URL to keep publishing or watching.
+
+To issue a token with a different lifetime, pass `ttl`, in seconds, to `createMoqAccess` (`create_moq_access` in Python). The Sandbox API endpoints below accept the same value as a `ttl` query parameter.
+
 ## Where to get the Connection URL from?
 
 There are two ways to obtain a MoQ connection URL, depending on where you are in the development lifecycle.
@@ -115,20 +121,22 @@ The **Sandbox API** is a ready-made backend provided by Fishjam for development 
 To get a publisher connection URL, call:
 
 ```
-GET https://fishjam.io/api/v1/connect/{FISHJAM_ID}/room-manager/moq/{PUBLISHER-PATH}/publisher
+GET {SANDBOX_API_URL}/moq/{PUBLISHER-PATH}/publisher
 ```
 
 To get a subscriber connection URL, call:
 
 ```
-GET https://fishjam.io/api/v1/connect/{FISHJAM_ID}/room-manager/moq/{SUBSCRIBER-PATH}/subscriber
+GET {SANDBOX_API_URL}/moq/{SUBSCRIBER-PATH}/subscriber
 ```
 
 To get a full-access connection URL — one that can both publish to and subscribe on the path — call:
 
 ```
-GET https://fishjam.io/api/v1/connect/{FISHJAM_ID}/room-manager/moq/{PATH}/full-access
+GET {SANDBOX_API_URL}/moq/{PATH}/full-access
 ```
+
+`{SANDBOX_API_URL}` is your Sandbox API URL (see [Sandbox API URL](./sandbox-api-concept#sandbox-api-url-and-fishjam-id)). The path is a single URL segment, so URL-encode a path that contains `/`, for example with `encodeURIComponent`.
 
 Each returns a JSON object with a `connection_url` field — the relay URL with the JWT embedded as `?jwt=` — alongside the raw `token`.
 

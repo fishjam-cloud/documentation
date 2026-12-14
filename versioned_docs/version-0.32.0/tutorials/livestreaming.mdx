@@ -34,7 +34,7 @@ See [Audio-only calls](../how-to/backend/audio-only-calls) for more information.
 
 If you don't have a backend server setup, you can still prototype a livestreaming use-case with the Sandbox API.
 If you want to start by setting up your backend, then you can start by reading [Production Livestreaming with Server SDKs](#production-livestreaming-with-server-sdks).
-For React/React Native apps, copy both the Fishjam ID from the [Dashboard tab](https://fishjam.io/app) and the Sandbox API URL from the [Sandbox tab](https://fishjam.io/app/sandbox): the Sandbox API URL allows to generate test peer tokens, while the Fishjam ID is passed to `FishjamProvider` for media server access.
+For React/React Native apps, copy both the Fishjam ID from the **Home** page of the [Fishjam Dashboard](https://fishjam.io/app) and the Sandbox API URL from the [Sandbox tab](https://fishjam.io/app/sandbox): the Sandbox API URL lets you generate test peer tokens, while the Fishjam ID is passed to `FishjamProvider` for media server access.
 
 ### Streamer setup
 
@@ -100,13 +100,12 @@ We can now start sending media, which we can obtain from the user's camera, scre
         const { microphoneStream, toggleMicrophone } = useMicrophone();
         const { connect } = useLivestreamStreamer();
 
-        // ...
+        // First, turn on the devices (e.g. in a "Start camera" button handler)
+        await toggleCamera();
+        await toggleMicrophone();
 
-        toggleCamera();
-        toggleMicrophone();
-
-        // ...
-
+        // `cameraStream` and `microphoneStream` are set on the next render.
+        // Then publish them (e.g. in a separate "Go live" button handler)
         if (cameraStream && microphoneStream) {
           await connect({
             token: streamerToken,
@@ -132,12 +131,11 @@ We can now start sending media, which we can obtain from the user's camera, scre
         const { stream: screenShareStream, startStreaming } = useScreenShare();
         const { connect } = useLivestreamStreamer();
 
-        // ...
+        // First, start screen sharing (e.g. in a "Share screen" button handler)
+        await startStreaming();
 
-        startStreaming();
-
-        // ...
-
+        // `screenShareStream` is set on the next render.
+        // Then publish it (e.g. in a separate "Go live" button handler)
         if (screenShareStream) {
           await connect({
             token: streamerToken,
@@ -167,7 +165,7 @@ We can now start sending media, which we can obtain from the user's camera, scre
           RTCView,
         } from '@fishjam-cloud/react-native-client';
 
-        const roomName = 'my-room';
+        const roomName = 'example-room';
         const SANDBOX_API_URL = 'your-sandbox-api-url-here';
 
         // Inside your component:
@@ -177,17 +175,21 @@ We can now start sending media, which we can obtain from the user's camera, scre
         const { microphoneStream } = useMicrophone();
         const { initializeDevices } = useInitializeDevices();
 
-        // ...
+        // First, start the camera and microphone (e.g. when the screen mounts)
         await initializeDevices({ enableVideo: true, enableAudio: true });
 
-        const { streamerToken } = await getSandboxLivestream(roomName);
-        await connect({
-          inputs: {
-            video: cameraStream!,
-            audio: microphoneStream!,
-          },
-          token: streamerToken,
-        });
+        // `cameraStream` and `microphoneStream` are set on the next render.
+        // Then publish them (e.g. in a "Go live" button handler)
+        if (cameraStream && microphoneStream) {
+          const { streamerToken } = await getSandboxLivestream(roomName);
+          await connect({
+            inputs: {
+              video: cameraStream,
+              audio: microphoneStream,
+            },
+            token: streamerToken,
+          });
+        }
 
         // Render the livestream
         <View>
@@ -206,6 +208,9 @@ We can now start sending media, which we can obtain from the user's camera, scre
 
       </TabItem>
       <TabItem value="screen" label="Screen Share">
+
+      Screen sharing on mobile needs native setup first: set `android.enableScreensharing` and `ios.enableScreensharing` in the Fishjam config plugin, and on Android start a foreground service with screen sharing enabled. See [Screen sharing](../how-to/client/screensharing#installation) for the full steps.
+
       :::tip[Background streaming during screen sharing on iOS]
 
       If you want to continue screen sharing when the app goes to the background, you need to:
@@ -224,15 +229,13 @@ We can now start sending media, which we can obtain from the user's camera, scre
           useSandbox,
           useLivestreamStreamer,
           useScreenShare,
-          useInitializeDevices,
           RTCView,
         } from '@fishjam-cloud/react-native-client';
 
-        const roomName = 'my-room';
+        const roomName = 'example-room';
         const SANDBOX_API_URL = 'your-sandbox-api-url-here';
 
         // Inside your component:
-        const { initializeDevices } = useInitializeDevices();
         const { getSandboxLivestream } = useSandbox({ sandboxApiUrl: SANDBOX_API_URL });
         const { connect } = useLivestreamStreamer();
         const {
@@ -240,17 +243,20 @@ We can now start sending media, which we can obtain from the user's camera, scre
           stream: screenStream,
         } = useScreenShare();
 
-        // ...
-        await initializeDevices({ enableVideo: true, enableAudio: true });
+        // First, start screen capture (e.g. in a "Share screen" button handler)
         await startScreenCapture();
 
-        const { streamerToken } = await getSandboxLivestream(roomName);
-        await connect({
-          inputs: {
-            video: screenStream!,
-          },
-          token: streamerToken,
-        });
+        // `screenStream` is set on the next render.
+        // Then publish it (e.g. in a "Go live" button handler)
+        if (screenStream) {
+          const { streamerToken } = await getSandboxLivestream(roomName);
+          await connect({
+            inputs: {
+              video: screenStream,
+            },
+            token: streamerToken,
+          });
+        }
 
         // Render the livestream
         <View>
@@ -259,7 +265,6 @@ We can now start sending media, which we can obtain from the user's camera, scre
               style={{width: 300, height: 300}}
               mediaStream={screenStream}
               objectFit="cover"
-              mirror={true}
             />
           ) : (
             <Text>No video</Text>
@@ -353,7 +358,7 @@ We can now begin receiving the stream
       RTCView,
     } from '@fishjam-cloud/react-native-client';
 
-    const roomName = 'my-room';
+    const roomName = 'example-room';
     const SANDBOX_API_URL = 'your-sandbox-api-url-here';
 
     // Inside your component:
@@ -370,7 +375,6 @@ We can now begin receiving the stream
           style={{width: 300, height: 300}}
           mediaStream={stream}
           objectFit="cover"
-          mirror={true}
         />
       ) : (
         <Text>No video</Text>
@@ -452,7 +456,7 @@ Our backend needs to do three things to be ready for streaming:
 Now, you need to supply these generated tokens to your frontend applications (e.g. by exposing a REST endpoint).
 You most likely will want to only supply these tokens to properly authenticate and authorize streamers and viewers before giving them tokens.
 
-Then, you can start streaming as described in [Starting the stream](#starting-the-stream) and start receiving as describe in [Receiving the stream](#receiving-the-stream).
+Then, you can start streaming as described in [Starting the stream](#starting-the-stream) and start receiving as described in [Receiving the stream](#receiving-the-stream).
 
 ## See also
 

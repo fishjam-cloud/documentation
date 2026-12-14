@@ -223,6 +223,10 @@ const peerToken = await getSandboxPeerToken("roomName", "peerName");
 await joinRoom({ peerToken }); // fishjamId passed through FishjamProvider
 ```
 
+:::note
+This snippet uses the current `useSandbox` signature. Since 0.27, `useSandbox` requires your Sandbox API URL (`useSandbox({ sandboxApiUrl })`). In 0.25.x and 0.26.x, call `useSandbox()` without arguments: it derives the Sandbox API URL from the Fishjam ID set in `FishjamProvider`.
+:::
+
 ## Device Management
 
 ### Camera Device Selection
@@ -428,7 +432,7 @@ The livestreaming hooks are now exported from the main package instead of a sepa
 
 ## Removed Hooks and APIs
 
-The following hooks and APIs have been removed and are no longer available:
+The following hooks were removed in 0.25.0:
 
 ### Permission Hooks
 
@@ -447,4 +451,6 @@ const [micPermission, requestMicPermission] = useMicrophonePermissions();
 
 ### After
 
-Permissions are now handled automatically by the SDK. When you call initializeDevices(), the SDK will automatically request camera and microphone permissions if they haven't been granted yet.
+Permissions are now handled automatically by the SDK. When you call `initializeDevices()`, the SDK will automatically request camera and microphone permissions if they haven't been granted yet.
+
+`useCameraPermissions` and `useMicrophonePermissions` are available again since 0.25.2, with a different return value: a `[query, request]` tuple of async functions that resolve to `'granted'`, `'denied'` or `'prompt'`. See [Managing Permissions](./managing-devices#managing-permissions-mobile-only) if you want to check or request permissions yourself.

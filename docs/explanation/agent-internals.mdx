@@ -24,14 +24,15 @@ If you are looking for a tutorial that shows how to implement an agent, then you
 
 ## Agent lifecycle
 
-There are four steps to the lifecycle of a Fishjam Agent:
+There are five steps to the lifecycle of a Fishjam Agent:
 
 1. The agent is created in the room `roomId`.
    Fishjam generates a token that the agent will use to connect to the room.
 2. The agent connects to the room `roomId` via a WebSocket connection.
 3. The agent receives audio from **subscribed** peers in the room `roomId`.
    Subscriptions are explained in the [Peer subscriptions](#peer-subscriptions) section.
-4. The agent disconnects from the room `roomId` by closing the WebSocket connection.
+4. The agent sends its own audio to the room `roomId`.
+5. The agent disconnects from the room `roomId` by closing the WebSocket connection.
 
 We describe the steps of an agent's lifecycle in detail below.
 
@@ -47,14 +48,14 @@ An example request with [cURL](https://curl.se/) would look like:
 ```bash
 # [!code word:{"type"\: "agent"}]
 curl -XPOST -H "Authorization: Bearer $FISHJAM_MANAGEMENT_TOKEN" \
-"https://fishjam.io/api/v1/room/$ROOM_ID/peer" \
+"https://fishjam.io/api/v1/connect/$FISHJAM_ID/room/$ROOM_ID/peer" \
 --json '{"type": "agent"}'
 ```
 
 ### Step 2. Connecting to the Room
 
-Agents connect to Fishjam by initiating a WebSocket connection on the `/socket/agent/websocket` REST API endpoint.
-All communication over the WebSocket between Agent the Fishjam is done using [Protobuf messages](https://protobuf.dev/).
+Agents connect to Fishjam by initiating a WebSocket connection on the `/socket/agent/websocket` endpoint.
+All communication over the WebSocket between the agent and Fishjam is done using [Protobuf messages](https://protobuf.dev/).
 Check [Fishjam Protobuf reference](../api/reference#protobufs) for more info.  
 Once connected, the agent must authenticate with Fishjam by sending an [`AgentRequest.AuthRequest` protobuf message](../api/reference#protobufs).
 An example of initiating a connection using [websocat](https://github.com/vi/websocat) and [Buf CLI](https://buf.build/docs/cli/) would look like:
@@ -73,14 +74,14 @@ In a backend application, we suggest using the [Protobuf compiler](https://proto
 
 ### Step 3. Receiving Audio
 
-Once connected, an agent will receive chunks of audio as [`AgentRequest.TrackData` protobuf message](../api/reference#protobufs).
+Once connected, an agent will receive chunks of audio as [`AgentResponse.TrackData` protobuf message](../api/reference#protobufs).
 
 ### Step 4. Sending Audio
 
 All further steps are done via the WebSocket connection created in [Step 2](#step-2-connecting-to-the-room).
 
-To send audio to an agent, you need to create an audio track first.
-This is done by sending an [`AgentRequest.CreateTrack` protobuf message](../api/reference#protobufs).
+To send audio from the agent to the room, you need to create an audio track first.
+This is done by sending an [`AgentRequest.AddTrack` protobuf message](../api/reference#protobufs).
 Once the track is created, you can send audio to it using [`AgentRequest.TrackData` protobuf message](../api/reference#protobufs).
 
 ### Step 5. Disconnecting from the Room
@@ -94,8 +95,9 @@ It may reconnect using the same token it provided in [Step 2](#step-2-connecting
 
 <Subscriptions />
 
-The subscribe option contains parameters describing the desired output format of the peer's audio stream.
-This output format will be sent to connected agents.
+To receive audio only from the peers or tracks you choose, create the agent with `subscribeMode` set to `manual`, as described in [Selective Subscriptions](../how-to/backend/selective-subscriptions).
+
+The agent's `output` option describes the format of the audio it receives.
 
 ### Output format
 

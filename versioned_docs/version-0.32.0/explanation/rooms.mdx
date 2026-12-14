@@ -9,8 +9,14 @@ sidebar_custom_props:
 
 _Understanding different types of rooms and when to use them_
 
-Fishjam provides three distinct room types, each optimized for different use cases and scenarios.
+Fishjam provides four distinct room types, each optimized for different use cases and scenarios.
 Understanding these room types helps you choose the right approach for your application.
+
+:::info
+The [REST API reference](../api/reference#rest-api) also lists the room types `full_feature` and `broadcaster`.
+These are older names for `conference` and `livestream`, still accepted for compatibility.
+Use `conference` and `livestream` in new code.
+:::
 
 ## Conference Rooms (Default)
 
@@ -66,7 +72,7 @@ If you attempt to add video to an audio-only room:
 - Video tracks are ignored (not transmitted)
 - SDKs log warnings to help with debugging
 - Only audio from screen sharing is transmitted
-- No errors thrown, graceful degradation
+- Turning the camera on after joining (for example with `toggleCamera`) rejects with an error, so handle that rejection; a camera that is already on when you join is skipped with a warning
 
 ## Livestream Rooms
 
@@ -77,7 +83,7 @@ Livestream rooms are designed for one-to-many livestreaming scenarios where a si
 ### Key Characteristics
 
 - **One sender**: Only one streamer can send media
-- **Many receivers**: Unlimited viewers can watch
+- **Many receivers**: Many viewers can watch the same stream
 - **Optimized for scale**: Efficient distribution architecture
 
 ### Livestreaming Limitations
@@ -102,17 +108,39 @@ Livestream rooms are designed for one-to-many livestreaming scenarios where a si
 
 Livestream rooms are **20% cheaper** than conference rooms for equivalent usage.
 
+## Audio-only Livestream Rooms
+
+### What are Audio-only Livestream Rooms?
+
+Audio-only livestream rooms (`audio_only_livestream`) work like livestream rooms, but carry only audio: one streamer, many listeners.
+
+### Key Characteristics
+
+- **Same model as livestreams**: One streamer, many listeners, and the same [public or private](../explanation/livestreams) access options
+- **Audio only**: Video tracks are not transmitted
+
+### Best Use Cases
+
+- **Radio-style broadcasts** to many listeners
+- **Live audio events** with a single speaker
+
+### Cost Benefits
+
+Audio-only livestream rooms come at a **75% discount** compared to livestream rooms.
+See [Audio-only calls](../how-to/backend/audio-only-calls) for how to create one.
+
 ## Choosing the Right Room Type
 
 ### Decision Matrix
 
-| Use Case               | Room Type  | Why                                         |
-| ---------------------- | ---------- | ------------------------------------------- |
-| Classic video meetings | Conference | Multiple video sources                      |
-| Voice-only meetings    | Audio-only | Cheapest and most performant option         |
-| Live Podcasts          | Audio-only | Cheapest and most performant option         |
-| Sport streaming        | Livestream | Highly scalable and cheaper than conference |
-| Interactive workshop   | Conference | Multiple video sources                      |
+| Use Case               | Room Type             | Why                                         |
+| ---------------------- | --------------------- | ------------------------------------------- |
+| Classic video meetings | Conference            | Multiple video sources                      |
+| Voice-only meetings    | Audio-only            | Cheapest and most performant option         |
+| Live Podcasts          | Audio-only            | Cheapest and most performant option         |
+| Sport streaming        | Livestream            | Highly scalable and cheaper than conference |
+| Radio-style broadcast  | Audio-only livestream | Cheapest option for one-to-many audio       |
+| Interactive workshop   | Conference            | Multiple video sources                      |
 
 ## Video Codecs
 
@@ -131,7 +159,7 @@ We recommend using H.264 for production and VP8 for development as it works with
 
 To understand how to use each room type:
 
-- [How to implement livestreaming](../tutorials/livestreaming)
+- [Livestreaming tutorial](../tutorials/livestreaming)
 - [How to create audio-only calls](../how-to/backend/audio-only-calls)
 
 To learn about the underlying architecture:

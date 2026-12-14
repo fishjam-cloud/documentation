@@ -73,7 +73,7 @@ To obtain a MoQ connection URL you'll need your Sandbox API URL. If you don't ha
     });
 
     // Request a publisher connection URL scoped to the publisher path
-    const { connection_url: publishUrl } = await getSandboxMoqPublisherAccess(PUBLISHER_PATH);
+    const { connectionUrl: publishUrl } = await getSandboxMoqPublisherAccess(PUBLISHER_PATH);
     ```
 
   </TabItem>
@@ -88,7 +88,7 @@ To obtain a MoQ connection URL you'll need your Sandbox API URL. If you don't ha
     const SANDBOX_API_URL = "YOUR_SANDBOX_API_URL";
 
     const response = await fetch(
-      `${SANDBOX_API_URL}/moq/${PUBLISHER_PATH}/publisher`,
+      `${SANDBOX_API_URL}/moq/${encodeURIComponent(PUBLISHER_PATH)}/publisher`,
     );
     const { connection_url: publishUrl } = await response.json();
     ```
@@ -215,6 +215,10 @@ A **publisher connection URL** grants write access to a specific path. Generate 
 </Tabs>
 
 Deliver this connection URL to the mobile client, then use it to connect as described in [Connecting and publishing](#connecting-and-publishing).
+
+:::note[Token lifetime]
+The token in a connection URL is valid for one hour by default, and the relay closes the connection when it expires. To stay connected for longer, pass `ttl` (in seconds) to `createMoqAccess` / `create_moq_access`, or get a new connection URL and reconnect. See [Token lifetime](../../explanation/moq-with-fishjam#token-lifetime).
+:::
 
 ## See also
 

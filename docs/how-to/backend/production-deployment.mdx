@@ -139,7 +139,9 @@ Wire up the Fishjam client and your own authentication. The middleware below ver
     )
 
     # Your own auth (JWT, session, ...)
-    async def authenticate_user(authorization: str = Header()):
+    async def authenticate_user(authorization: str | None = Header(default=None)):
+        if authorization is None:
+            raise HTTPException(status_code=401, detail="Unauthorized")
         token = authorization.removeprefix("Bearer ")
         try:
             return jwt.decode(token, os.environ["JWT_SECRET"], algorithms=["HS256"])
@@ -209,7 +211,7 @@ Now expose the endpoint your client calls to join the room. Fishjam rooms are id
 
     # Mint a Fishjam peer token for the authenticated user
     @app.post("/api/join-room")
-    async def join_room(room_name: str = Body(embed=True), user=Depends(authenticate_user)):
+    async def join_room(room_name: str = Body(embed=True, alias="roomName"), user=Depends(authenticate_user)):
         room_id = get_or_create_room(room_name)
         options = PeerOptions(metadata={"userId": user["userId"]})
         _, peer_token = fishjam_client.create_peer(room_id, options)
@@ -296,6 +298,11 @@ Fishjam delivers notifications as a binary `application/x-protobuf` body. Read t
     )
 
     app = FastAPI()
+
+    # Your own event handlers
+    def handle_peer_connected(notification): ...
+    def handle_peer_disconnected(notification): ...
+    def handle_room_deleted(notification): ...
 
     @app.post("/api/webhooks/fishjam")
     async def fishjam_webhook(request: Request):
@@ -390,7 +397,7 @@ However, if you wish to reuse a single peer over multiple days, you can make use
     const peerId = "" as PeerId;
 
     // ---cut---
-    const newToken = fishjamClient.refreshPeerToken(roomId, peerId);
+    const newToken = await fishjamClient.refreshPeerToken(roomId, peerId);
     ```
 
   </TabItem>

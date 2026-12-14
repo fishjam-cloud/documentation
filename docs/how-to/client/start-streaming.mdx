@@ -56,6 +56,8 @@ On mobile, you should use `initializeDevices()` when you first want to stream. T
 
 Once devices are initialized, you can manage their state using the methods described in the [Managing devices](./managing-devices) guide.
 
+You can also start a single device directly with `startCamera()` or `startMicrophone()`, as in the example below. The device lists (`cameraDevices`, `microphoneDevices`) stay empty until you call `initializeDevices()`, so call it if you let users pick a device.
+
   </TabItem>
 </Tabs>
 
@@ -73,7 +75,7 @@ import { useCamera } from "@fishjam-cloud/react-client";
 export function ExampleCameraPreview() {
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const { activeCamera, selectCamera, cameraStream, cameraDevices } =
+  const { currentCamera, selectCamera, cameraStream, cameraDevices } =
     useCamera(); // [!code highlight]
 
   useEffect(() => {
@@ -83,7 +85,7 @@ export function ExampleCameraPreview() {
 
   return (
     <div>
-      <p>Active camera: {activeCamera?.label ?? "None"}</p>
+      <p>Selected camera: {currentCamera?.label ?? "None"}</p>
       <select onChange={(e) => selectCamera(e.target.value)}>
         {cameraDevices.map(({ label, deviceId }) => (
           <option key={deviceId} value={deviceId}>

@@ -1,27 +1,28 @@
 ---
 title: "Debug logging"
 sidebar_position: 17
-description: Enable SDK debug logging to troubleshoot connectivity and media issues in web applications.
+description: Enable SDK debug logging to troubleshoot connectivity and media issues in React and React Native applications.
 sidebar_custom_props:
   group: "Troubleshooting & upgrades"
-  platform: web
 ---
 
-# Debug logging <span className="badge badge--web">Web</span>
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
 
-:::note
-This guide is exclusively for **Web** (React) applications.
-:::
+# Debug logging
 
 The Fishjam SDK includes a built-in debugging mode to help developers troubleshoot connectivity and media issues during development. This feature controls the verbosity of the SDK's internal logging mechanisms.
 
 ## Overview
 
-By default, the SDK suppresses internal logs to keep your browser console clean in production environments. Enabling `debug` mode allows the SDK to output warnings and errors to the console, prefixed with `[FISHJAM]`.
+By default, the SDK suppresses internal logs to keep your console clean in production environments. Enabling `debug` mode allows the SDK to output warnings and errors to the console, prefixed with `[FISHJAM]`.
 
 ## Usage
 
-To enable debugging in a React application, pass the `debug` prop to the `FishjamProvider`.
+To enable debugging, pass the `debug` prop to the `FishjamProvider`.
+
+<Tabs groupId="platform">
+  <TabItem value="web" label="React (Web)">
 
 ```tsx
 import React from "react";
@@ -40,6 +41,30 @@ function Root() {
   );
 }
 ```
+
+  </TabItem>
+  <TabItem value="mobile" label="React Native (Mobile)">
+
+```tsx
+import React from "react";
+const App = () => null;
+// ---cut---
+import { FishjamProvider } from "@fishjam-cloud/react-native-client";
+
+function Root() {
+  return (
+    <FishjamProvider
+      fishjamId="your-fishjam-id"
+      debug // Enable debug logs
+    >
+      <App />
+    </FishjamProvider>
+  );
+}
+```
+
+  </TabItem>
+</Tabs>
 
 We recommend toggling this based on your environment variables:
 
@@ -61,7 +86,7 @@ const App = () => null;
 
 ## Behavior
 
-- **Enabled (`true`):** The SDK will log internal warnings (e.g., permission errors, socket closures, signaling issues) and errors to the browser console. All logs are prefixed with `[FISHJAM]` for easy filtering.
+- **Enabled (`true`):** The SDK will log internal warnings (e.g., permission errors, socket closures, signaling issues) and errors to the console (the browser console on web, the Metro or device logs on React Native). All logs are prefixed with `[FISHJAM]` for easy filtering.
 - **Disabled (`false` or `undefined`):** The SDK operates silently, suppressing internal `console.warn` and `console.error` calls to prevent console pollution.
 
 ### Example Output

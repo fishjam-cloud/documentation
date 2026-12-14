@@ -25,12 +25,12 @@ Every camera frame reaches your `onFrame` worklet. Calling `render(...)` gives y
 
 On top of the [Vision Camera setup](./vision-camera-source.mdx#prerequisites):
 
-- `react-native-webgpu` ≥ 0.10.1
-- `unplugin-typegpu` in your app's Babel config (the TGSL shaders need its build-time transform)
-- iOS 17+: the camera-import path relies on Metal external-texture features not guaranteed on earlier versions. The [base integration](./vision-camera-source.mdx) has no such requirement, so you can keep your `ios.deploymentTarget` unchanged and gate WebGPU usage at runtime.
+- `react-native-webgpu` 0.10.1 to 0.11.x. Version 0.12 and newer reject the `rnwebgpu/native-texture` GPU feature that `@fishjam-cloud/react-native-vision-camera-source` 0.32.0 requests, so `useCameraWebGpuDevice` can't create a device.
+- `typegpu` and `unplugin-typegpu` 0.11, the TypeGPU version the package uses, with `unplugin-typegpu` in your app's Babel config (the TGSL shaders need its build-time transform). Your shaders call the package's `sampleCamera`, which only works when your app and the package share one copy of TypeGPU.
+- On iOS, a GPU that supports the `dawn-multi-planar-formats` feature, which the camera import needs. `useCameraWebGpuDevice` reports an `error` when the device can't provide it. The [base integration](./vision-camera-source.mdx) has no such requirement, so you can keep your `ios.deploymentTarget` unchanged and gate WebGPU usage at runtime.
 
 ```bash npm2yarn
-npm install react-native-webgpu typegpu unplugin-typegpu
+npm install react-native-webgpu@0.11 typegpu@0.11 unplugin-typegpu@0.11
 ```
 
 ```js title='babel.config.js'
@@ -57,7 +57,7 @@ To use your own device instead, pass it as the `device` option of `useVisionCame
 ## Publish the camera through your own shaders
 
 :::tip[First time?]
-The [WebGPU effects tutorial](../../tutorials/webgpu-effects.mdx) builds the same kind of pipeline step by step on Fishjam's own camera, from a passthrough render pass to a watermark overlay and a color effect. The shaders and render passes carry over; only the setup around them differs.
+The [WebGPU effects tutorial](../../tutorials/webgpu-effects.mdx) builds the same kind of pipeline step by step on Fishjam's own camera, from a passthrough render pass to a watermark overlay and a color effect. The shaders and render passes carry over; only the setup around them differs. Import the helpers, such as `createCameraShaderBindings`, from `@fishjam-cloud/react-native-vision-camera-source/webgpu`, not from `@fishjam-cloud/video-effects`: the two packages ship separate toolkits with slightly different signatures.
 :::
 
 The example below publishes the camera in grayscale. To apply your own effect, replace the fragment stage. Your component only does the drawing; the hook handles publishing, GPU synchronization with the video encoder, timestamps and frame lifetimes.

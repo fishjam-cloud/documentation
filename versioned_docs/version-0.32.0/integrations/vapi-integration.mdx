@@ -145,7 +145,7 @@ Pass the call ID and your VAPI API key to Fishjam. Fishjam handles the rest.
 
     const fishjamClient = new FishjamClient({
       fishjamId: process.env.FISHJAM_ID!,
-      managementToken: process.env.FISHJAM_TOKEN!,
+      managementToken: process.env.FISHJAM_MANAGEMENT_TOKEN!,
     });
 
     const room = await fishjamClient.createRoom();
@@ -167,7 +167,7 @@ Pass the call ID and your VAPI API key to Fishjam. Fishjam handles the rest.
 
     fishjam_client = FishjamClient(
         fishjam_id=os.environ["FISHJAM_ID"],
-        management_token=os.environ["FISHJAM_TOKEN"],
+        management_token=os.environ["FISHJAM_MANAGEMENT_TOKEN"],
     )
 
     room = fishjam_client.create_room()
@@ -199,7 +199,7 @@ The peer is then removed and a `PeerDeleted` notification is sent.
 
     const fishjamClient = new FishjamClient({
       fishjamId: process.env.FISHJAM_ID!,
-      managementToken: process.env.FISHJAM_TOKEN!,
+      managementToken: process.env.FISHJAM_MANAGEMENT_TOKEN!,
     });
     const roomId = '' as RoomId;
     const callId = '';
@@ -224,6 +224,7 @@ The peer is then removed and a `PeerDeleted` notification is sent.
         # [!code highlight]
         auto_close=True,
     )
+    peer = fishjam_client.create_vapi_agent(room.id, options)
     ```
 
   </TabItem>

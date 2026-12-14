@@ -1,7 +1,7 @@
 ---
 sidebar_position: 10
 title: "Metadata"
-description: "How to use metadata"
+description: "Attach custom JSON metadata to a peer when joining, update it during a call, and read other peers' metadata."
 sidebar_custom_props:
   group: "Room & peers"
 ---
@@ -98,7 +98,7 @@ type PeerMetadata = {
   displayName: string;
 };
 
-export function JoinRoomButton() {
+export function UpdateNameButton() {
   const { updatePeerMetadata } = useUpdatePeerMetadata<PeerMetadata>(); // [!code highlight]
 
   const onPressUpdateName = useCallback(async () => {
@@ -139,7 +139,7 @@ export function UpdateNameButton() {
 
 Peer metadata is available as the `metadata` property for each peer. Therefore, when you list your peers with the `usePeers` hook, you can read
 the metadata associated with them.
-Note that the `metadata.peer` property contains only the metadata set by the client SDK (as in the examples examples above).
+Note that the `metadata.peer` property contains only the metadata set by the client SDK (as in the examples above).
 The metadata set on the server side is available as `metadata.server`.
 Learn more about server metadata [here](../backend/server-setup#metadata).
 
@@ -165,7 +165,7 @@ export function ListAllNames() {
     <div>
       {remotePeers.map((peer) => (
         // [!code highlight:5]
-        <span>
+        <span key={peer.id}>
           Display name: {peer.metadata?.peer.displayName}
           <br />
           Real name: {peer.metadata?.server.realName}

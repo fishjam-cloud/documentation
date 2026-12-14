@@ -32,6 +32,8 @@ That token is the only one accepted on the publish endpoint. Your Management Tok
 
 `endpoint_route` is relative to the composition, so the full address is `https://rtc.fishjam.io/api/composition/<YOUR_COMPOSITION_ID>/whip/<YOUR_INPUT_ID>`. Point any WHIP publisher there and authenticate with that token. A `whip_server` input takes WebRTC from anything that speaks WHIP: a phone's camera, a laptop webcam, a browser tab, a screen share, or a hardware encoder. OBS has WHIP output built in.
 
+For `rtmp_server`, the register response returns a `publish_url`: the RTMP address to push to, with the stream key already in it. `registerRtmpInput` (`register_rtmp_input` in Python) returns that address directly. Configure your encoder to publish to it.
+
 Unregister any input with `unregisterInput`.
 
 ## Outputs

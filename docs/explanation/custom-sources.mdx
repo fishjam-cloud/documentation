@@ -85,8 +85,8 @@ The native layer re-paces pushes into the continuous real-time frame stream the 
 
 ## Platform foundations
 
-- **iOS**: video surfaces are IOSurface-backed, BGRA8 (`bgra8unorm` as a render target). The WebGPU camera import relies on Metal external-texture features that are only guaranteed on iOS 17+; publishing frames without WebGPU has no such requirement.
-- **Android**: video surfaces are `AHardwareBuffer`s, RGBA8 (`rgba8unorm`). The camera arrives as an opaque YCbCr buffer, so the WebGPU toolkit's `sampleCamera` performs the BT.709 limited-range YUV→RGB conversion in-shader.
+- **iOS**: video surfaces are IOSurface-backed, BGRA8 (`bgra8unorm` as a render target). The WebGPU camera import needs a GPU device with the `dawn-multi-planar-formats` feature, the same as [camera effects](./camera-effects.mdx#platform-foundations); publishing frames without WebGPU doesn't need it.
+- **Android**: video surfaces are `AHardwareBuffer`s, RGBA8 (`rgba8unorm`). A VisionCamera frame arrives as an opaque YCbCr buffer, so the `/webgpu` toolkit's `sampleCamera` performs the BT.709 limited-range YUV→RGB conversion in-shader. Fishjam's own camera is converted to RGBA before camera effects receive it.
 
 ## Where to go next
 

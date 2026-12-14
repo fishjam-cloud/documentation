@@ -18,9 +18,9 @@ This guide is exclusively for **Mobile** (React Native) applications.
 
 Picture in Picture (PiP) allows your app to display video content in a small window that floats above other apps when the user backgrounds your application. This is especially useful for video calls and livestreaming where users want to multitask while staying connected.
 
-The SDK provides two Picture in Picture modes depending on your use case:
+The PiP window always shows the video of the `mediaStream` passed to the `RTCPIPView` component that has PiP enabled. The setup differs depending on your use case:
 
-- **Conferencing**: For interactive video calls with multiple participants. Uses a **custom split-screen layout** in the PiP window showing your local camera (left) and the active speaker (right) with automatic voice activity detection.
+- **Conferencing**: For interactive video calls with multiple participants. The PiP window shows one stream, for example the active speaker's camera. You choose the stream; see [Active Speaker in PiP](#active-speaker-in-pip).
 - **Livestreaming**: For viewing livestreams. Displays the **full WHEP stream video** in the Picture in Picture window using the native video player's PiP functionality.
 
 Choose the scenario that matches your application below.
@@ -208,7 +208,7 @@ export function VideoCallScreen() {
 }
 ```
 
-By default, Picture in Picture will start automatically when the app goes to the background and stop when it returns to the foreground.
+With `startAutomatically` and `stopAutomatically` set to `true`, Picture in Picture starts automatically when the app goes to the background and stops when it returns to the foreground.
 
 ### Configuration Options
 
@@ -244,11 +244,19 @@ export function VideoCallScreen() {
 
 #### Configuration Properties
 
-**startAutomatically**: When `true`, Picture in Picture starts automatically when the app goes to the background. Default: `true`
+Options you leave out are treated as `false`, so set the ones you need explicitly.
 
-**stopAutomatically**: When `true`, Picture in Picture stops automatically when the app returns to the foreground. Default: `true`
+**enabled**: When `true`, enables Picture in Picture functionality for this view. Without it, PiP is off.
 
-**enabled**: When `true`, enables Picture in Picture functionality for this view.
+**startAutomatically**: When `true`, Picture in Picture starts automatically when the app goes to the background.
+
+**stopAutomatically**: When `true`, Picture in Picture stops automatically when the app returns to the foreground. iOS only: on Android, the system always closes the PiP window when the user returns to the app.
+
+**preferredSize**: The preferred size of the PiP window, as `{ width, height }`. Sets the window's aspect ratio. Defaults to 1920×1080.
+
+**allowsCameraInBackground**: iOS only (16.0+). When `true`, the local camera keeps capturing while the app is in PiP. Requires the `voip` background mode.
+
+**fallbackView**: iOS only. A React element shown in the PiP window while the stream has no video track.
 
 ### Manual Control
 
@@ -379,7 +387,7 @@ const styles = StyleSheet.create({
 
 ### Platform-Specific Behavior
 
-Both Android and iOS display a split-screen layout in Picture in Picture mode with your local camera on the left and the active speaker on the right. The active speaker is automatically determined by voice activity detection (VAD).
+On both Android and iOS, the PiP window shows the video of the stream passed to the `RTCPIPView`. It doesn't switch streams on its own; see [Active Speaker in PiP](#active-speaker-in-pip).
 
 #### Android
 
@@ -393,11 +401,42 @@ With only the `audio` background mode, the microphone continues to work but the 
 
 When `allowsCameraInBackground` is enabled together with the `voip` background mode, the camera continues to capture in PiP mode (iOS 16.0+).
 
-### Active Speaker Detection
+### Active Speaker in PiP
 
-The secondary view (right side) automatically displays the remote participant who is currently speaking, based on voice activity detection (VAD). When no one is speaking, it will show the last active speaker if available, fall back to the first remote participant with a video track, or show the placeholder text if no remote video is available.
+To show whoever is talking in the PiP window, pick the stream yourself and pass it to `RTCPIPView`. The [`useVAD`](../../api/mobile/variables/useVAD) hook tells you which peers are currently speaking:
 
-This automatic switching ensures the most relevant video is always displayed in the Picture in Picture window.
+```tsx
+import React from "react";
+import {
+  RTCPIPView,
+  usePeers,
+  useVAD,
+} from "@fishjam-cloud/react-native-client";
+
+export function ActiveSpeakerPip() {
+  const { remotePeers } = usePeers();
+  const speaking = useVAD({ peerIds: remotePeers.map((peer) => peer.id) }); // [!code highlight]
+
+  // The first peer that is speaking, or the first remote peer if nobody is
+  const activeSpeaker =
+    remotePeers.find((peer) => speaking[peer.id]) ?? remotePeers[0];
+  const stream = activeSpeaker?.cameraTrack?.stream;
+
+  if (!stream) return null;
+
+  return (
+    <RTCPIPView
+      mediaStream={stream}
+      style={{ width: 300, height: 200 }}
+      pip={{
+        enabled: true,
+        startAutomatically: true,
+        stopAutomatically: true,
+      }}
+    />
+  );
+}
+```
 
 ### Combining with Background Calls
 
@@ -518,11 +557,15 @@ Configure Picture in Picture behavior using the `pip` prop:
 
 #### Configuration Properties
 
-**enabled**: Enable or disable Picture in Picture functionality.
+Options you leave out are treated as `false`, so set the ones you need explicitly.
 
-**startAutomatically**: When `true`, Picture in Picture starts automatically when the app goes to the background. Default: `true`
+**enabled**: Enable or disable Picture in Picture functionality. Without it, PiP is off.
 
-**stopAutomatically**: When `true`, Picture in Picture stops automatically when the app returns to the foreground. Default: `true`
+**startAutomatically**: When `true`, Picture in Picture starts automatically when the app goes to the background.
+
+**stopAutomatically**: When `true`, Picture in Picture stops automatically when the app returns to the foreground. iOS only: on Android, the system always closes the PiP window when the user returns to the app.
+
+The conferencing tab lists the other options (`preferredSize`, `allowsCameraInBackground`, `fallbackView`). They work the same way here.
 
 ### Complete Example
 
@@ -611,7 +654,7 @@ Picture in Picture is supported on Android 8.0 (API level 26) and above. The nat
 
 #### iOS
 
-Picture in Picture requires the `audio` background mode. Uses the native AVPictureInPictureController to display the video. The WHEP stream continues playing in the PiP window. When `autoStopPip` is enabled, PiP stops automatically when returning to the app.
+Picture in Picture requires the `audio` background mode. Uses the native AVPictureInPictureController to display the video. The WHEP stream continues playing in the PiP window. When `stopAutomatically` is `true`, PiP stops automatically when returning to the app.
 
   </TabItem>
 </Tabs>

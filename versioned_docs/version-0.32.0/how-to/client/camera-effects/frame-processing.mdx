@@ -20,14 +20,16 @@ Use this guide when you want to **read** frames. To **change** the published vid
 ## Prerequisites
 
 - `@fishjam-cloud/react-native-client` **0.30.2** or newer, with your app wrapped in `FishjamProvider` (see [Installation](../installation.mdx))
-- React Native 0.86 with the New Architecture enabled
+- React Native 0.86 (Expo SDK 57) with the New Architecture enabled. Expo SDK 58 (React Native 0.88) is not supported yet, because `@fishjam-cloud/react-native-worklets` is built for React Native 0.86.
 - Android 8.0 (API 26) or newer on Android devices
 
 ```bash npm2yarn
-npm install @fishjam-cloud/react-native-worklets react-native-worklets
+npm install @fishjam-cloud/react-native-worklets react-native-worklets@~0.12.1 @fishjam-cloud/react-native-webrtc
 ```
 
-The minor version of `@fishjam-cloud/react-native-worklets` follows `react-native-worklets`: `0.12.x` works with `react-native-worklets` `0.12.x`. Add the worklets Babel plugin as the last entry in your Babel plugins, then rebuild the native app:
+The minor version of `@fishjam-cloud/react-native-worklets` follows `react-native-worklets`: `0.12.x` works with `react-native-worklets` `0.12.x`. Expo SDK 57 recommends `react-native-worklets` 0.10, so if your app uses `react-native-reanimated`, upgrade it to 4.6, the release that works with `react-native-worklets` 0.12. The example below imports from `@fishjam-cloud/react-native-webrtc`, so add it as a direct dependency, at the same version as `@fishjam-cloud/react-native-client`.
+
+Add the worklets Babel plugin as the last entry in your Babel plugins, then rebuild the native app:
 
 ```js title='babel.config.js'
 module.exports = {
