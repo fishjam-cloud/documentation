@@ -112,44 +112,17 @@ Note that for development purposes, you can [use the Sandbox API to generate a v
 Each call to `createLivestreamViewerToken` is a request to Fishjam.
 When many viewers join at once, your backend can sign viewer tokens itself, with your own signing key.
 
-First, create a signing key once.
-Fishjam returns its private key only in this response, so we suggest storing the key's ID and private key as environment variables of your backend.
+First, create a signing key once:
 
-<Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+```bash
+curl -X POST "https://fishjam.io/api/v1/connect/$FISHJAM_ID/signing-keys" \
+  -H "Authorization: Bearer $FISHJAM_MANAGEMENT_TOKEN" \
+  --json '{"name": "my-backend"}'
+```
 
-    ```ts
-    const fishjamId = '';
-    const managementToken = '';
-
-    // ---cut---
-    import { FishjamClient } from '@fishjam-cloud/js-server-sdk';
-
-    const fishjamClient = new FishjamClient({
-      fishjamId,
-      managementToken,
-    });
-
-    const { id, privateKey } = await fishjamClient.createSigningKey({ name: 'my-backend' }); // [!code highlight]
-    ```
-
-  </TabItem>
-
-  <TabItem value="python" label="Python">
-
-    ```python
-    from fishjam import FishjamClient
-
-    fishjam_client = FishjamClient(
-      fishjam_id=fishjam_id,
-      management_token=management_token,
-    )
-
-    signing_key = fishjam_client.create_signing_key(name="my-backend") # [!code highlight]
-    ```
-
-  </TabItem>
-</Tabs>
+The response contains the key's ID and private key in `data.id` and `data.privateKey`.
+Fishjam returns its private key only in this response, so we suggest storing both as environment variables of your backend.
+You can also create a signing key with `createSigningKey` in TypeScript or `create_signing_key` in Python.
 
 Then, whenever a viewer wants to join, sign a token for them, without a request to Fishjam.
 Your app uses it like any other viewer token, as shown in [Connecting to a private room](#connecting-to-a-private-room):
@@ -197,6 +170,13 @@ A viewer that connects with an ID that already watches the livestream replaces t
 Signed viewer tokens can't be revoked: they stay valid until they expire, even if you delete the viewer.
 Deleting the signing key stops new viewers from connecting with its tokens, while connected viewers keep watching.
 :::
+
+To delete a signing key, call `deleteSigningKey` in TypeScript, `delete_signing_key` in Python, or the API:
+
+```bash
+curl -X DELETE "https://fishjam.io/api/v1/connect/$FISHJAM_ID/signing-keys/$FISHJAM_SIGNING_KEY_ID" \
+  -H "Authorization: Bearer $FISHJAM_MANAGEMENT_TOKEN"
+```
 
 ### Connecting to a private room
 
