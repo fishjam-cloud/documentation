@@ -26,10 +26,12 @@ iOS captures the whole screen, including other apps, with a **Broadcast Upload E
 The extension runs in its own process and passes the frames to your app through an **App Group**.
 
 1. In Xcode, add a target of type **Broadcast Upload Extension** to your app, without a UI extension.
-2. Replace the extension's code with the files from the `ScreenBroadcastExtension` folder of the [iOS example app](https://github.com/fishjam-cloud/web-client-sdk/tree/main/examples/ios-client/ScreenBroadcastExtension).
+2. Replace the extension's code with the files from the [`BroadcastExtension`](https://github.com/fishjam-cloud/ios-client/tree/main/BroadcastExtension) folder of the SDK package.
+   Don't add the **FishjamClient** library to the extension: the extension only passes frames, and the SDK in your app sends them.
 3. Add the **App Groups** capability to both your app and the extension, with the same group, for example `group.com.example.app`.
 4. Add the group to the extension's `Info.plist` under `RTCAppGroupIdentifier`.
-5. Add the group and the extension's bundle identifier to your app's `Info.plist`:
+5. Add the group and the extension's bundle identifier to your app's `Info.plist`.
+   The extension's bundle identifier must start with your app's bundle identifier.
 
 ```xml title="Info.plist"
 <key>RTCAppGroupIdentifier</key>

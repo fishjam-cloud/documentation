@@ -15,8 +15,6 @@ import TabItem from "@theme/TabItem";
 This guide shows how to add the Fishjam SDK to a native iOS or Android app.
 For React and React Native, see [Installation](../client/installation).
 
-{/* TODO: replace the package URL, the Maven coordinates and the versions once the SDKs are published. */}
-
 <Tabs groupId="native">
   <TabItem value="ios" label="iOS (Swift)">
 
@@ -24,23 +22,25 @@ The iOS SDK supports iOS 15 and later, and is distributed with Swift Package Man
 
 ## Add the package
 
-In Xcode, choose **File > Add Package Dependencies…**, enter the package URL, and add the **FishjamClient** library to your app target:
+In Xcode, choose **File > Add Package Dependencies…** and enter the package URL:
 
 ```text
-https://github.com/fishjam-cloud/web-client-sdk
+https://github.com/fishjam-cloud/ios-client
 ```
+
+Set the dependency rule to **Up to Next Major Version**, starting at `0.31.1`, and add the **FishjamClient** library to your app target.
 
 If your app is itself a Swift package, add the dependency to `Package.swift` instead:
 
 ```swift title="Package.swift"
 dependencies: [
-    .package(url: "https://github.com/fishjam-cloud/web-client-sdk", from: "0.31.0"),
+    .package(url: "https://github.com/fishjam-cloud/ios-client", from: "0.31.1"),
 ],
 targets: [
     .target(
         name: "MyApp",
         dependencies: [
-            .product(name: "FishjamClient", package: "web-client-sdk"),
+            .product(name: "FishjamClient", package: "ios-client"),
         ]
     ),
 ]
@@ -71,12 +71,13 @@ Without them, iOS closes the app the first time it starts the camera or micropho
   <TabItem value="android" label="Android (Kotlin)">
 
 The Android SDK supports Android 7.0 (API level 24) and later.
-Your app needs `compileSdk` 35 or later, and Jetpack Compose to show video.
+Your app needs `compileSdk` 35 or later, Java 17, and Jetpack Compose to show video.
+The SDK includes native code for `arm64-v8a` and `x86_64` devices and emulators.
 
 ## Add the repositories
 
-The SDK's WebRTC dependency is served from JitPack.
-Add it to the repositories in `settings.gradle.kts`:
+The SDK is published to Maven Central, and its WebRTC dependency is served from JitPack.
+Add both to the repositories in `settings.gradle.kts`:
 
 ```kotlin title="settings.gradle.kts"
 dependencyResolutionManagement {
@@ -95,11 +96,19 @@ Add the SDK to your app module's `build.gradle.kts`:
 
 ```kotlin title="app/build.gradle.kts"
 dependencies {
-    implementation("io.fishjam:fishjam-client:0.31.0")
+    implementation("io.fishjam:client:0.31.1")
 }
 ```
 
 Then sync the project.
+
+For [VoIP calls](./voip-calls), add `io.fishjam:client-voip` instead. It already depends on `io.fishjam:client`:
+
+```kotlin title="app/build.gradle.kts"
+dependencies {
+    implementation("io.fishjam:client-voip:0.31.1")
+}
+```
 
 ## Camera and microphone access
 

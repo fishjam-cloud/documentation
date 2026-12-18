@@ -40,14 +40,14 @@ After you tap it, the app shows your camera and the camera of everyone else in t
   <TabItem value="ios" label="iOS (Swift)">
 
 1. In Xcode, create a new **App** project with the **SwiftUI** interface, and set its minimum deployment target to iOS 15 or later.
-2. Choose **File > Add Package Dependencies…**, enter `https://github.com/fishjam-cloud/web-client-sdk`, and add the **FishjamClient** library to the app target.
+2. Choose **File > Add Package Dependencies…**, enter `https://github.com/fishjam-cloud/ios-client`, and add the **FishjamClient** library to the app target.
 3. In the target's **Info** tab, add **Privacy - Camera Usage Description** and **Privacy - Microphone Usage Description**, each with a short reason, such as "Used in video calls".
 
   </TabItem>
   <TabItem value="android" label="Android (Kotlin)">
 
 1. In Android Studio, create a new **Empty Activity** project with a minimum SDK of API 24 or higher.
-2. Add JitPack to the repositories in `settings.gradle.kts`:
+2. Add Maven Central and JitPack to the repositories in `settings.gradle.kts`:
 
    ```kotlin title="settings.gradle.kts"
    dependencyResolutionManagement {
@@ -63,7 +63,7 @@ After you tap it, the app shows your camera and the camera of everyone else in t
 
    ```kotlin title="app/build.gradle.kts"
    dependencies {
-       implementation("io.fishjam:fishjam-client:0.31.0")
+       implementation("io.fishjam:client:0.31.1")
    }
    ```
 

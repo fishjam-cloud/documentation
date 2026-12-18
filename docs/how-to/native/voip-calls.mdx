@@ -135,12 +135,13 @@ struct CallsApp: App {
 
 Calls ring on Android 8 (API 26) and later. The device needs Google Play services for FCM.
 
-1. Add Firebase to your app, as in [Firebase's setup guide](https://firebase.google.com/docs/android/setup): put `google-services.json` in the app module and apply the `com.google.gms.google-services` Gradle plugin.
-   The SDK already depends on Firebase Cloud Messaging and declares its call components in its own manifest.
+1. Use the `io.fishjam:client-voip` artifact instead of `io.fishjam:client`, as in [Installation](./installation#add-the-dependency).
+2. Add Firebase to your app, as in [Firebase's setup guide](https://firebase.google.com/docs/android/setup): put `google-services.json` in the app module and apply the `com.google.gms.google-services` Gradle plugin.
+   `client-voip` already depends on Firebase Cloud Messaging and declares its call components in its own manifest.
    That includes its own messaging service, which receives all of your app's FCM messages.
    If your app already has a messaging service, add a `<meta-data>` entry named `VoIPFallbackMessagingService` to the `<application>` element, with the service's full class name as its value.
    The SDK passes that service the messages that aren't calls, and the token.
-2. Attach the SDK when your app starts:
+3. Attach the SDK when your app starts:
 
 ```kotlin
 class CallsApplication : Application() {
