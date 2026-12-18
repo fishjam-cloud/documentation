@@ -12,12 +12,14 @@ The **Fishjam Skill** gives any skills-compatible coding assistant accurate, alw
 
 ## What it covers
 
-The skill is one entry in Software Mansion's `skills` plugin, and it spans the whole Fishjam stack — backend, web, and mobile:
+The skill is one entry in Software Mansion's `skills` plugin, and it spans the whole Fishjam stack — backend, web, and mobile (React Native and native Android and iOS):
 
 - **Platform fundamentals** — rooms, peers, tracks, the two-tier auth model, notifications, and the REST API.
 - **Server SDKs (Node & Python)** — including AI voice agents and the Gemini Live integration.
 - **React web client** — the `@fishjam-cloud/react-client` hooks and providers.
 - **React Native / Expo client** — permissions, foreground service, CallKit, screen share, and Picture-in-Picture.
+- **Native Android client (Kotlin)** — `io.fishjam:client`: connection, camera and microphone, audio routing, screen share, foreground service, Picture-in-Picture, and VoIP calls (`io.fishjam:client-voip`).
+- **Native iOS client (Swift)** — `FishjamClient`: connection, camera and microphone, audio routing, screen share with a Broadcast Upload Extension, CallKit, Picture-in-Picture, and VoIP calls.
 
 ## Install
 
@@ -29,7 +31,7 @@ npx skills add software-mansion-labs/skills
 
 ## How it activates
 
-No command needed. The skill auto-loads whenever you mention Fishjam or a Fishjam SDK/API in your prompts, like `@fishjam-cloud/react-client`, `FishjamClient`, or `managementToken`.
+No command needed. The skill auto-loads whenever you mention Fishjam or a Fishjam SDK/API in your prompts, like `@fishjam-cloud/react-client`, `io.fishjam.client`, `FishjamClient`, or `managementToken`.
 
 ## Why it helps
 
