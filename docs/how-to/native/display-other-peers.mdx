@@ -1,0 +1,197 @@
+---
+title: Display other peers on iOS and Android
+sidebar_label: Display other peers
+sidebar_position: 4
+description: Render the video of other peers in a native iOS (Swift) or Android (Kotlin) app, and show who is speaking.
+sidebar_custom_props:
+  group: "Media"
+---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
+# Display other peers on iOS and Android
+
+This guide shows how to render the video of the other peers in a room and show who's speaking.
+For React and React Native, see [Display media of other peers](../client/list-other-peers).
+
+## Get the peers in the room
+
+`roomState` holds the local peer and the remote peers.
+Before you join and after you leave, it has no remote peers, but `localPeer` still carries the camera preview if the camera is on.
+Each peer has its tracks split out by source: `cameraTrack`, `microphoneTrack`, `screenShareVideoTrack` and `screenShareAudioTrack`, plus the lists `customVideoTracks` and `customAudioTracks`.
+
+List the peers and give each one a tile.
+The local camera goes first, as a preview that's mirrored when the front camera is on:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+struct PeersView: View {
+    @ObservedObject var client: FishjamClient
+
+    var body: some View {
+        ScrollView {
+            if let preview = client.roomState.localPeer?.cameraTrack?.videoTrack {
+                VideoView(
+                    track: preview,
+                    mirror: client.currentCamera?.front == true
+                )
+                .frame(height: 200)
+            }
+            ForEach(client.roomState.remotePeers, id: \.id) { peer in
+                PeerTile(peer: peer, speaking: client.voiceActivity[peer.id] == true)
+            }
+        }
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+@Composable
+fun Peers(client: FishjamClient) {
+    val room by client.roomState.collectAsState()
+    val speaking by client.voiceActivity.collectAsState()
+    val currentCamera by client.currentCamera.collectAsState()
+
+    LazyColumn {
+        room.localPeer?.cameraTrack?.videoTrack?.let { preview ->
+            item {
+                VideoView(
+                    track = preview,
+                    modifier = Modifier.fillMaxWidth().height(200.dp),
+                    mirror = currentCamera?.front == true
+                )
+            }
+        }
+        items(room.remotePeers, key = { it.id }) { peer ->
+            PeerTile(peer, speaking = speaking[peer.id] == true)
+        }
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+## Render a peer's video
+
+`VideoView` draws a video track.
+It's a SwiftUI view on iOS and a composable on Android.
+A track's `videoTrack` is `nil` (`null` on Android) until its media reaches the device, so check for it before you render:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+struct PeerTile: View {
+    let peer: PeerWithTracks
+    let speaking: Bool
+
+    var body: some View {
+        ZStack {
+            if let camera = peer.cameraTrack,
+               let video = camera.videoTrack,
+               camera.metadata?.paused != true {
+                VideoView(track: video, objectFit: .cover)
+            } else {
+                Text("Camera off")
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 200)
+        .background(Color.black)
+        .border(speaking ? Color.green : Color.clear, width: 3)
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+@Composable
+fun PeerTile(peer: PeerWithTracks, speaking: Boolean) {
+    val camera = peer.cameraTrack
+    val video = camera?.videoTrack
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(200.dp)
+            .background(Color.Black)
+            .border(3.dp, if (speaking) Color.Green else Color.Transparent),
+        contentAlignment = Alignment.Center
+    ) {
+        if (video != null && camera.metadata?.paused != true) {
+            VideoView(
+                track = video,
+                modifier = Modifier.fillMaxWidth(),
+                objectFit = ObjectFit.Cover
+            )
+        } else {
+            Text("Camera off", color = Color.White)
+        }
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+`objectFit` sets how a frame fills the view: `cover`, the default, fills the view and crops the edges, while `contain` shows the whole frame.
+`mirror` flips the video horizontally, which suits a preview of the front camera.
+
+When a peer turns their camera off, the track stays in the room with `metadata.paused` set to `true`.
+The tile above shows a placeholder for a paused camera.
+
+Render a peer's `screenShareVideoTrack` with `VideoView` the same way.
+
+Remote audio plays automatically and needs no view.
+
+## Show who's speaking
+
+`voiceActivity` maps each peer's ID to whether they're speaking right now, including the local peer.
+The tile above uses it to draw a green border around whoever is speaking.
+
+To react at the moment someone starts or stops speaking, listen for the `voiceActivityChanged` event (`VoiceActivityChanged` on Android):
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+Text("Call")
+    .task {
+        for await event in client.events {
+            if case let .voiceActivityChanged(peerId, _, vadStatus) = event {
+                print("\(peerId) speaking: \(vadStatus == .speech)")
+            }
+        }
+    }
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+LaunchedEffect(client) {
+    client.events.collect { event ->
+        if (event is FishjamEvent.VoiceActivityChanged) {
+            val speaking = event.vadStatus == VadStatus.Speech
+            Log.d("Fishjam", "${event.peerId} speaking: $speaking")
+        }
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+## See also
+
+- [Connecting from iOS and Android](./connecting) - join a room and follow its events
+- [Display media of other peers](../client/list-other-peers) - the same task in React and React Native

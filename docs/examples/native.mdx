@@ -1,0 +1,128 @@
+---
+type: explanation
+sidebar_position: 2
+description: The example apps for the native iOS (Swift) and Android (Kotlin) SDKs, what each screen shows, and how to run them.
+---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
+# Native iOS & Android Examples
+
+_Runnable reference apps for the native iOS (Swift) and Android (Kotlin) SDKs_
+
+The native SDKs have one example app per platform instead of one app per use case.
+Each app puts every feature behind the same four screens: **Room**, **Livestream viewer**, **Livestream streamer** and **VoIP**.
+Both apps live in the [web-client-sdk repository](https://github.com/fishjam-cloud/web-client-sdk), next to the SDKs, and build the SDKs from source.
+
+You need a Fishjam ID and a Sandbox API URL. Get your Fishjam ID from the [Fishjam Dashboard](https://fishjam.io/app), and your Sandbox API URL from the [Sandbox tab](https://fishjam.io/app/sandbox). See [What is the Sandbox API?](../explanation/sandbox-api-concept) for an in-depth explanation.
+
+## Where to find each feature
+
+Everything except livestreaming and VoIP is on the **Room** screen.
+
+| Feature                         | iOS source                                                                       | Android source                                                                                           |
+| ------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Joining a room and other peers  | [`ExampleControls.swift`][ios-controls]                                          | [`MainActivity.kt`][android-main]                                                                        |
+| Camera, microphone, audio route | [`ExampleDevices.swift`][ios-devices]                                            | [`MainActivity.kt`][android-main]                                                                        |
+| Screen sharing                  | [`ExampleDevices.swift`][ios-devices], [extension][ios-ext]                      | [`MainActivity.kt`][android-main]                                                                        |
+| Simulcast and metadata          | [`ExampleControls.swift`][ios-controls]                                          | [`MainActivity.kt`][android-main]                                                                        |
+| Text chat                       | [`ChatView.swift`][ios-chat]                                                     | [`ChatPanel.kt`][android-chat]                                                                           |
+| Background blur and filters     | [`CameraFilters.swift`][ios-filters]                                             | [`CameraFilters.kt`][android-filters]                                                                    |
+| Custom video and audio          | [`ExampleCustomVideo.swift`][ios-video], [`ExampleCustomAudio.swift`][ios-audio] | [`VideoFileSource.kt`][android-file], [`ClockSource.kt`][android-clock], [`ToneSource.kt`][android-tone] |
+| Picture in Picture              | [`PictureInPictureSection.swift`][ios-pip]                                       | [`MainActivity.kt`][android-main]                                                                        |
+| Statistics and room events      | [`ExampleMedia.swift`][ios-media], [`EventLogView.swift`][ios-events]            | [`ExampleStats.kt`][android-stats], [`EventLog.kt`][android-events]                                      |
+| Livestream viewer screen        | [`LivestreamViewerView.swift`][ios-viewer]                                       | [`LivestreamViewerScreen.kt`][android-viewer]                                                            |
+| Livestream streamer screen      | [`LivestreamStreamerView.swift`][ios-streamer]                                   | [`LivestreamStreamerScreen.kt`][android-streamer]                                                        |
+| VoIP screen                     | [`VoIPCallView.swift`][ios-voip]                                                 | [`VoIPCallScreen.kt`][android-voip]                                                                      |
+
+## Running the examples
+
+Clone the repository and set the Fishjam values:
+
+```bash
+git clone https://github.com/fishjam-cloud/web-client-sdk.git
+cd web-client-sdk
+git submodule update --init --recursive
+yarn install
+cp .env.example .env
+```
+
+Fill in `FISHJAM_ID` and `FISHJAM_SDK_API_URL` in `.env`.
+The SDKs include a Rust core, so you also need [Rust](https://rustup.rs).
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+You need Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+Add the iOS targets to Rust, then start the app:
+
+```bash
+rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+cd examples/ios-client
+yarn start
+```
+
+`yarn start` compiles the Rust core, generates the Xcode project, builds the app, and runs it on the simulator or iPhone you pick.
+
+:::important
+To run it on an iPhone, sign it with your own Apple team.
+Set `DEVELOPMENT_TEAM` in `project.yml`, and replace `io.fishjam.example.voipcall` with your own bundle identifier everywhere in `examples/ios-client`, including `scripts/start.mjs`.
+:::
+
+The simulator has no camera. To test video there, use [SimCam](../how-to/client/ios-simulator-camera).
+VoIP calls need push notifications, which never reach the simulator. The [iOS example README][ios-readme] walks through the setup.
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+You need Android Studio and [cargo-ndk](https://github.com/bbqsrc/cargo-ndk).
+Add the Android targets to Rust, then start the app:
+
+```bash
+rustup target add aarch64-linux-android x86_64-linux-android
+cargo install cargo-ndk
+cd examples/android-client
+yarn start
+```
+
+`yarn start` compiles the Rust core, builds the app, and installs it on the phone or emulator you pick.
+
+On an emulator, use a VP8 room: H.264 needs a hardware encoder.
+VoIP calls need a Firebase project. The [Android example README][android-readme] walks through the setup.
+
+  </TabItem>
+</Tabs>
+
+## Next steps
+
+- Build your first native app with the [Native iOS & Android Quick Start](../tutorials/native-quick-start)
+- Follow [Connecting from iOS and Android](../how-to/native/connecting) to add Fishjam to your own app
+- Browse the [React Native examples](./react-native) for the same features in React Native
+
+[ios-controls]: https://github.com/fishjam-cloud/web-client-sdk/blob/main/examples/ios-client/FishjamExample/ExampleControls.swift
+[ios-devices]: https://github.com/fishjam-cloud/web-client-sdk/blob/main/examples/ios-client/FishjamExample/ExampleDevices.swift
+[ios-ext]: https://github.com/fishjam-cloud/web-client-sdk/tree/main/examples/ios-client/ScreenBroadcastExtension
+[ios-chat]: https://github.com/fishjam-cloud/web-client-sdk/blob/main/examples/ios-client/FishjamExample/ChatView.swift
+[ios-filters]: https://github.com/fishjam-cloud/web-client-sdk/blob/main/examples/ios-client/FishjamExample/CameraFilters.swift
+[ios-video]: https://github.com/fishjam-cloud/web-client-sdk/blob/main/examples/ios-client/FishjamExample/ExampleCustomVideo.swift
+[ios-audio]: https://github.com/fishjam-cloud/web-client-sdk/blob/main/examples/ios-client/FishjamExample/ExampleCustomAudio.swift
+[ios-pip]: https://github.com/fishjam-cloud/web-client-sdk/blob/main/examples/ios-client/FishjamExample/PictureInPictureSection.swift
+[ios-media]: https://github.com/fishjam-cloud/web-client-sdk/blob/main/examples/ios-client/FishjamExample/ExampleMedia.swift
+[ios-events]: https://github.com/fishjam-cloud/web-client-sdk/blob/main/examples/ios-client/FishjamExample/EventLogView.swift
+[ios-viewer]: https://github.com/fishjam-cloud/web-client-sdk/blob/main/examples/ios-client/FishjamExample/LivestreamViewerView.swift
+[ios-streamer]: https://github.com/fishjam-cloud/web-client-sdk/blob/main/examples/ios-client/FishjamExample/LivestreamStreamerView.swift
+[ios-voip]: https://github.com/fishjam-cloud/web-client-sdk/blob/main/examples/ios-client/FishjamExample/VoIPCallView.swift
+[ios-readme]: https://github.com/fishjam-cloud/web-client-sdk/blob/main/examples/ios-client/README.md
+[android-main]: https://github.com/fishjam-cloud/web-client-sdk/blob/main/examples/android-client/app/src/main/java/io/fishjam/example/MainActivity.kt
+[android-chat]: https://github.com/fishjam-cloud/web-client-sdk/blob/main/examples/android-client/app/src/main/java/io/fishjam/example/ChatPanel.kt
+[android-filters]: https://github.com/fishjam-cloud/web-client-sdk/blob/main/examples/android-client/app/src/main/java/io/fishjam/example/CameraFilters.kt
+[android-file]: https://github.com/fishjam-cloud/web-client-sdk/blob/main/examples/android-client/app/src/main/java/io/fishjam/example/VideoFileSource.kt
+[android-clock]: https://github.com/fishjam-cloud/web-client-sdk/blob/main/examples/android-client/app/src/main/java/io/fishjam/example/ClockSource.kt
+[android-tone]: https://github.com/fishjam-cloud/web-client-sdk/blob/main/examples/android-client/app/src/main/java/io/fishjam/example/ToneSource.kt
+[android-stats]: https://github.com/fishjam-cloud/web-client-sdk/blob/main/examples/android-client/app/src/main/java/io/fishjam/example/ExampleStats.kt
+[android-events]: https://github.com/fishjam-cloud/web-client-sdk/blob/main/examples/android-client/app/src/main/java/io/fishjam/example/EventLog.kt
+[android-viewer]: https://github.com/fishjam-cloud/web-client-sdk/blob/main/examples/android-client/app/src/main/java/io/fishjam/example/LivestreamViewerScreen.kt
+[android-streamer]: https://github.com/fishjam-cloud/web-client-sdk/blob/main/examples/android-client/app/src/main/java/io/fishjam/example/LivestreamStreamerScreen.kt
+[android-voip]: https://github.com/fishjam-cloud/web-client-sdk/blob/main/examples/android-client/app/src/main/java/io/fishjam/example/VoIPCallScreen.kt
+[android-readme]: https://github.com/fishjam-cloud/web-client-sdk/blob/main/examples/android-client/README.md

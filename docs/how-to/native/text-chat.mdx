@@ -1,0 +1,178 @@
+---
+title: Add text chat on iOS and Android
+sidebar_label: Text chat
+sidebar_position: 11
+description: Send and receive chat messages over Fishjam data channels in native iOS (Swift) and Android (Kotlin) apps.
+sidebar_custom_props:
+  group: "Room & peers"
+---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
+# Add text chat on iOS and Android
+
+Peers in a room can send each other data over data channels, next to their audio and video.
+This guide uses them to build a text chat.
+For React and React Native, see [Text chat](../client/text-chat).
+
+## Define the message
+
+A data channel carries raw bytes, so pick a format for your messages.
+This guide sends JSON with the author's name and the text:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+struct TextMessage: Codable {
+    let author: String
+    let text: String
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+data class TextMessage(val author: String, val text: String) {
+    fun toBytes(): ByteArray = buildJsonObject {
+        put("author", author)
+        put("text", text)
+    }.toString().encodeToByteArray()
+
+    companion object {
+        fun fromBytes(bytes: ByteArray): TextMessage? = runCatching {
+            val json = Json.parseToJsonElement(bytes.decodeToString()).jsonObject
+            TextMessage(
+                author = json.getValue("author").jsonPrimitive.content,
+                text = json.getValue("text").jsonPrimitive.content
+            )
+        }.getOrNull()
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+## Build the chat
+
+The chat needs three things from the client:
+
+- `initializeDataChannel` opens the channels.
+  It only works once the client is connected, and the channels close when you leave or the client reconnects.
+  So call it every time the status becomes connected.
+- `subscribeData` calls you back with each message from the other peers.
+  It returns a function that stops the callbacks.
+- `publishData` sends a message to every other peer.
+  Your own messages don't come back to you, so add them to the list yourself.
+
+`dataChannelReady` tells you when you can send:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+struct TextChatView: View {
+    @ObservedObject var client: FishjamClient
+    let name: String
+    @State private var messages: [TextMessage] = []
+    @State private var draft = ""
+    @State private var unsubscribe: (() -> Void)?
+
+    var body: some View {
+        VStack {
+            List(messages.indices, id: \.self) { index in
+                Text("\(messages[index].author): \(messages[index].text)")
+            }
+            TextField("Message", text: $draft)
+                .onSubmit(send)
+                .disabled(!client.dataChannelReady)
+        }
+        .task(id: client.peerStatus) {
+            if client.peerStatus == .connected {
+                await client.initializeDataChannel()
+            }
+        }
+        .onAppear {
+            unsubscribe = client.subscribeData(reliable: true) { data in
+                let decoded = try? JSONDecoder().decode(TextMessage.self, from: data)
+                if let message = decoded {
+                    messages.append(message)
+                }
+            }
+        }
+        .onDisappear {
+            unsubscribe?()
+        }
+    }
+
+    private func send() {
+        guard !draft.isEmpty else { return }
+        let message = TextMessage(author: name, text: draft)
+        guard let data = try? JSONEncoder().encode(message) else { return }
+        client.publishData(data, reliable: true)
+        messages.append(message)
+        draft = ""
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+@Composable
+fun Chat(client: FishjamClient, name: String) {
+    val messages = remember { mutableStateListOf<TextMessage>() }
+    var draft by remember { mutableStateOf("") }
+    val ready by client.dataChannelReady.collectAsState()
+    val peerStatus by client.peerStatus.collectAsState()
+
+    LaunchedEffect(peerStatus) {
+        if (peerStatus == PeerStatus.Connected) {
+            client.initializeDataChannel()
+        }
+    }
+    DisposableEffect(client) {
+        val unsubscribe = client.subscribeData(reliable = true) { bytes ->
+            TextMessage.fromBytes(bytes)?.let { messages.add(it) }
+        }
+        onDispose { unsubscribe() }
+    }
+
+    Column {
+        LazyColumn {
+            items(messages) { message -> Text("${message.author}: ${message.text}") }
+        }
+        TextField(value = draft, onValueChange = { draft = it })
+        Button(enabled = ready && draft.isNotEmpty(), onClick = {
+            val message = TextMessage(name, draft)
+            client.publishData(message.toBytes(), reliable = true)
+            messages.add(message)
+            draft = ""
+        }) {
+            Text("Send")
+        }
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+If opening the channels fails, the reason is in `dataChannelError`.
+
+## Choose a channel
+
+There are two channels, and `reliable` picks one of them for both sending and receiving.
+The reliable channel delivers every message, in order.
+The lossy one can drop or reorder messages, but it doesn't wait for lost ones, so it suits frequent updates like a cursor position.
+Use the reliable channel for chat.
+
+## See also
+
+- [Data channels](../../explanation/data-channels) - how data channels work
+- [Metadata](./metadata) - share data that stays attached to a peer
+- [Text chat](../client/text-chat) - the same task in React and React Native

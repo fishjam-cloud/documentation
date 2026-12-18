@@ -1,0 +1,226 @@
+---
+title: Publish custom audio and video on iOS and Android
+sidebar_label: Custom sources
+sidebar_position: 8
+description: Publish audio and video that don't come from the microphone or camera, such as generated sound, a video file or drawn frames, in native iOS (Swift) and Android (Kotlin) apps.
+sidebar_custom_props:
+  group: "Media"
+---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
+# Publish custom audio and video on iOS and Android
+
+A custom source is a track that your app fills itself, instead of the camera or microphone.
+This guide shows how to publish custom audio and two kinds of custom video.
+To change the camera's own frames, for example to add a filter, see [Frame processing](./frame-processing) instead.
+For React and React Native, see [Custom sources](../client/custom-sources).
+
+Each custom track is published under a **source ID** that you choose.
+The other peers find it in the `customVideoTracks` and `customAudioTracks` of your peer.
+You can publish a custom track before or after you join, and it's published again after a reconnect.
+
+## Publish custom audio
+
+`createCustomAudioTrack` makes an audio track that you fill with PCM samples from -1 to 1.
+For stereo, interleave the channels.
+It doesn't use the microphone, so it needs no permission:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+func publishTone(client: FishjamClient) async throws -> CustomAudioTrack {
+    let tone = try client.createCustomAudioTrack(
+        sampleRateHz: 48000,
+        channelCount: 1
+    )
+    try await client.setCustomSource(sourceId: "tone", track: tone.track)
+
+    // One second of a 440 Hz sine wave.
+    let samples = (0..<48000).map { index in
+        Float(0.3 * sin(2 * Double.pi * 440 * Double(index) / 48000))
+    }
+    tone.pushAudioSamples(samples)
+    return tone
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+suspend fun publishTone(client: FishjamClient): CustomAudioTrack {
+    val tone = client.createCustomAudioTrack(sampleRateHz = 48_000, channelCount = 1)
+    client.setCustomSource("tone", tone.track)
+
+    // One second of a 440 Hz sine wave.
+    val samples = FloatArray(48_000) { index ->
+        (0.3 * sin(2 * PI * 440 * index / 48_000)).toFloat()
+    }
+    tone.pushAudioSamples(samples)
+    return tone
+}
+```
+
+  </TabItem>
+</Tabs>
+
+The SDK sends what you push at real-time pace, so you can push audio ahead of time.
+It keeps up to `maxBufferedDurationMs` of it (60 seconds by default) and drops the oldest audio beyond that.
+If you push too little, the gap plays as silence.
+Custom audio works in audio-only rooms too, but custom video doesn't.
+
+## Publish frames you already have
+
+When the frames come from somewhere else, such as a video file or another camera API, create a track with no arguments and forward each frame to it.
+On iOS, a frame is a `CVPixelBuffer`.
+On Android, it's a `HardwareBuffer`, which needs Android 8 (API 26) or newer:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+func publishFrames(client: FishjamClient) async throws -> ForwardVideoTrack {
+    let video = client.createCustomVideoTrack()
+    try await client.setCustomSource(sourceId: "player", track: video.track)
+    return video
+}
+
+// Call this for every frame your source produces.
+func send(_ frame: CVPixelBuffer, on video: ForwardVideoTrack) {
+    video.forwardFrame(buffer: frame)
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+suspend fun publishFrames(client: FishjamClient): ForwardVideoTrack {
+    val video = client.createCustomVideoTrack()
+    client.setCustomSource("player", video.track)
+    return video
+}
+
+// Call this for every frame your source produces.
+fun send(frame: HardwareBuffer, video: ForwardVideoTrack) {
+    video.forwardFrame(frame)
+}
+```
+
+  </TabItem>
+</Tabs>
+
+The SDK keeps the buffer while it encodes the frame, so you can release your own reference right after the call.
+
+## Draw your own frames
+
+When you draw every frame yourself, for example a whiteboard or a clock, let the SDK allocate the buffers.
+Create a pool of buffers, draw into one, and push its index:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+func publishDrawing(
+    client: FishjamClient
+) async throws -> (CustomVideoBufferPool, PooledVideoTrack) {
+    let pool = try client.createCustomVideoBufferPool(
+        width: 1280,
+        height: 720,
+        poolSize: 3
+    )
+    let video = try client.createCustomVideoTrack(pool: pool)
+    try await client.setCustomSource(sourceId: "whiteboard", track: video.track)
+    return (pool, video)
+}
+
+func drawFrame(number: Int, pool: CustomVideoBufferPool, video: PooledVideoTrack) {
+    let slot = pool.buffers[number % pool.buffers.count]
+    draw(into: slot.buffer)
+    video.pushFrame(
+        bufferIndex: slot.index,
+        timestampNs: Int64(DispatchTime.now().uptimeNanoseconds)
+    )
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+@RequiresApi(Build.VERSION_CODES.O)
+suspend fun publishDrawing(
+    client: FishjamClient
+): Pair<CustomVideoBufferPool, PooledVideoTrack> {
+    val pool = client.createCustomVideoBufferPool(
+        width = 1280,
+        height = 720,
+        poolSize = 3
+    )
+    val video = client.createCustomVideoTrack(pool)
+    client.setCustomSource("whiteboard", video.track)
+    return pool to video
+}
+
+fun drawFrame(number: Int, pool: CustomVideoBufferPool, video: PooledVideoTrack) {
+    val index = number % pool.buffers.size
+    draw(into = pool.buffers[index].buffer)
+    video.pushFrame(bufferIndex = index, timestampNs = System.nanoTime())
+}
+```
+
+  </TabItem>
+</Tabs>
+
+Three buffers are usually enough: while the SDK sends one, you draw into the next.
+Each frame's timestamp has to be larger than the previous one.
+
+## Stop a custom source
+
+Remove the track from the room by passing `nil` (`null` on Android), then stop it.
+For a pooled track, dispose of the pool last:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+func stopDrawing(
+    client: FishjamClient,
+    pool: CustomVideoBufferPool,
+    video: PooledVideoTrack
+) async throws {
+    try await client.setCustomSource(sourceId: "whiteboard", track: nil)
+    video.stop()
+    try pool.dispose()
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+suspend fun stopDrawing(
+    client: FishjamClient,
+    pool: CustomVideoBufferPool,
+    video: PooledVideoTrack
+) {
+    client.setCustomSource("whiteboard", null)
+    video.stop()
+    pool.dispose()
+}
+```
+
+  </TabItem>
+</Tabs>
+
+A stopped track can't be restarted.
+To publish again, create a new track.
+
+## See also
+
+- [Frame processing](./frame-processing) - change the camera's frames before they're sent
+- [Display other peers](./display-other-peers) - render the other peers' tracks
+- [Custom sources](../client/custom-sources) - the same task in React and React Native

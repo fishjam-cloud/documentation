@@ -1,0 +1,189 @@
+---
+title: Use peer metadata on iOS and Android
+sidebar_label: Metadata
+sidebar_position: 10
+description: Set, update and read peer metadata, such as display names, in native iOS (Swift) and Android (Kotlin) apps.
+sidebar_custom_props:
+  group: "Room & peers"
+---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
+# Use peer metadata on iOS and Android
+
+Metadata is JSON attached to a peer that every other peer in the room can read.
+Apps usually put the user's display name there.
+This guide shows how to set it, change it during the call and read it.
+For React and React Native, see [Metadata](../client/metadata).
+
+## Set metadata when you join
+
+Pass `peerMetadata` to `joinRoom`.
+On iOS, metadata is a dictionary of `JSONValue`s.
+On Android, it's a `JsonObject` from `kotlinx.serialization`:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+try await client.joinRoom(
+    peerToken: peerToken,
+    peerMetadata: ["name": .string("Alice"), "handRaised": .bool(false)]
+)
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+client.joinRoom(
+    peerToken,
+    peerMetadata = buildJsonObject {
+        put("name", "Alice")
+        put("handRaised", false)
+    }
+)
+```
+
+  </TabItem>
+</Tabs>
+
+## Update metadata during the call
+
+`updatePeerMetadata` replaces the whole object, so send every field again, not just the one that changed.
+Call it while you're connected.
+During a reconnect, it throws:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+do {
+    try client.updatePeerMetadata([
+        "name": .string("Alice"),
+        "handRaised": .bool(true),
+    ])
+} catch {
+    print("Couldn't update metadata: \(error.localizedDescription)")
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+try {
+    client.updatePeerMetadata(
+        buildJsonObject {
+            put("name", "Alice")
+            put("handRaised", true)
+        }
+    )
+} catch (e: IllegalStateException) {
+    Log.w("Fishjam", "Couldn't update metadata: ${e.message}")
+}
+```
+
+  </TabItem>
+</Tabs>
+
+## Read another peer's metadata
+
+Each peer in `roomState` has a `metadata` with two parts.
+`peer` is what that peer's app set when joining or updating.
+Read fields from it like this, and fall back to the peer's ID when the name is missing:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+func displayName(of peer: PeerWithTracks) -> String {
+    if case .object(let fields) = peer.metadata?.peer,
+       case .string(let name) = fields["name"] {
+        return name
+    }
+    return peer.id
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+fun displayName(peer: PeerWithTracks): String {
+    val name = (peer.metadata?.peer as? JsonObject)?.get("name") as? JsonPrimitive
+    return name?.takeIf { it.isString }?.content ?: peer.id
+}
+```
+
+  </TabItem>
+</Tabs>
+
+`server` is what your backend set when it created the peer.
+The peer's app can't change it, so it's the place for trusted data like a role or a verified name.
+See [server setup](../backend/server-setup#metadata) for how to set it:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+func role(of peer: PeerWithTracks) -> String? {
+    guard case .object(let fields) = peer.metadata?.server,
+          case .string(let role) = fields["role"] else {
+        return nil
+    }
+    return role
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+fun role(peer: PeerWithTracks): String? {
+    val role = (peer.metadata?.server as? JsonObject)?.get("role") as? JsonPrimitive
+    return role?.takeIf { it.isString }?.content
+}
+```
+
+  </TabItem>
+</Tabs>
+
+## React to changes
+
+`roomState` already holds the latest metadata, so views that read from it update on their own.
+To act on a change, for example to show a raised-hand badge, listen for the `peerUpdated` event (`PeerUpdated` on Android):
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+for await event in client.events {
+    if case .peerUpdated(let peer) = event {
+        print("\(displayName(of: peer)) changed their metadata")
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+client.events.collect { event ->
+    if (event is FishjamEvent.PeerUpdated) {
+        Log.d("Fishjam", "${displayName(event.peer)} changed their metadata")
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+The event can arrive even when the metadata didn't change, so compare it with what you had before.
+
+## See also
+
+- [Connecting](./connecting) - join a room and listen to room events
+- [Display other peers](./display-other-peers) - show each peer's video and name
+- [Metadata](../client/metadata) - the same task in React and React Native

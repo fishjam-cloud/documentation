@@ -1,0 +1,233 @@
+---
+title: Livestream from iOS and Android
+sidebar_label: Livestreaming
+sidebar_position: 16
+description: Publish a livestream from a native iOS (Swift) or Android (Kotlin) app and watch one, with tokens from the Sandbox API or your backend.
+sidebar_custom_props:
+  group: "Livestreaming"
+---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
+# Livestream from iOS and Android
+
+A livestream has one streamer and any number of viewers.
+This guide shows how to publish one from your app and how to watch one.
+Neither side joins a room: the streamer and the viewer connect to the livestream directly.
+For React and React Native, see [Livestreaming](../../tutorials/livestreaming).
+
+## Get the tokens
+
+The streamer needs a **streamer token**, and each viewer of a private livestream needs a **viewer token**.
+In production, your backend creates a `livestream` room and both tokens, as shown in [production livestreaming](../../tutorials/livestreaming#production-livestreaming-with-server-sdks).
+
+While you develop, the [Sandbox API](../backend/sandbox-api-testing) can create them:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+let sandbox = SandboxApi(sandboxApiUrl: "your-sandbox-api-url")
+
+let livestream = try await sandbox.getSandboxLivestream(roomName: "my-livestream")
+let streamerToken = livestream.streamerToken
+
+let viewerToken = try await sandbox.getSandboxViewerToken(roomName: "my-livestream")
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+val sandbox = SandboxApi(sandboxApiUrl = "your-sandbox-api-url")
+
+val livestream = sandbox.getSandboxLivestream(roomName = "my-livestream")
+val streamerToken = livestream.streamerToken
+
+val viewerToken = sandbox.getSandboxViewerToken(roomName = "my-livestream")
+```
+
+  </TabItem>
+</Tabs>
+
+:::danger
+
+The Sandbox API isn't authenticated, so don't use it in production.
+
+:::
+
+## Publish a livestream
+
+A `LivestreamStreamer` sends tracks that a `FishjamClient` created.
+The client never joins a room; it only provides the camera and microphone tracks:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+let client = FishjamClient(fishjamId: "your-fishjam-id")
+let streamer = LivestreamStreamer(client: client)
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+val client = FishjamClient(context, fishjamId = "your-fishjam-id")
+val streamer = LivestreamStreamer(client)
+// Call streamer.close() and client.close() when you're done with them.
+```
+
+  </TabItem>
+</Tabs>
+
+Start the devices, then connect with the streamer token:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+@MainActor
+func goLive(
+    client: FishjamClient,
+    streamer: LivestreamStreamer,
+    token: String
+) async {
+    do {
+        let camera = try await client.startCamera()
+        let microphone = try await client.startMicrophone()
+        try await streamer.connect(video: camera, audio: microphone, token: token)
+    } catch {
+        print("Couldn't start the livestream: \(error)")
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+suspend fun goLive(
+    client: FishjamClient,
+    streamer: LivestreamStreamer,
+    token: String
+) {
+    try {
+        val camera = client.startCamera()
+        val microphone = client.startMicrophone()
+        streamer.connect(video = camera, audio = microphone, token = token)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.e("Fishjam", "Couldn't start the livestream", e)
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+You can pass just the video or just the audio, but at least one of them.
+`isConnected` and `error` tell you how the stream is doing.
+If the connection drops, the streamer doesn't reconnect, so call `connect` again.
+
+`disconnect` ends the stream but leaves the camera and microphone on, because the client owns them.
+To turn them off, see [Managing devices](./managing-devices).
+
+## Watch a livestream
+
+A `LivestreamViewer` connects with a viewer token and exposes the stream's `videoTrack`.
+Show it with `VideoView`.
+The audio plays on its own:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+struct LivestreamPlayer: View {
+    @StateObject private var viewer = LivestreamViewer(fishjamId: "your-fishjam-id")
+    let viewerToken: String
+
+    var body: some View {
+        Group {
+            if let video = viewer.videoTrack {
+                VideoView(track: video, objectFit: .contain)
+            } else if viewer.error != nil {
+                Text("The stream isn't available")
+            } else {
+                ProgressView()
+            }
+        }
+        .task {
+            try? await viewer.connect(.token(viewerToken))
+        }
+        .onDisappear {
+            viewer.disconnect()
+        }
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+@Composable
+fun LivestreamPlayer(viewerToken: String) {
+    val context = LocalContext.current
+    val viewer = remember {
+        LivestreamViewer(context, fishjamId = "your-fishjam-id")
+    }
+    DisposableEffect(viewer) {
+        onDispose { viewer.close() }
+    }
+    LaunchedEffect(viewerToken) {
+        try {
+            viewer.connect(ConnectViewerConfig.Token(viewerToken))
+        } catch (e: LivestreamException) {
+            Log.e("Fishjam", "Couldn't play the livestream: ${e.error}")
+        }
+    }
+
+    val video by viewer.videoTrack.collectAsState()
+    val error by viewer.error.collectAsState()
+    val track = video
+    when {
+        track != null -> VideoView(track = track, objectFit = ObjectFit.Contain)
+        error != null -> Text("The stream isn't available")
+        else -> CircularProgressIndicator()
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+`connect` returns once the first track arrives, and throws a `LivestreamError` (a `LivestreamException` on Android) when it can't play the stream.
+The error's case says why, for example `unauthorized` when the viewer token is rejected.
+
+A [public livestream](../../explanation/livestreams#public-livestreams) needs no viewer token.
+Connect with the room ID instead:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+try await viewer.connect(.streamId("your-room-id"))
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+viewer.connect(ConnectViewerConfig.StreamId("your-room-id"))
+```
+
+  </TabItem>
+</Tabs>
+
+## See also
+
+- [Livestreams](../../explanation/livestreams) - private and public livestreams
+- [Livestreaming](../../tutorials/livestreaming) - the same task in React and React Native

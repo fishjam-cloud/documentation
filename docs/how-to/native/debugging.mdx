@@ -1,0 +1,128 @@
+---
+title: Debug native iOS and Android calls
+sidebar_label: Debugging
+sidebar_position: 17
+description: Turn on SDK debug logs and read WebRTC statistics in native iOS (Swift) and Android (Kotlin) apps.
+sidebar_custom_props:
+  group: "Troubleshooting"
+---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
+# Debug native iOS and Android calls
+
+When a call misbehaves, the SDK's logs and the WebRTC statistics usually show why.
+This guide shows how to turn on the logs and read the statistics.
+For React, see [Debug logging](../client/debug-logging).
+
+## Turn on debug logs
+
+Pass `debug: true` (`debug = true` on Android) when you create the client:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+struct DebugCallView: View {
+    @StateObject private var client = FishjamClient(
+        fishjamId: "your-fishjam-id",
+        debug: true
+    )
+
+    var body: some View {
+        Text("Call")
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+@Composable
+fun DebugCallScreen() {
+    val context = LocalContext.current
+    val client = remember {
+        FishjamClient(context, fishjamId = "your-fishjam-id", debug = true)
+    }
+    DisposableEffect(client) {
+        onDispose { client.close() }
+    }
+
+    Text("Call")
+}
+```
+
+  </TabItem>
+</Tabs>
+
+The logs go to the Xcode console on iOS and to Logcat on Android, together with WebRTC's own logs.
+On iOS, every line from the SDK starts with `[FISHJAM]`.
+On Android, filter Logcat for tags that start with `Fishjam`, ignoring case.
+
+The setting is global: the last `FishjamClient` you create decides whether the SDK logs.
+Leave it off in release builds.
+
+## Read WebRTC statistics
+
+`getStatistics` returns the WebRTC statistics of the connection.
+Each entry has an `id`, a `type` such as `inbound-rtp` or `outbound-rtp`, and its fields in `members`, as in the browser's [RTCStatsReport](https://developer.mozilla.org/en-US/docs/Web/API/RTCStatsReport).
+Numbers come as `Double`, and array and map fields are left out.
+This logs how many bytes each incoming stream has received:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+let stats = await client.getStatistics()
+
+for report in stats where report.type == "inbound-rtp" {
+    if case .number(let bytes) = report.members["bytesReceived"] {
+        print("\(report.id): \(Int(bytes)) bytes received")
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+val stats = client.getStatistics()
+
+stats.filter { it.type == "inbound-rtp" }.forEach { report ->
+    val bytes = report.members["bytesReceived"] as? RtcStatMember.Number
+    if (bytes != null) {
+        Log.d("Fishjam", "${report.id}: ${bytes.value.toLong()} bytes received")
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+To get a bitrate, call it twice and compare `bytesReceived` with `timestampUs`, which is in microseconds.
+
+To get the statistics of a single track, pass its ID:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+let stats = await client.getStatistics(trackId: trackId)
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+val stats = client.getStatistics(trackId = trackId)
+```
+
+  </TabItem>
+</Tabs>
+
+## See also
+
+- [Reconnect](./reconnection) - follow the connection when the network drops
+- [Debug logging](../client/debug-logging) - the same task in React

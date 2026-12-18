@@ -1,0 +1,189 @@
+---
+title: Keep calls running in the background on iOS and Android
+sidebar_label: Background calls
+sidebar_position: 13
+description: Keep a Fishjam call running when the user leaves your native iOS (Swift) or Android (Kotlin) app, with CallKit on iOS and a foreground service on Android.
+sidebar_custom_props:
+  group: "Calls"
+---
+
+# Keep calls running in the background on iOS and Android
+
+When the user switches to another app or locks the phone, the system suspends your app and the call stops.
+To keep it going, tell the system that a call is in progress:
+iOS uses **CallKit**, which also shows the call in the system call UI, and Android uses a **foreground service** with a notification.
+For React Native, see [Background calls](../client/background-streaming).
+
+## iOS: CallKit
+
+### Configure the app
+
+Add the `audio` and `voip` background modes to your app's `Info.plist`:
+
+```xml title="Info.plist"
+<key>UIBackgroundModes</key>
+<array>
+  <string>audio</string>
+  <string>voip</string>
+</array>
+```
+
+On iOS 16 and later, a video call keeps the camera running in the background.
+On iOS 16 and 17 this also needs the `com.apple.developer.avfoundation.multitasking-camera-access` entitlement, which you request from Apple.
+Without it, the camera pauses while the app is in the background.
+
+### Start CallKit with the call
+
+Set `callKitConfig` on the client before you join.
+The client starts the CallKit session once it's connected, keeps it through reconnects, and ends it when you leave the room:
+
+```swift
+client.callKitConfig = CallKitConfig(displayName: "Team standup", isVideo: true)
+try await client.joinRoom(peerToken: peerToken)
+```
+
+`displayName` is the name the system call UI shows.
+
+### Handle the system call UI
+
+The user can mute the call or end it from the system call UI.
+The client doesn't apply these changes for you: listen to `CallKit.shared.events` and apply them yourself.
+Leaving the room doesn't stop the camera and microphone, so stop them when the user ends the call:
+
+```swift
+func handleCallKitEvents(client: FishjamClient) async {
+    for await event in CallKit.shared.events {
+        switch event {
+        case .muted(let muted):
+            do {
+                if muted {
+                    try await client.stopMicrophone()
+                } else {
+                    _ = try await client.startMicrophone()
+                }
+            } catch {
+                print("Couldn't apply the mute from the call UI: \(error)")
+            }
+        case .ended(.local):
+            // Leaving the room doesn't stop the camera and microphone.
+            try? await client.stopMicrophone()
+            try? await client.stopCamera()
+            client.leaveRoom()
+        case .failed(let message):
+            print("CallKit refused the call: \(message)")
+        default:
+            break
+        }
+    }
+}
+```
+
+Run the loop while the call screen is open:
+
+```swift
+Text("In a call")
+    .task { await handleCallKitEvents(client: client) }
+```
+
+If CallKit refuses to start the call, you get `.failed`.
+When a phone call puts yours on hold, the SDK pauses the call's audio and resumes it after the phone call.
+`.held` tells you when this happens.
+
+### Start CallKit yourself
+
+To decide when the call shows up in the system call UI, leave `callKitConfig` unset and start and end the session yourself:
+
+```swift
+// Once the client is connected:
+do {
+    try CallKit.shared.startSession(
+        CallKitConfig(displayName: "Team standup", isVideo: true)
+    )
+} catch {
+    print("The display name is empty: \(error)")
+}
+
+// After you leave the room:
+CallKit.shared.endSession()
+```
+
+`startSession` only throws when `displayName` is empty.
+If CallKit refuses the call, you get `.failed` from `CallKit.shared.events`.
+
+:::note
+The CallKit audio session never starts on the simulator. Test background calls on a device.
+:::
+
+## Android: foreground service
+
+### Declare the service
+
+Declare the SDK's foreground service and its permissions in your `AndroidManifest.xml`:
+
+```xml title="AndroidManifest.xml"
+<uses-permission
+  android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+<uses-permission
+  android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+<uses-permission
+  android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+
+<application>
+  <service
+    android:name="io.fishjam.client.FishjamForegroundService"
+    android:exported="false"
+    android:foregroundServiceType="camera|microphone|mediaProjection" />
+</application>
+```
+
+The SDK's own manifest already adds `FOREGROUND_SERVICE` and `POST_NOTIFICATIONS`.
+Leave out the types you don't use, for example `mediaProjection` if your app doesn't share the screen: Google Play asks you to justify each foreground service type you declare.
+
+### Start the service with the call
+
+Start the service once the client is connected, and stop it when the call ends or fails:
+
+```kotlin
+@Composable
+fun KeepCallInBackground(client: FishjamClient) {
+    val context = LocalContext.current
+    val peerStatus by client.peerStatus.collectAsState()
+
+    LaunchedEffect(peerStatus) {
+        when (peerStatus) {
+            PeerStatus.Connected ->
+                ForegroundService.start(
+                    context,
+                    ForegroundServiceConfig(
+                        enableCamera = true,
+                        enableMicrophone = true,
+                        notificationTitle = "Team standup",
+                        notificationContent = "Your call is ongoing. Tap to return."
+                    )
+                )
+            PeerStatus.Idle, is PeerStatus.Error -> ForegroundService.stop(context)
+            PeerStatus.Connecting -> Unit
+        }
+    }
+    DisposableEffect(Unit) {
+        onDispose { ForegroundService.stop(context) }
+    }
+}
+```
+
+`enableCamera` and `enableMicrophone` choose what keeps running in the background.
+The service checks the camera and microphone permissions when it starts.
+If the user grants one later, call `ForegroundService.start` again.
+With neither permission granted, the service doesn't start.
+The notification stays visible while the service runs, and tapping it opens your app.
+
+On Android 13 and later, `ForegroundService.start` asks for the notification permission the first time.
+If the user refuses, the service still runs, but the notification is hidden.
+
+Calling `start` again replaces the configuration of the running service.
+
+## Next steps
+
+- [Picture in Picture](./picture-in-picture): show the call in a floating window while the app is in the background.
+- [VoIP calls](./voip-calls): ring the phone for incoming calls, even when the app isn't running.
+- [Background calls](../client/background-streaming): the same task in React Native.
