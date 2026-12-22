@@ -275,6 +275,74 @@ We can now start sending media, which we can obtain from the user's camera, scre
 
 Et voilà, we've published a livestream!
 
+### Switching the video
+
+Calling `connect` again starts a new stream, and viewers disconnect. To change the video while viewers stay connected, call `replaceVideoTrack`. Pass `null` to pause the video.
+
+This works only if the stream started with video. WHIP cannot add a video track without a new connection.
+
+<Tabs groupId="platform">
+  <TabItem value="web" label="React (Web)">
+
+    ```tsx
+    import {
+      useCamera,
+      useLivestreamStreamer,
+      useScreenShare,
+    } from '@fishjam-cloud/react-client';
+
+    const { cameraStream } = useCamera();
+    const { stream: screenShareStream } = useScreenShare();
+    const { replaceVideoTrack } = useLivestreamStreamer();
+
+    const screenTrack = screenShareStream?.getVideoTracks()[0];
+    if (screenTrack) {
+      await replaceVideoTrack(screenTrack);
+    }
+
+    // Pause the video. Viewers stay connected.
+    await replaceVideoTrack(null);
+
+    // Switch back to the camera.
+    const cameraTrack = cameraStream?.getVideoTracks()[0];
+    if (cameraTrack) {
+      await replaceVideoTrack(cameraTrack);
+    }
+    ```
+
+  </TabItem>
+
+  <TabItem value="react-native" label="React Native">
+
+    ```tsx
+    import {
+      useCamera,
+      useLivestreamStreamer,
+      useScreenShare,
+    } from '@fishjam-cloud/react-native-client';
+
+    const { cameraStream } = useCamera();
+    const { stream: screenStream } = useScreenShare();
+    const { replaceVideoTrack } = useLivestreamStreamer();
+
+    const screenTrack = screenStream?.getVideoTracks()[0];
+    if (screenTrack) {
+      await replaceVideoTrack(screenTrack);
+    }
+
+    // Pause the video. Viewers stay connected.
+    await replaceVideoTrack(null);
+
+    // Switch back to the camera.
+    const cameraTrack = cameraStream?.getVideoTracks()[0];
+    if (cameraTrack) {
+      await replaceVideoTrack(cameraTrack);
+    }
+    ```
+
+  </TabItem>
+</Tabs>
+
 ### Viewer setup
 
 To receive the published livestream, we need one thing: a _viewer token_.

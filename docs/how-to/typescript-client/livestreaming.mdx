@@ -24,7 +24,7 @@ const stream = await navigator.mediaDevices.getUserMedia({
   audio: true,
 });
 
-const { stopPublishing } = await publishLivestream(
+const { stopPublishing, replaceVideoTrack } = await publishLivestream(
   stream,
   "https://fishjam.io/api/v1/live/api/whip",
   streamerToken,
@@ -32,6 +32,42 @@ const { stopPublishing } = await publishLivestream(
 
 // Later
 await stopPublishing();
+```
+
+## Switch the video
+
+`replaceVideoTrack` changes the video while viewers stay connected. Pass `null` to pause the video. This works only if the publish started with video. WHIP cannot add a video track without a new connection.
+
+```ts
+const streamerToken = "";
+const stream = await navigator.mediaDevices.getUserMedia({
+  video: true,
+  audio: true,
+});
+// ---cut---
+import { publishLivestream } from "@fishjam-cloud/ts-client";
+
+const { replaceVideoTrack } = await publishLivestream(
+  stream,
+  "https://fishjam.io/api/v1/live/api/whip",
+  streamerToken,
+);
+
+const screenStream = await navigator.mediaDevices.getDisplayMedia({
+  video: true,
+});
+const screenTrack = screenStream.getVideoTracks()[0];
+if (screenTrack) {
+  await replaceVideoTrack(screenTrack);
+}
+
+await replaceVideoTrack(null);
+
+const cameraStream = await navigator.mediaDevices.getUserMedia({ video: true });
+const cameraTrack = cameraStream.getVideoTracks()[0];
+if (cameraTrack) {
+  await replaceVideoTrack(cameraTrack);
+}
 ```
 
 ## Watch a livestream
