@@ -58,3 +58,5 @@ try {
 ```
 
 Possible errors: `UNAUTHORIZED`, `STREAM_NOT_FOUND`, `STREAMER_ALREADY_CONNECTED` and `UNKNOWN_ERROR`.
+
+`LivestreamError.CONNECTION_LOST` is not thrown by `publishLivestream` or `receiveLivestream`. The React and React Native streamer and viewer set `error` to it when a drop ends a session that was already connected. Calling `disconnect()` does not set it.
