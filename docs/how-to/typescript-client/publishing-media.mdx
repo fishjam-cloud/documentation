@@ -1,0 +1,107 @@
+---
+title: "Publishing media"
+sidebar_position: 2
+description: Publish your camera, microphone and screen with the TypeScript client, switch devices, mute and stop publishing.
+sidebar_custom_props:
+  group: "Getting started"
+---
+
+# Publishing media
+
+You publish a `MediaStreamTrack` that you get from the browser, for example from `getUserMedia`.
+The examples use a `client` that has [joined a room](./connecting.mdx).
+
+## Camera and microphone
+
+`addTrack` takes a `MediaStreamTrack` and its metadata, and returns the track ID:
+
+```ts
+import { FishjamClient } from "@fishjam-cloud/ts-client";
+const client = new FishjamClient();
+// ---cut---
+const stream = await navigator.mediaDevices.getUserMedia({
+  video: true,
+  audio: true,
+});
+
+const cameraTrackId = await client.addTrack(stream.getVideoTracks()[0], {
+  type: "camera",
+  paused: false,
+});
+
+const micTrackId = await client.addTrack(stream.getAudioTracks()[0], {
+  type: "microphone",
+  paused: false,
+});
+```
+
+Available track types: `camera`, `microphone`, `screenShareVideo`, `screenShareAudio`, `customVideo` and `customAudio`.
+Other peers see the type in the track's metadata.
+
+:::note
+
+In an [audio-only room](../backend/audio-only-calls.mdx), adding a video track throws `TrackTypeError`.
+
+:::
+
+## Switch device
+
+`replaceTrack` swaps the source of a published track without creating a new one:
+
+```ts
+import { FishjamClient } from "@fishjam-cloud/ts-client";
+const client = new FishjamClient();
+const cameraTrackId = "";
+const deviceId = "";
+// ---cut---
+const newStream = await navigator.mediaDevices.getUserMedia({
+  video: { deviceId: { exact: deviceId } },
+});
+
+await client.replaceTrack(cameraTrackId, newStream.getVideoTracks()[0]);
+```
+
+## Mute and unmute
+
+Replace the track with `null` and mark it as paused, so other peers know it is muted:
+
+```ts
+import { FishjamClient } from "@fishjam-cloud/ts-client";
+const client = new FishjamClient();
+const cameraTrackId = "";
+const cameraTrack = {} as MediaStreamTrack;
+// ---cut---
+// Mute
+await client.replaceTrack(cameraTrackId, null);
+client.updateTrackMetadata(cameraTrackId, { type: "camera", paused: true });
+
+// Unmute
+await client.replaceTrack(cameraTrackId, cameraTrack);
+client.updateTrackMetadata(cameraTrackId, { type: "camera", paused: false });
+```
+
+## Share your screen
+
+```ts
+import { FishjamClient } from "@fishjam-cloud/ts-client";
+const client = new FishjamClient();
+// ---cut---
+const screen = await navigator.mediaDevices.getDisplayMedia({ video: true });
+
+const screenTrackId = await client.addTrack(screen.getVideoTracks()[0], {
+  type: "screenShareVideo",
+  paused: false,
+});
+```
+
+## Stop publishing
+
+```ts
+import { FishjamClient } from "@fishjam-cloud/ts-client";
+const client = new FishjamClient();
+const screenTrackId = "";
+// ---cut---
+await client.removeTrack(screenTrackId);
+```
+
+The client also emits events about your own tracks: `localTrackAdded`, `localTrackRemoved`, `localTrackReplaced`, `localTrackMuted`, `localTrackUnmuted` and `localTrackMetadataChanged`.

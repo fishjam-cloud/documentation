@@ -1,4 +1,5 @@
 {
   "label": "Backend",
-  "position": 4
+  "position": 4,
+  "description": "Set up a server SDK, test with the Sandbox API and deploy your backend."
 }

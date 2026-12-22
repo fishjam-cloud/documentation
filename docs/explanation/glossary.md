@@ -1,5 +1,8 @@
 ---
 type: reference
+sidebar_position: 14
+sidebar_custom_props:
+  group: "Reference"
 ---
 
 # Glossary

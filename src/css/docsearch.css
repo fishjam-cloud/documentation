@@ -1,0 +1,232 @@
+/* Algolia DocSearch: the search field in the navbar, the Ask AI button
+   beside it, the search modal and the docked Ask AI panel. The adapter
+   maps DocSearch's variables to Infima's, which read the tokens (see
+   bridge.css); what follows is shape and a few colours. */
+
+:root {
+  --docsearch-primary-color: var(--colors-text-default);
+  --docsearch-highlight-color: var(--colors-text-default);
+  --docsearch-focus-color: var(--colors-fishjam-blue-40);
+  --docsearch-modal-background: var(--colors-bg-surface);
+  --docsearch-modal-shadow: 0 24px 64px var(--colors-alpha-ink-12);
+  --docsearch-container-background: color-mix(
+    in srgb,
+    var(--colors-fishjam-almost-black) 45%,
+    transparent
+  );
+  --docsearch-searchbox-background: var(--colors-bg-surface);
+  --docsearch-searchbox-focus-background: var(--colors-bg-surface);
+  --docsearch-hit-background: var(--colors-bg-surface);
+  --docsearch-hit-shadow: none;
+  --docsearch-hit-highlight-color: var(--fj-selected-bg);
+  --docsearch-hit-active-color: var(--colors-text-default);
+  --docsearch-soft-primary-color: var(--fj-selected-bg);
+  --docsearch-footer-background: var(--colors-bg-surface);
+  --docsearch-footer-shadow: 0 -1px 0 0 var(--colors-border-default);
+  --docsearch-key-background: var(--colors-bg-surface);
+  --docsearch-key-gradient: none;
+  --docsearch-key-pressed-shadow: none;
+  --docsearch-border-radius: var(--radii-lg);
+
+  /* Ask AI panel. */
+  --docsearch-sidepanel-background: var(--colors-bg-surface);
+  --docsearch-sidepanel-white: var(--colors-bg-surface);
+  --docsearch-sidepanel-primary: var(--colors-interactive-primary);
+  --docsearch-sidepanel-primary-dark: var(--colors-interactive-primary-hover);
+  --docsearch-sidepanel-primary-disabled: var(--colors-border-emphasis);
+}
+
+/* The search field. */
+.navbar .DocSearch-SearchBar {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.DocSearch-Button {
+  width: 16rem;
+  height: 2.25rem;
+  margin: 0;
+  padding: 0 0.375rem 0 0.75rem;
+  border: 1px solid var(--fj-chrome-border);
+  border-radius: var(--radii-lg);
+  background: color-mix(in srgb, var(--colors-bg-surface) 70%, transparent);
+  box-shadow: none;
+  color: var(--colors-text-muted);
+  transition:
+    border-color var(--durations-fast) ease,
+    background-color var(--durations-fast) ease;
+}
+
+.DocSearch-Button:hover,
+.DocSearch-Button:active,
+.DocSearch-Button:focus {
+  border-color: var(--colors-border-emphasis);
+  background: var(--colors-bg-surface);
+  box-shadow: none;
+  color: var(--colors-text-soft);
+}
+
+.DocSearch-Button .DocSearch-Search-Icon {
+  width: 1rem;
+  height: 1rem;
+  color: currentColor;
+}
+
+.DocSearch-Button-Placeholder {
+  padding: 0 0 0 0.5rem;
+  font-size: var(--font-sizes-sm);
+  font-weight: var(--font-weights-regular);
+}
+
+.DocSearch-Button-Keys {
+  min-width: 0;
+  gap: 0.1875rem;
+}
+
+.DocSearch-Button-Key {
+  top: 0;
+  width: auto;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  padding: 0 0.25rem;
+  border: 1px solid var(--colors-border-default);
+  border-radius: var(--radii-sm);
+  background: var(--colors-bg-surface);
+  box-shadow: none;
+  color: var(--colors-text-muted);
+  font-family: var(--ifm-font-family-base);
+  font-size: 0.6875rem;
+}
+
+.DocSearch-Button-Key--pressed {
+  box-shadow: none;
+  transform: none;
+}
+
+/* Ask AI, next to the field. */
+.DocSearch-SidepanelButton.inline {
+  display: inline-flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--fj-chrome-border);
+  border-radius: var(--radii-lg);
+  background: color-mix(in srgb, var(--colors-bg-surface) 70%, transparent);
+  box-shadow: none;
+  color: var(--colors-fishjam-orange-60);
+  transition:
+    border-color var(--durations-fast) ease,
+    background-color var(--durations-fast) ease;
+}
+
+.DocSearch-SidepanelButton.inline:hover {
+  border-color: var(--colors-border-emphasis);
+  background: var(--colors-bg-surface);
+}
+
+.DocSearch-SidepanelButton.inline svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+@media (max-width: 1180px) {
+  .DocSearch-Button {
+    width: 12.5rem;
+  }
+}
+
+/* On small screens the field is an icon, as Docusaurus has it. */
+@media (max-width: 996px) {
+  .DocSearch-Button {
+    width: 2.25rem;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .DocSearch-Button-Placeholder,
+  .DocSearch-Button-Keys {
+    display: none;
+  }
+
+  .DocSearch-SidepanelButton.inline {
+    display: none;
+  }
+}
+
+/* The modal. */
+.DocSearch-Modal {
+  border: 1px solid var(--colors-border-default);
+  border-radius: var(--radii-2xl);
+}
+
+.DocSearch-SearchBar .DocSearch-Form,
+.DocSearch-Form {
+  border: 1px solid var(--colors-border-default);
+  border-radius: var(--radii-lg);
+  box-shadow: none;
+}
+
+/* The field's frame shows focus; the global ring would double it. */
+.DocSearch-Form:focus-within,
+.DocSearch-Sidepanel-Prompt--form:focus-within {
+  border-color: var(--colors-fishjam-blue-40);
+  box-shadow: 0 0 0 1px var(--colors-fishjam-blue-40);
+}
+
+.DocSearch-Input:focus-visible,
+.DocSearch-Sidepanel-Prompt--textarea:focus-visible {
+  outline: none;
+}
+
+.DocSearch-Sidepanel-Prompt--form {
+  border: 1px solid var(--colors-border-default);
+  border-radius: var(--radii-lg);
+}
+
+.DocSearch-Hit-source {
+  color: var(--colors-text-muted);
+  font-size: var(--font-sizes-xs);
+  font-weight: var(--font-weights-semibold);
+  letter-spacing: var(--letter-spacings-wide);
+  text-transform: uppercase;
+}
+
+.DocSearch-Hit a {
+  border: 1px solid var(--colors-border-default);
+  border-radius: var(--radii-lg);
+}
+
+.DocSearch-Hit[aria-selected="true"] a {
+  border-color: transparent;
+  background: var(--fj-selected-bg);
+}
+
+.DocSearch-Hit[aria-selected="true"]
+  :is(
+    .DocSearch-Hit-title,
+    .DocSearch-Hit-path,
+    .DocSearch-Hit-icon,
+    .DocSearch-Hit-action,
+    .DocSearch-Hit-Tree
+  ) {
+  color: var(--fj-selected-fg);
+}
+
+.DocSearch-Hit-title mark,
+.DocSearch-Hit-path mark {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.15em;
+}
+
+/* The docked Ask AI panel. */
+.DocSearch-Sidepanel-Container {
+  border-left: 1px solid var(--colors-border-default);
+  box-shadow: none;
+  font-family: var(--ifm-font-family-base);
+}

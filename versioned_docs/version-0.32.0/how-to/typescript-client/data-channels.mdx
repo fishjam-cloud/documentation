@@ -1,0 +1,34 @@
+---
+title: "Data channels"
+sidebar_position: 9
+description: Send and receive binary data between the peers of a room with the TypeScript client.
+sidebar_custom_props:
+  group: "Room & peers"
+---
+
+# Data channels
+
+Send binary data to everyone in the room. Use the reliable channel for chat messages and the lossy channel for frequent updates where only the latest value matters.
+See [Data channels](../../explanation/data-channels.mdx) for details.
+
+Call these after [joining the room](./connecting.mdx):
+
+```ts
+import { FishjamClient } from "@fishjam-cloud/ts-client";
+const client = new FishjamClient();
+// ---cut---
+const unsubscribe = client.subscribeData(
+  (data) => console.log("Received:", new TextDecoder().decode(data)),
+  { reliable: true },
+);
+
+client.on("dataChannelsReady", () => {
+  client.publishData(new TextEncoder().encode("Hello!"), { reliable: true });
+});
+
+client.on("dataChannelsError", (error) => console.error(error));
+
+await client.createDataChannels();
+```
+
+`client.getDataChannelsReadiness()` tells you if the channels are ready.

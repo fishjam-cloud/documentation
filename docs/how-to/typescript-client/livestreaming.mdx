@@ -1,0 +1,62 @@
+---
+title: "Livestreaming"
+sidebar_position: 7
+description: Publish and watch Fishjam livestreams from the browser with the TypeScript client's publishLivestream and receiveLivestream.
+sidebar_custom_props:
+  group: "Media"
+---
+
+# Livestreaming
+
+For [livestreams](../../explanation/livestreams.mdx), the package exports two standalone functions. They don't need a `FishjamClient`.
+
+## Publish a livestream
+
+Get a streamer token from [your backend](../backend/whip-whep.mdx):
+
+```ts
+const streamerToken = "";
+// ---cut---
+import { publishLivestream } from "@fishjam-cloud/ts-client";
+
+const stream = await navigator.mediaDevices.getUserMedia({
+  video: true,
+  audio: true,
+});
+
+const { stopPublishing } = await publishLivestream(
+  stream,
+  "https://fishjam.io/api/v1/live/api/whip",
+  streamerToken,
+);
+
+// Later
+await stopPublishing();
+```
+
+## Watch a livestream
+
+For a private livestream, pass a viewer token. For a public one, add the room ID to the URL and skip the token:
+
+```ts
+const viewerToken = "";
+const video = document.createElement("video");
+// ---cut---
+import { LivestreamError, receiveLivestream } from "@fishjam-cloud/ts-client";
+
+try {
+  const { stream, stop } = await receiveLivestream(
+    "https://fishjam.io/api/v1/live/api/whep",
+    viewerToken,
+  );
+  video.srcObject = stream;
+} catch (error) {
+  if (error === LivestreamError.STREAM_NOT_FOUND) {
+    console.log("The stream has not started yet");
+  }
+}
+```
+
+Possible errors: `UNAUTHORIZED`, `STREAM_NOT_FOUND`, `STREAMER_ALREADY_CONNECTED` and `UNKNOWN_ERROR`.
+
+`LivestreamError.CONNECTION_LOST` is not thrown by `publishLivestream` or `receiveLivestream`. The React and React Native streamer and viewer set `error` to it when a drop ends a session that was already connected. Calling `disconnect()` does not set it.

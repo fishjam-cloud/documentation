@@ -64,7 +64,7 @@ They are required to proceed. Now, we are ready to dive into the code.
 `FishjamClient.create` constructs the client and pings the Fishjam backend with the supplied credentials, so a bad `fishjamId` or `managementToken` fails at startup instead of on the first room operation.
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
     ```ts
     process.env.FISHJAM_ID = "aaa";
@@ -112,7 +112,7 @@ They are required to proceed. Now, we are ready to dive into the code.
 Create a room to get the `roomId` and be able to start adding peers.
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
   
     ```ts
     import { FishjamClient } from '@fishjam-cloud/js-server-sdk';
@@ -155,7 +155,7 @@ Create a peer to obtain the peer token allowing your user to join the room.
 At any time you can terminate user's access by deleting the peer.
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
   
     ```ts
     import { FishjamClient } from '@fishjam-cloud/js-server-sdk';
@@ -189,7 +189,7 @@ At any time you can terminate user's access by deleting the peer.
 When creating a peer, you can also assign metadata to that peer, which can be read later with the [client SDK](../../how-to/client/metadata). This metadata can be only set when creating the peer and can't be updated later.
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
   
     ```ts
     import { FishjamClient } from '@fishjam-cloud/js-server-sdk';
@@ -231,7 +231,7 @@ Configure your webhook URL in the **Webhooks** tab of the [Fishjam Dashboard](ht
 We recommend also enabling **notification batching** when creating a room. Fishjam then coalesces several notifications into a single request, delivering them faster and with fewer HTTP requests — which improves your backend's response time under load.
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
   
     ```ts
     import { FishjamClient } from '@fishjam-cloud/js-server-sdk';
@@ -265,7 +265,7 @@ We recommend also enabling **notification batching** when creating a room. Fishj
 On the receiving side, decode the raw request body with the SDK's decoder, then iterate the result and react to the events you care about. The decoder returns a list of notifications and transparently unwraps a batch — a single notification simply comes back as a one-element list, so the same handler works whether or not batching is enabled.
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
     ```ts
     import { decodeServerNotifications } from '@fishjam-cloud/js-server-sdk';
@@ -324,7 +324,7 @@ Every webhook request is signed so you can confirm it really came from Fishjam. 
 Verify the header against the raw body **before** decoding, and reject mismatches with `401`. Verification needs the exact bytes Fishjam sent, so read the raw body before any parsing.
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
 
     ```ts
     declare const rawBody: Buffer;
@@ -375,7 +375,7 @@ Our SDKs come equipped with a Notifier allowing you to subscribe for messages.
 It sets up a websocket connection with a Fishjam instance and provides a simple interface allowing you to handle messages.
 
 <Tabs groupId="language">
-  <TabItem value="ts" label="Typescript">
+  <TabItem value="ts" label="TypeScript">
   
     ```ts
     const fishjamId = "https://fishjam.io";

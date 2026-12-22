@@ -1,12 +1,61 @@
+/* "Build with AI": a band with the install command ready to copy. On the
+   light page a light blue tint, as fishjam.io's bands (an ink band was a
+   hole in it); in dark mode ink, like the code cards. */
 .callout {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  margin: 2.5rem 0;
-  padding: 1.75rem 2rem;
-  border-radius: calc(var(--ifm-global-radius) * 1.5);
-  background: linear-gradient(135deg, #fcf4e4 0%, #fdeae4 100%);
-  border: 1px solid #f2d7cf;
+  --callout-bg: var(--colors-fishjam-blue-20);
+  --callout-border: var(--fj-chrome-border);
+  --callout-heading: var(--colors-text-default);
+  --callout-text: var(--colors-text-muted);
+  --callout-eyebrow: var(--fj-info-accent);
+  --callout-chip-bg: var(--colors-bg-surface);
+  --callout-chip-border: var(--colors-border-default);
+  --callout-prompt: var(--colors-text-muted);
+  --callout-command: var(--colors-text-default);
+  --callout-button-bg: var(--colors-bg-surface-muted);
+  --callout-button-hover-bg: var(--colors-fishjam-blue-20);
+  --callout-link: var(--ifm-link-color);
+  --callout-link-hover: var(--fj-link-hover);
+
+  margin: 3rem 0;
+  padding: 2rem 2.25rem;
+  border: 1px solid var(--callout-border);
+  border-radius: var(--radii-2xl);
+  background: var(--callout-bg);
+  color: var(--callout-text);
+  container-type: inline-size;
+}
+
+:global([data-theme="dark"]) .callout {
+  --callout-bg: var(--fj-code-bg);
+  --callout-border: var(--fj-code-border);
+  --callout-heading: var(--colors-white);
+  --callout-text: var(--colors-fishjam-grey-40);
+  --callout-eyebrow: var(--colors-fishjam-orange-30);
+  --callout-chip-bg: color-mix(in srgb, var(--colors-white) 6%, transparent);
+  --callout-chip-border: color-mix(
+    in srgb,
+    var(--colors-white) 14%,
+    transparent
+  );
+  --callout-prompt: var(--colors-code-muted);
+  --callout-command: var(--colors-fishjam-grey-10);
+  --callout-button-bg: color-mix(in srgb, var(--colors-white) 10%, transparent);
+  --callout-button-hover-bg: color-mix(
+    in srgb,
+    var(--colors-white) 18%,
+    transparent
+  );
+  --callout-link: var(--colors-fishjam-blue-30);
+  --callout-link-hover: var(--colors-fishjam-blue-25);
+}
+
+/* Text and command side by side when the band is wide enough, whatever
+   the page around it (full-width home page or a doc column). */
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.5rem 2.5rem;
 }
 
 .body {
@@ -16,102 +65,119 @@
 }
 
 .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
   margin: 0;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  color: var(--callout-eyebrow);
+  font-size: var(--font-sizes-xs);
+  font-weight: var(--font-weights-semibold);
+  letter-spacing: var(--letter-spacings-wide);
   text-transform: uppercase;
-  color: var(--ifm-color-primary);
 }
 
 .heading {
   margin: 0;
-  font-size: 1.4rem;
-  font-weight: 700;
-  line-height: 1.2;
-  color: #221f1c;
+  color: var(--callout-heading);
+  font-size: 1.5rem;
+  font-weight: var(--font-weights-medium);
+  letter-spacing: var(--letter-spacings-tight);
+  line-height: 1.25;
 }
 
 .subcopy {
+  max-width: 52ch;
   margin: 0;
-  max-width: 54ch;
-  font-size: 0.98rem;
-  line-height: 1.55;
-  color: #5b544d;
+  color: var(--callout-text);
+  font-size: 0.9375rem;
+  line-height: 1.6;
 }
 
 .actions {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.85rem 1.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.875rem;
 }
 
 .command {
   display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
   max-width: 100%;
-  padding: 0.55rem 0.55rem 0.55rem 0.9rem;
-  background: #221f1c;
-  border-radius: 8px;
-  box-shadow: 0 1.5px 3px 0 rgb(0 0 0 / 15%);
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.375rem 0.375rem 0.375rem 0.875rem;
+  border: 1px solid var(--callout-chip-border);
+  border-radius: var(--radii-lg);
+  background: var(--callout-chip-bg);
 }
 
 .prompt {
-  color: var(--ifm-color-primary);
+  color: var(--callout-prompt);
   font-family: var(--ifm-font-family-monospace);
-  font-weight: 700;
   user-select: none;
 }
 
 .commandText {
   min-width: 0;
-  overflow-x: auto;
   padding: 0;
+  overflow-x: auto;
   border: none;
   background: transparent;
-  color: #f4f1ea;
+  color: var(--callout-command);
   font-family: var(--ifm-font-family-monospace);
-  font-size: 0.86rem;
+  font-size: 0.84375rem;
   white-space: nowrap;
 }
 
 .copyButton {
+  display: inline-flex;
+  height: 1.875rem;
   flex-shrink: 0;
-  min-width: 4.25rem;
-  padding: 0.35rem 0.7rem;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0 0.625rem;
   border: none;
-  border-radius: 6px;
-  background: rgb(255 255 255 / 10%);
-  color: #f4f1ea;
-  font-family: var(--ifm-font-family-base);
-  font-size: 0.8rem;
-  font-weight: 600;
+  border-radius: var(--radii-md, 0.375rem);
+  background: var(--callout-button-bg);
+  color: var(--callout-command);
   cursor: pointer;
-  transition:
-    background var(--ifm-transition-fast) ease,
-    color var(--ifm-transition-fast) ease;
+  font-family: var(--ifm-font-family-base);
+  font-size: var(--font-sizes-xs);
+  font-weight: var(--font-weights-medium);
+  transition: background-color var(--durations-fast) ease;
 }
 
 .copyButton:hover {
-  background: var(--ifm-color-primary);
-  color: #fff;
+  background: var(--callout-button-hover-bg);
 }
 
 .learnMore {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--ifm-color-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--callout-link);
+  font-size: 0.9375rem;
+  font-weight: var(--font-weights-medium);
 }
 
 .learnMore:hover {
-  text-decoration: underline;
+  color: var(--callout-link-hover);
+  text-decoration: none;
 }
 
-@media (max-width: 600px) {
-  .callout {
-    padding: 1.5rem 1.25rem;
+.learnMore:hover svg {
+  transform: translateX(2px);
+}
+
+.learnMore svg {
+  transition: transform var(--durations-fast) ease;
+}
+
+@container (max-width: 46rem) {
+  /* minmax(0, …): the one-line install command scrolls in its box rather
+     than widening the band, and the page with it, on a phone. */
+  .inner {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .heading {
@@ -124,5 +190,11 @@
 
   .commandText {
     flex: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .callout {
+    padding: 1.5rem 1.25rem;
   }
 }

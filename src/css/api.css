@@ -1,0 +1,74 @@
+/* The SDK reference pages written by TypeDoc (docs/api/<package>), with
+   classes from src/remark/typedoc-pages.mjs. */
+
+/* `> **useCamera**(): object`: the signature, as a quiet monospace panel. */
+.markdown .fj-api-signature {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--colors-border-default);
+  border-radius: var(--radii-lg);
+  background: var(--colors-bg-surface-muted);
+  color: var(--colors-text-default);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+
+.fj-api-signature > p {
+  margin: 0;
+}
+
+.fj-api-signature strong {
+  color: var(--colors-text-heading);
+  font-weight: var(--font-weights-semibold);
+}
+
+/* The types in it are links or plain code, without chips. */
+.fj-api-signature :not(pre) > code {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  word-break: normal;
+}
+
+.fj-api-signature a {
+  color: var(--ifm-link-color);
+}
+
+/* "Defined in: file.ts:9", small, under the signature. */
+.markdown .fj-api-source {
+  margin-bottom: 1rem;
+  color: var(--colors-text-muted);
+  font-size: 0.8125rem;
+}
+
+.fj-api-source a {
+  color: inherit;
+}
+
+/* A "Deprecated" note: a warning panel like :::warning. */
+.markdown .fj-api-deprecated {
+  margin: 0 0 1.5rem;
+  padding: 0.875rem 1.25rem;
+  border-radius: var(--radii-xl);
+  background: var(--fj-warning-bg);
+  color: var(--colors-text-body);
+  font-size: 0.9375rem;
+}
+
+.markdown .fj-api-deprecated > :is(h2, h3, h4, h5, h6):first-child {
+  margin: 0 0 0.25rem;
+  color: var(--fj-warning-accent);
+  font-size: 0.8125rem;
+  font-weight: var(--font-weights-semibold);
+  letter-spacing: var(--letter-spacings-wide);
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.fj-api-deprecated > :last-child {
+  margin-bottom: 0;
+}

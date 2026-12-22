@@ -1,0 +1,8 @@
+{
+  "label": "TypeScript client",
+  "position": 2,
+  "link": {
+    "type": "doc",
+    "id": "how-to/typescript-client/index"
+  }
+}

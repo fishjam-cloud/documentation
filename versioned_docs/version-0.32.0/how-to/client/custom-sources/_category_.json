@@ -1,8 +1,11 @@
 {
   "label": "Custom sources",
-  "position": 8,
+  "position": 9,
   "link": {
     "type": "doc",
     "id": "how-to/client/custom-sources/index"
+  },
+  "customProps": {
+    "group": "Media"
   }
 }

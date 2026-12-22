@@ -1,236 +1,43 @@
-/**
- * Any CSS included here will be global. The classic template
- * bundles Infima by default. Infima is a CSS framework designed to
- * work well for content-centric websites.
- */
+/* The docs' stylesheet: the Fishjam design system (@fishjam-cloud/design-system
+ * on npm), then the docs' own layers on top of Docusaurus.
+ *
+ * Imports only, in cascade order. Docusaurus puts Infima and its theme in
+ * cascade layers (future.v4), so everything here wins over them. */
 
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap");
+/* DM Sans, the tokens (--colors-*, --fonts-*, ..., with their dark values
+   under [data-theme="dark"]) and the fjx-* primitives. */
+@import "@fishjam-cloud/design-system/fonts.css";
+@import "@fishjam-cloud/design-system/tokens.css";
+@import "@fishjam-cloud/design-system/primitives.css";
 
-/* You can override the default Infima variables here. */
+/* Infima's variables read the tokens; the docs' own roles. */
+@import "./bridge.css";
 
-/* matches landing site */
-:root {
-  --ifm-font-family-base: "DM Sans", sans-serif;
-  --ifm-color-primary: #dd6460; /* fishjam.orange.60 */
-  --ifm-color-primary-dark: #dd6460;
-  --ifm-color-primary-darker: #dd6460;
-  --ifm-color-primary-darkest: #dd6460;
-  --ifm-color-primary-light: #dd6460;
-  --ifm-color-primary-lighter: #dd6460;
-  --ifm-color-primary-lightest: #dd6460;
-  --ifm-code-font-size: 95%;
-  --docusaurus-highlighted-code-line-bg: rgba(255, 255, 255, 0.5);
-}
+/* Text, headings, links, lists, tables. */
+@import "./base.css";
 
-/* For readability concerns, you should choose a lighter palette in dark mode. */
-[data-theme="dark"] {
-  --ifm-color-primary: #dd6460; /* fishjam.orange.30 */
-  --ifm-color-primary-dark: #dd6460;
-  --ifm-color-primary-darker: #da6660;
-  --ifm-color-primary-darkest: #dd6460;
-  --ifm-color-primary-light: #fce6e1; /* fishjam.orange.20 */
-  --ifm-color-primary-lighter: #fce6e1;
-  --ifm-color-primary-lightest: #fce6e1;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
-}
+/* Navbar, sidebar, mobile menu, footer. */
+@import "./shell.css";
+@import "./navtabs.css";
 
-html[data-theme="light"] body {
-  color: #221f1c;
-}
+/* Doc page: section path, table of contents, prev/next. */
+@import "./doc.css";
 
-html[data-theme="light"] footer.footer {
-  background-color: #fcf4e4;
-}
+/* Callouts, tabs, cards, diagrams. */
+@import "./content.css";
 
-footer.footer {
-  padding: 48px 24px 32px;
-}
+/* Code blocks. */
+@import "./code.css";
 
-footer.footer .container {
-  max-width: 1000px;
-}
+/* The docs' home page and the 404 page. */
+@import "./landing.css";
 
-footer.footer .footer__links {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr;
-  align-items: start;
-  gap: 40px;
-  margin: 0 0 40px;
-}
+/* The SDK reference pages written by TypeDoc. */
+@import "./api.css";
 
-footer.footer .footer__col {
-  padding: 0;
-  max-width: none;
-}
+/* Classes used in the content of older versions. */
+@import "./legacy.css";
 
-footer.footer .footer__title {
-  font-size: 0.95rem;
-  line-height: 1.5;
-  margin-bottom: 16px;
-}
-
-footer.footer .footer__items {
-  margin: 0;
-}
-
-footer.footer .footer__item {
-  margin: 0 0 10px;
-}
-
-/* Infima sets line-height 2 on link items while a paragraph resolves to ~1.5,
-   so the extra half-leading pushed the link columns below the brand text.
-   One shared line-height puts every column's first row on the same baseline. */
-footer.footer .footer__link-item,
-footer.footer .footer__brand-text {
-  font-size: 0.9rem;
-  line-height: 1.5;
-}
-
-footer.footer .footer__link-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-footer.footer .footer__brand-text {
-  margin: 0;
-  color: var(--ifm-color-emphasis-700);
-  max-width: 280px;
-}
-
-footer.footer .footer__link-item svg {
-  width: 12px;
-  height: 12px;
-  opacity: 0.7;
-}
-
-footer.footer .footer__bottom {
-  border-top: 1px solid var(--ifm-color-emphasis-500);
-  padding-top: 24px;
-  font-size: 0.85rem;
-}
-
-@media (max-width: 996px) {
-  footer.footer .footer__links {
-    grid-template-columns: 1fr 1fr;
-    gap: 32px;
-  }
-}
-
-@media (max-width: 640px) {
-  footer.footer .footer__links {
-    grid-template-columns: 1fr;
-    gap: 32px;
-  }
-}
-
-html[data-theme="light"] nav.navbar--fixed-top {
-  background-color: #fcf4e4;
-}
-
-html[data-theme="light"] header.heroBanner_src-pages-index-module {
-  background-color: #9bdcfb;
-  color: #221f1c;
-}
-
-.navbar__search input {
-  border-radius: var(--ifm-global-radius);
-  background-color: white;
-}
-
-.smalltabs {
-  font-size: 0.8rem;
-}
-
-/* Platform badges for documentation */
-.badge {
-  display: inline-block;
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-left: 0.5rem;
-  vertical-align: middle;
-}
-
-.scalar-api-reference .badge {
-  text-transform: unset;
-}
-
-.badge--web {
-  background-color: #3578e5;
-  color: white;
-}
-
-.badge--mobile {
-  background-color: #25c2a0;
-  color: white;
-}
-
-[data-theme="dark"] .badge--web {
-  background-color: #4d8fef;
-}
-
-[data-theme="dark"] .badge--mobile {
-  background-color: #2ed9b5;
-}
-
-/* Badge in headings */
-h1 .badge,
-h2 .badge,
-h3 .badge {
-  font-size: 0.65em;
-  vertical-align: middle;
-  margin-left: 0.75rem;
-}
-
-/* Ask AI sidepanel — fix white color that Docusaurus overrides to transparent */
-.DocSearch-Sidepanel-Container {
-  --docsearch-sidepanel-primary: var(--ifm-color-primary);
-  --docsearch-sidepanel-primary-dark: var(--ifm-color-primary-dark);
-  --docsearch-sidepanel-primary-disabled: var(--ifm-color-primary-lightest);
-  --docsearch-sidepanel-white: #fff;
-}
-
-/* Floating trigger button — keep site branding
-extra spacing keeps it from overlapping with cookies button */
-.DocSearch-SidepanelButton.floating {
-  color: white;
-  background: var(--ifm-color-primary);
-  right: 5rem;
-}
-
-@media screen and (min-width: 769px) {
-  .DocSearch-SidepanelButton.floating {
-    right: 4.5rem;
-  }
-}
-
-@import url("./_shiki.css");
-
-/* Align the Scalar API reference typography with the rest of the docs. */
-:root {
-  --scalar-font-size-1: var(--ifm-h3-font-size);
-  --scalar-font-size-2: var(--ifm-h4-font-size);
-  --scalar-font-size-3: 0.9375rem;
-  --scalar-font-size-4: 0.9rem;
-  --scalar-font-size-5: 0.85rem;
-  --scalar-font-size-6: 0.8rem;
-  --scalar-font-size-7: 0.75rem;
-
-  --scalar-paragraph: 0.9375rem;
-  --scalar-small: 0.9rem;
-  --scalar-mini: 0.75rem;
-
-  --scalar-heading-1: var(--ifm-h1-font-size);
-  --scalar-heading-2: var(--ifm-h2-font-size);
-  --scalar-heading-3: var(--ifm-h3-font-size);
-  --scalar-heading-4: var(--ifm-h4-font-size);
-  --scalar-heading-5: var(--ifm-h5-font-size);
-  --scalar-heading-6: var(--ifm-h6-font-size);
-
-  --scalar-font: var(--ifm-font-family-base);
-  --scalar-font-code: var(--ifm-font-family-monospace);
-}
+/* Third-party widgets. */
+@import "./docsearch.css";
+@import "./scalar.css";
