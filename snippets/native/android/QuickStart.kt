@@ -1,6 +1,9 @@
 package io.fishjam.example.docsnippets
 
+import android.os.Bundle
 import android.util.Log
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -81,7 +84,7 @@ fun VideoCallScreen() {
 }
 // docs:end content-view
 
-// The quick start shows this function empty in Step 4 and filled in Step 5.
+// docs:stub You'll fill this in in the next step.
 // docs:start join
 suspend fun connect(client: FishjamClient) {
     try {
@@ -109,3 +112,12 @@ fun StatusText(status: PeerStatus) {
     }
 }
 // docs:end status-text
+
+// docs:start main-activity
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent { VideoCallScreen() }
+    }
+}
+// docs:end main-activity

@@ -5,3 +5,7 @@ packages/*
 api/**
 versioned_docs/*/api/**
 docs/api/server-python/*
+snippets/native/ios/.packages/*
+snippets/native/ios/.derived-data/*
+snippets/native/ios/.build/*
+snippets/native/android/build/*

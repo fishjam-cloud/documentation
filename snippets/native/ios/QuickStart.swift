@@ -39,7 +39,7 @@ struct ContentView: View {
         .padding()
     }
 
-    // The quick start shows this method empty in Step 4 and filled in Step 5.
+    // docs:stub You'll fill this in in the next step.
     // docs:start join
     private func join() async {
         do {

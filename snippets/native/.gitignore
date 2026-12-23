@@ -1,0 +1,10 @@
+# Build output of the snippet projects
+ios/.build/
+ios/.swiftpm/
+ios/Package.resolved
+android/.gradle/
+android/build/
+android/.kotlin/
+android/local.properties
+ios/.packages/
+ios/.derived-data/
