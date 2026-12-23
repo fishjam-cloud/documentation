@@ -1,0 +1,34 @@
+---
+title: "Statistics"
+sidebar_position: 6
+description: Read WebRTC statistics and your microphone's audio level with the TypeScript client.
+sidebar_custom_props:
+  group: "Media"
+---
+
+# Statistics
+
+The client gives you the browser's WebRTC statistics, for example to show connection quality or debug a call.
+The examples use a `client` that has [joined a room](./connecting.mdx).
+
+```ts
+import { FishjamClient } from "@fishjam-cloud/ts-client";
+const client = new FishjamClient();
+const micTrackId = "";
+// ---cut---
+// Standard WebRTC statistics for the whole connection
+const stats = await client.getStatistics();
+
+// Volume of your microphone, from 0 to 1, e.g. for a level meter
+const audioLevel = await client.getLocalTrackAudioLevel(micTrackId);
+console.log(audioLevel?.level);
+```
+
+`getStatistics` returns the browser's [`RTCStatsReport`](https://developer.mozilla.org/en-US/docs/Web/API/RTCStatsReport), the same data as [`RTCPeerConnection.getStats()`](https://developer.mozilla.org/en-US/docs/Web/API/RTCPeerConnection/getStats).
+It is a map of reports, each with a `type`. The most useful ones:
+
+- `outbound-rtp`: media you send, for example `bytesSent`, `framesPerSecond` and `qualityLimitationReason`
+- `inbound-rtp`: media you receive, for example `bytesReceived`, `packetsLost`, `jitter` and `framesDropped`
+- `candidate-pair`: the connection itself, for example `currentRoundTripTime` and `availableOutgoingBitrate`
+
+Pass a `MediaStreamTrack` to get the statistics of that track only.
