@@ -129,6 +129,18 @@ struct CallsApp: App {
 }
 ```
 
+Then list the three intents in your app's `Info.plist`.
+Without them, tapping a call in **Recents** only opens your app:
+
+```xml title="Info.plist"
+<key>NSUserActivityTypes</key>
+<array>
+  <string>INStartCallIntent</string>
+  <string>INStartAudioCallIntent</string>
+  <string>INStartVideoCallIntent</string>
+</array>
+```
+
   </TabItem>
   <TabItem value="android" label="Android (Kotlin)">
 
