@@ -40,6 +40,8 @@ suspend fun goLive(
     token: String
 ) {
     try {
+        client.requestCameraPermission()
+        client.requestMicrophonePermission()
         val camera = client.startCamera()
         val microphone = client.startMicrophone()
         streamer.connect(video = camera, audio = microphone, token = token)

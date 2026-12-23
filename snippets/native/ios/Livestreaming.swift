@@ -21,6 +21,8 @@ func goLive(
     token: String
 ) async {
     do {
+        _ = await client.requestCameraPermission()
+        _ = await client.requestMicrophonePermission()
         let camera = try await client.startCamera()
         let microphone = try await client.startMicrophone()
         try await streamer.connect(video: camera, audio: microphone, token: token)
