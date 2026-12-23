@@ -1,0 +1,127 @@
+---
+title: Installation
+sidebar_label: Installation
+sidebar_position: 1
+description: Add the Fishjam SDK to a native iOS app with Swift Package Manager, or to an Android app with Gradle, and set up camera and microphone access.
+sidebar_custom_props:
+  group: "Getting started"
+---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
+# Installation
+
+This guide shows how to add the Fishjam SDK to a native iOS or Android app.
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+The iOS SDK supports iOS 15 and later, and is distributed with Swift Package Manager.
+
+## Add the package
+
+In Xcode, choose **File > Add Package Dependencies…** and enter the package URL:
+
+```text
+https://github.com/fishjam-cloud/fishjam-ios-client
+```
+
+Add the **FishjamClient** library to your app target.
+
+If the code that uses Fishjam lives in a Swift package, such as a feature module of your app or your own library, add the dependency to that package's `Package.swift` instead:
+
+```swift title="Package.swift"
+dependencies: [
+    .package(url: "https://github.com/fishjam-cloud/fishjam-ios-client", from: "0.32.0"),
+],
+targets: [
+    .target(
+        name: "CallFeature",
+        dependencies: [
+            .product(name: "FishjamClient", package: "fishjam-ios-client"),
+        ]
+    ),
+]
+```
+
+Swift Package Manager also fetches the WebRTC framework the SDK depends on.
+Then import the SDK where you use it:
+
+```swift
+import FishjamClient
+```
+
+## Camera and microphone access
+
+iOS asks the user before an app can use the camera or the microphone, and shows your reason in the prompt.
+Add both reasons to your app's `Info.plist`:
+
+```xml title="Info.plist"
+<key>NSCameraUsageDescription</key>
+<string>The camera is used in video calls.</string>
+<key>NSMicrophoneUsageDescription</key>
+<string>The microphone is used in calls.</string>
+```
+
+Without them, iOS closes the app the first time it starts the camera or microphone.
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+The Android SDK supports Android 7.0 (API level 24) and later.
+Your app needs `compileSdk` 35 or later, Java 17, and Jetpack Compose to show video.
+The SDK includes native code for `arm64-v8a` and `x86_64` devices and emulators.
+
+## Add the repositories
+
+The SDK is published to Maven Central, and its WebRTC dependency is served from JitPack.
+Add both to the repositories in `settings.gradle.kts`:
+
+```kotlin title="settings.gradle.kts"
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        // [!code highlight]
+        maven { url = uri("https://www.jitpack.io") }
+    }
+}
+```
+
+## Add the dependency
+
+Add the SDK to your app module's `build.gradle.kts`:
+
+```kotlin title="app/build.gradle.kts"
+dependencies {
+    implementation("io.fishjam:android-client:0.32.0")
+}
+```
+
+Then sync the project.
+
+For [VoIP calls](./voip-calls), add `io.fishjam:android-client-voip` instead. It already depends on `io.fishjam:android-client`:
+
+```kotlin title="app/build.gradle.kts"
+dependencies {
+    implementation("io.fishjam:android-client-voip:0.32.0")
+}
+```
+
+## Camera and microphone access
+
+You don't need to change your manifest.
+The SDK declares the permissions it needs, such as `CAMERA` and `RECORD_AUDIO`, and Gradle merges them into your app.
+The SDK also asks the user for camera and microphone access when you call `initializeDevices`, so you don't need to request it yourself.
+
+  </TabItem>
+</Tabs>
+
+## Next steps
+
+- [Connecting](./connecting) - create the client and join a room
+- [Streaming media](./start-streaming) - turn on the camera and microphone
+- [iOS & Android Quick Start](../../tutorials/native-quick-start) - build a working video call app step by step
+- [iOS Simulator Camera](../client/ios-simulator-camera) - test video in the iOS simulator
+- [Installation](../client/installation) - the same task in React and React Native

@@ -1,0 +1,87 @@
+---
+type: explanation
+sidebar_position: 2
+description: The example apps for the native iOS (Swift) and Android (Kotlin) SDKs, where each feature is, and how to run them.
+---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
+# iOS & Android Examples
+
+_Runnable reference apps for the native iOS (Swift) and Android (Kotlin) SDKs_
+
+Each platform has two example apps:
+
+- The **main example** puts every feature behind three screens: **Room**, **Livestream viewer** and **Livestream streamer**.
+- The **VoIP call example** rings the phone with [VoIP calls](../how-to/native/voip-calls).
+
+All the apps live in the [`examples` folder of the web-client-sdk repository](https://github.com/fishjam-cloud/web-client-sdk/tree/main/examples), next to the SDKs, and build the SDKs from source.
+
+You need a Fishjam ID and a Sandbox API URL. Get your Fishjam ID from the [Fishjam Dashboard](https://fishjam.io/app), and your Sandbox API URL from the [Sandbox tab](https://fishjam.io/app/sandbox). See [What is the Sandbox API?](../explanation/sandbox-api-concept) for an in-depth explanation.
+
+## Running the examples
+
+Clone the repository and set the Fishjam values:
+
+```bash
+git clone https://github.com/fishjam-cloud/web-client-sdk.git
+cd web-client-sdk
+git submodule update --init --recursive
+yarn install
+cp .env.example .env
+```
+
+Fill in `FISHJAM_ID` and `FISHJAM_SDK_API_URL` in `.env`.
+The SDKs include a Rust core, so you also need [Rust](https://rustup.rs).
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+You need Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+Add the iOS targets to Rust, then start the app:
+
+```bash
+rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+cd examples/ios-client
+yarn start
+```
+
+`yarn start` compiles the Rust core, generates the Xcode project, builds the app, and runs it on the simulator or iPhone you pick.
+
+:::important
+To run it on an iPhone, sign it with your own Apple team.
+Set `DEVELOPMENT_TEAM` in `project.yml`, and replace `io.fishjam.ios.example` with your own bundle identifier everywhere in `examples/ios-client`, including `scripts/start.mjs`.
+:::
+
+The simulator has no camera. To test video there, use [SimCam](../how-to/client/ios-simulator-camera).
+The VoIP call example is in `examples/ios-voip-call` and starts the same way. VoIP pushes never reach the simulator, so it needs an iPhone and an Apple push certificate. Its [README][ios-voip-readme] walks through the setup.
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+You need Android Studio and [cargo-ndk](https://github.com/bbqsrc/cargo-ndk).
+Add the Android targets to Rust, then start the app:
+
+```bash
+rustup target add aarch64-linux-android x86_64-linux-android
+cargo install cargo-ndk
+cd examples/android-client
+yarn start
+```
+
+`yarn start` compiles the Rust core, builds the app, and installs it on the phone or emulator you pick.
+
+The VoIP call example is in `examples/android-voip-call` and starts the same way. It needs a Firebase project. Its [README][android-voip-readme] walks through the setup.
+
+  </TabItem>
+</Tabs>
+
+## Next steps
+
+- Build your first native app with the [iOS & Android Quick Start](../tutorials/native-quick-start)
+- Follow [Connecting](../how-to/native/connecting) to add Fishjam to your own app
+- Browse the [React Native examples](./react-native) for the same features in React Native
+
+[ios-voip-readme]: https://github.com/fishjam-cloud/web-client-sdk/blob/main/examples/ios-voip-call/README.md
+[android-voip-readme]: https://github.com/fishjam-cloud/web-client-sdk/blob/main/examples/android-voip-call/README.md
