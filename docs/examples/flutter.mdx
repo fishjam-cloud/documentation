@@ -1,0 +1,45 @@
+---
+type: explanation
+sidebar_position: 3
+description: The example app for the Fishjam Flutter SDK, what it shows, and how to run it.
+---
+
+# Flutter Example
+
+_A runnable reference app for the Fishjam Flutter SDK_
+
+The example app is a video call for iOS and Android.
+Join a room to see how it:
+
+- publishes the camera and microphone, and shows the other peers
+- mutes, switches cameras and changes the audio output
+- keeps the call running in the background and opens Picture in Picture
+
+It lives in the [`example` folder of the flutter-sdk repository](https://github.com/fishjam-cloud/flutter-sdk/tree/main/example), next to the SDK, and builds the SDK from source.
+
+You need a Fishjam ID and a Sandbox API URL. Get your Fishjam ID from the [Fishjam Dashboard](https://fishjam.io/app), and your Sandbox API URL from the [Sandbox tab](https://fishjam.io/app/sandbox). See [What is the Sandbox API?](../explanation/sandbox-api-concept) for an in-depth explanation.
+
+## Running the example
+
+You need Flutter 3.47 or later.
+Clone the repository and run the app on a connected phone or an Android emulator:
+
+```bash
+git clone https://github.com/fishjam-cloud/flutter-sdk.git
+cd flutter-sdk/example
+flutter run
+```
+
+:::important
+To run it on an iPhone, sign it with your own Apple team.
+Open `ios/Runner.xcworkspace` in Xcode, and set the team and your own bundle identifier under **Signing & Capabilities** of the **Runner** target.
+:::
+
+On the first screen, choose **Sandbox API**, then enter your Fishjam ID, the Sandbox API URL, a room name and a display name.
+Join the same room from a second device to start a call.
+
+## Next steps
+
+- Build your first app with the [Flutter Quick Start](../tutorials/flutter-quick-start)
+- Follow [Connecting](../how-to/flutter/connecting) to add Fishjam to your own app
+- Browse the [iOS & Android examples](./native) for the native SDKs

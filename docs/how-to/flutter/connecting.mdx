@@ -1,0 +1,209 @@
+---
+title: Connecting
+sidebar_label: Connecting
+sidebar_position: 2
+description: Connect a Flutter app to a Fishjam room with a peer token, and follow the connection status and room events.
+sidebar_custom_props:
+  group: "Getting started"
+---
+
+# Connecting
+
+This guide shows how to join and leave a Fishjam room from a Flutter app.
+
+## Create the client
+
+[`FishjamClient`](https://pub.dev/documentation/fishjam_client/latest/fishjam_client/FishjamClient-class.html) is your app's connection to Fishjam.
+Create one in the state of your call screen, and dispose it with the screen:
+
+```dart
+class CallScreen extends StatefulWidget {
+  const CallScreen({super.key});
+
+  @override
+  State<CallScreen> createState() => _CallScreenState();
+}
+
+class _CallScreenState extends State<CallScreen> {
+  final _client = FishjamClient();
+
+  @override
+  void dispose() {
+    _client.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const Placeholder();
+}
+```
+
+`dispose` leaves the room and releases the client, so you can't use that client again.
+
+## Get a peer token
+
+To join a room, your app needs a **Peer Token**.
+It lets one peer into one room.
+
+In production, your backend creates the peer and passes its token to the app.
+To set that up, follow the [server setup guide](../backend/server-setup).
+
+While you develop, the [Sandbox API](../backend/sandbox-api-testing) can create the room and the token for you.
+It has no authentication, so don't use it in a production app.
+Copy the **Sandbox API URL** from the [Sandbox tab](https://fishjam.io/app/sandbox) of the Fishjam Dashboard, and add the [`http`](https://pub.dev/packages/http) package with `flutter pub add http`:
+
+```dart
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+Future<String> getSandboxPeerToken({
+  required String roomName,
+  required String peerName,
+  String roomType = 'conference',
+}) async {
+  final url = Uri.parse('your-sandbox-api-url').replace(
+    queryParameters: {
+      'roomName': roomName,
+      'peerName': peerName,
+      'roomType': roomType,
+    },
+  );
+  final response = await http.get(url);
+  if (response.statusCode != 200) {
+    throw Exception('The Sandbox API returned ${response.statusCode}');
+  }
+  return jsonDecode(response.body)['peerToken'] as String;
+}
+```
+
+## Join the room
+
+Call [`connect`](https://pub.dev/documentation/fishjam_client/latest/fishjam_client/FishjamClient/connect.html) with the peer token and your **Fishjam ID** from the [Fishjam Dashboard](https://fishjam.io/app).
+[`fishjamUrlFromId`](https://pub.dev/documentation/fishjam_client/latest/fishjam_client/fishjamUrlFromId.html) turns the ID into the URL of your Fishjam instance:
+
+```dart
+Future<void> join(FishjamClient client, String peerToken) async {
+  try {
+    await client.connect(
+      url: fishjamUrlFromId('your-fishjam-id'),
+      token: peerToken,
+      peerMetadata: {'name': 'Alice'},
+    );
+  } on FishjamException catch (e) {
+    debugPrint("Couldn't join the room: ${e.message}");
+  }
+}
+```
+
+`connect` completes once the server has accepted the peer.
+It throws a [`FishjamException`](https://pub.dev/documentation/fishjam_client/latest/fishjam_client/FishjamException-class.html) when the token is rejected or the room can't be joined.
+
+`peerMetadata` is optional.
+The other peers in the room can read it, so it's a good place for a display name.
+
+## Show the connection status
+
+`status` tells you whether the client is connecting, connected or disconnected.
+To keep the screen up to date, rebuild it on every event of the client with a [`StreamBuilder`](https://api.flutter.dev/flutter/widgets/StreamBuilder-class.html):
+
+```dart
+class ConnectionStatusText extends StatelessWidget {
+  const ConnectionStatusText({super.key, required this.client});
+
+  final FishjamClient client;
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder(
+      stream: client.events,
+      builder: (context, _) => Text(switch (client.status) {
+        ConnectionStatus.idle => 'Not connected',
+        ConnectionStatus.connecting ||
+        ConnectionStatus.authenticated => 'Connecting…',
+        ConnectionStatus.joined => 'Connected',
+        ConnectionStatus.reconnecting => 'Reconnecting…',
+        ConnectionStatus.disconnected => 'Disconnected',
+      }),
+    );
+  }
+}
+```
+
+The other properties of the client, such as the list of peers, work the same way: read them in a widget that rebuilds on `events`.
+
+Calling `connect` changes the status to `connecting` without sending an event.
+To show it right away, call `setState` before you `await` the result of `connect`.
+
+## Listen to room events
+
+To react when something happens, such as a peer joining or the connection ending, listen to [`events`](https://pub.dev/documentation/fishjam_client/latest/fishjam_client/FishjamClient/events.html) and match on the event type:
+
+```dart
+import 'dart:async';
+
+StreamSubscription<FishjamEvent> logRoomEvents(FishjamClient client) {
+  return client.events.listen((event) {
+    switch (event) {
+      case Joined(:final peers):
+        debugPrint('Joined a room with ${peers.length} other peers');
+      case PeerJoined(:final peer):
+        debugPrint('${peer.id} joined');
+      case PeerLeft(:final peer):
+        debugPrint('${peer.id} left');
+      case Disconnected(:final reason):
+        debugPrint('Disconnected: ${reason.name}');
+      default:
+        break;
+    }
+  });
+}
+```
+
+`Disconnected` means the call is over, and `reason` says why: for example, you left, your backend removed the peer, or the connection was lost.
+It doesn't arrive while the client is reconnecting.
+
+The peers who were in the room before you are in the `Joined` event. `PeerJoined` is for those who come later.
+
+:::tip
+Start listening before you call `connect`.
+The stream only delivers events that happen after you start listening.
+:::
+
+Cancel the subscription when the screen closes.
+
+## Audio-only rooms
+
+In an [audio-only room](../backend/audio-only-calls), peers can only publish audio.
+The room type is chosen when the room is created, by your backend or, with the Sandbox API, by `roomType`:
+
+```dart
+final peerToken = await getSandboxPeerToken(
+  roomName: 'audio-room',
+  peerName: 'user',
+  roomType: 'audio_only',
+);
+```
+
+Publishing a video track in an audio-only room throws a `TrackTypeError`.
+
+## Leave the room
+
+Call `leave`:
+
+```dart
+FilledButton(onPressed: client.leave, child: const Text('Leave the room'))
+```
+
+You can call `connect` on the same client again to join another room.
+
+The camera and microphone stay on after you leave.
+To turn them off, see [Streaming media](./start-streaming#turn-the-devices-off).
+
+## See also
+
+- [Display media of other peers](./display-other-peers) - render the video of the other peers in the room
+- [Rooms](../../explanation/rooms) - room types and what happens inside a room
+- [Security tokens](../../explanation/security-tokens) - how management and peer tokens work
+- [Connecting](../client/connecting) - the same task in React and React Native
+- [Connecting on iOS and Android](../native/connecting) - the same task in Swift and Kotlin

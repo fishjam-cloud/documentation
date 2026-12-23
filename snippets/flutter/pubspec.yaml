@@ -1,0 +1,21 @@
+name: docs_snippets
+description: The Dart code shown in the Flutter pages of the Fishjam docs.
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  fishjam_client: 0.32.0
+  flutter:
+    sdk: flutter
+  flutter_webrtc: ^1.8.0
+  http: ^1.6.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

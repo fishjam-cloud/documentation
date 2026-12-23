@@ -1,0 +1,148 @@
+---
+title: Text chat
+sidebar_label: Text chat
+sidebar_position: 9
+description: Send and receive chat messages over Fishjam data channels in a Flutter app.
+sidebar_custom_props:
+  group: "Room & peers"
+---
+
+# Text chat
+
+Peers in a room can send each other data over data channels, next to their audio and video.
+This guide uses them to build a text chat.
+
+## Define the message
+
+A data channel carries raw bytes, so pick a format for your messages.
+This guide sends JSON with the author's name and the text:
+
+```dart
+import 'dart:convert';
+import 'dart:typed_data';
+
+class ChatMessage {
+  const ChatMessage({required this.author, required this.text});
+
+  factory ChatMessage.fromBytes(Uint8List bytes) {
+    final json = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
+    return ChatMessage(
+      author: json['author'] as String,
+      text: json['text'] as String,
+    );
+  }
+
+  final String author;
+  final String text;
+
+  Uint8List toBytes() =>
+      utf8.encode(jsonEncode({'author': author, 'text': text}));
+}
+```
+
+## Build the chat
+
+The chat needs three things from the client:
+
+- `createDataChannels` opens the channels.
+  It only works while the client is in a room, and the channels close when the client reconnects, so call it again after `Reconnected`.
+- `dataStream` delivers the messages from the other peers.
+- `publishData` sends a message to every other peer.
+  Your own messages don't come back to you, so add them to the list yourself.
+
+`dataChannelsReady` tells you when you can send.
+Show this widget once the client has joined the room:
+
+```dart
+import 'dart:async';
+
+class ChatView extends StatefulWidget {
+  const ChatView({super.key, required this.client, required this.author});
+
+  final FishjamClient client;
+  final String author;
+
+  @override
+  State<ChatView> createState() => _ChatViewState();
+}
+
+class _ChatViewState extends State<ChatView> {
+  final _input = TextEditingController();
+  final _messages = <ChatMessage>[];
+  late final StreamSubscription<FishjamEvent> _events;
+  late final StreamSubscription<Uint8List> _data;
+
+  @override
+  void initState() {
+    super.initState();
+    _data = widget.client.dataStream(reliable: true).listen((bytes) {
+      setState(() => _messages.add(ChatMessage.fromBytes(bytes)));
+    });
+    _events = widget.client.events.listen((event) {
+      if (event is Reconnected) _openChannels();
+      setState(() {});
+    });
+    _openChannels();
+  }
+
+  Future<void> _openChannels() async {
+    try {
+      await widget.client.createDataChannels();
+    } catch (e) {
+      debugPrint("Couldn't open the data channels: $e");
+    }
+  }
+
+  @override
+  void dispose() {
+    _events.cancel();
+    _data.cancel();
+    _input.dispose();
+    super.dispose();
+  }
+
+  void _send() {
+    final message = ChatMessage(author: widget.author, text: _input.text);
+    widget.client.publishData(message.toBytes(), reliable: true);
+    setState(() => _messages.add(message));
+    _input.clear();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
+            children: [
+              for (final message in _messages)
+                Text('${message.author}: ${message.text}'),
+            ],
+          ),
+        ),
+        TextField(controller: _input),
+        FilledButton(
+          onPressed: widget.client.dataChannelsReady ? _send : null,
+          child: const Text('Send'),
+        ),
+      ],
+    );
+  }
+}
+```
+
+## Choose a channel
+
+`publishData` and `dataStream` both take a `reliable` flag that picks one of two channels:
+
+- With `reliable` set to `true`, messages go on the reliable channel, which delivers every message, in order. Use it for chat.
+- With `reliable` set to `false`, they go on the lossy channel, which can drop or reorder messages but doesn't wait for lost ones. It suits frequent updates like a cursor position.
+
+A stream only delivers messages from its own channel, so listen with the same value you publish with.
+
+## See also
+
+- [Data channels](../../explanation/data-channels) - how data channels work
+- [Metadata](./metadata) - share data that stays attached to a peer
+- [Text chat](../client/text-chat) - the same task in React and React Native
+- [Text chat on iOS and Android](../native/text-chat) - the same task in Swift and Kotlin

@@ -9,3 +9,5 @@ snippets/native/ios/.packages/*
 snippets/native/ios/.derived-data/*
 snippets/native/ios/.build/*
 snippets/native/android/build/*
+snippets/flutter/.dart_tool/*
+snippets/flutter/build/*

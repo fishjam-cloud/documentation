@@ -1,0 +1,119 @@
+---
+title: Simulcast
+sidebar_label: Simulcast
+sidebar_position: 7
+description: Send the camera of a Flutter app in several qualities, pick the quality it receives from other peers, and limit outgoing bandwidth.
+sidebar_custom_props:
+  group: "Media"
+---
+
+# Simulcast
+
+With simulcast, the camera is sent in up to three qualities: low, medium and high.
+Each receiver can then ask for the quality that suits the size it shows the video at.
+This guide shows how to set what you send and choose what you receive.
+To learn how simulcast works, see [Simulcast](../../explanation/simulcast).
+
+## Choose the qualities you send
+
+Simulcast is off unless you ask for it.
+Pass a [`SimulcastConfig`](https://pub.dev/documentation/fishjam_client/latest/fishjam_client/SimulcastConfig-class.html) when you publish the camera:
+
+```dart
+Future<String> publishCamera(FishjamClient client, MediaStream media) {
+  return client.addTrack(
+    media.getVideoTracks().first,
+    metadata: const TrackMetadata(type: TrackType.camera),
+    simulcastConfig: const SimulcastConfig.allVariants(),
+  );
+}
+```
+
+The high quality is the full picture of the camera, medium is half its width and height, and low is a quarter.
+Open the camera at 1280×720, as in [Streaming media](./start-streaming#turn-on-the-camera-and-microphone).
+When the picture is smaller, WebRTC can leave out the high quality.
+
+To send fewer qualities, list the ones you want:
+
+```dart
+final trackId = await client.addTrack(
+  camera,
+  metadata: const TrackMetadata(type: TrackType.camera),
+  simulcastConfig: const SimulcastConfig(
+    enabled: true,
+    enabledVariants: [Variant.low, Variant.medium],
+  ),
+);
+```
+
+## Choose the quality you receive
+
+`setTargetTrackEncoding` asks for one quality of another peer's track.
+Ask for a low quality for small tiles and a high one for the video the user is focused on:
+
+```dart
+void setCameraQuality(FishjamClient client, Peer peer, Variant variant) {
+  for (final track in peer.tracks.values) {
+    if (track.metadata?.type == TrackType.camera &&
+        track.simulcastConfig.enabledVariants.contains(variant)) {
+      client.setTargetTrackEncoding(track.trackId, variant);
+    }
+  }
+}
+```
+
+The track's `simulcastConfig` lists the qualities the sender has turned on. Asking for any other one throws an `ArgumentError`.
+
+`encoding` is the quality you're receiving right now:
+
+```dart
+class QualityBadge extends StatelessWidget {
+  const QualityBadge({super.key, required this.track});
+
+  final RemoteTrackContext track;
+
+  @override
+  Widget build(BuildContext context) => Text(track.encoding?.name ?? '');
+}
+```
+
+The client sends a `TrackEncodingChanged` event when it changes, so build the badge in a widget that rebuilds on client events.
+
+## Limit the outgoing bandwidth
+
+To cap how much bandwidth your own video uses, set a limit in kbps.
+`addTrack` returns the track ID you need.
+For a camera sent with simulcast, set one limit per quality:
+
+```dart
+Future<void> limitCamera(FishjamClient client, String trackId) {
+  return client.setTrackBandwidth(
+    trackId,
+    const BandwidthLimit.simulcast({
+      Variant.low: 100,
+      Variant.medium: 300,
+      Variant.high: 1000,
+    }),
+  );
+}
+```
+
+For a track sent as a single stream, set one number:
+
+```dart
+await client.setTrackBandwidth(trackId, const BandwidthLimit.single(800));
+```
+
+To change the limit of one quality and keep the others, use `setEncodingBandwidth`:
+
+```dart
+await client.setEncodingBandwidth(trackId, Variant.high, 1200);
+```
+
+Video never goes above the default caps: 1500 kbps for a single stream, and 150, 500 and 1500 kbps for the low, medium and high qualities.
+
+## See also
+
+- [Display media of other peers](./display-other-peers) - render the video you receive
+- [Simulcast](../client/simulcast) - the same task in React and React Native
+- [Simulcast on iOS and Android](../native/simulcast) - the same task in Swift and Kotlin

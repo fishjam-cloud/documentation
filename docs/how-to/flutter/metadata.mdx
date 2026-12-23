@@ -1,0 +1,97 @@
+---
+title: Metadata
+sidebar_label: Metadata
+sidebar_position: 8
+description: Set, update and read peer metadata, such as display names, in a Flutter app.
+sidebar_custom_props:
+  group: "Room & peers"
+---
+
+# Metadata
+
+Metadata is JSON attached to a peer that every other peer in the room can read.
+Apps usually put the user's display name there.
+This guide shows how to set it, change it during the call and read it.
+
+## Set metadata when you join
+
+Pass `peerMetadata` to `connect`.
+It can be any value that [`jsonEncode`](https://api.flutter.dev/flutter/dart-convert/jsonEncode.html) accepts, such as a `Map`:
+
+```dart
+Future<void> join(FishjamClient client, String peerToken) {
+  return client.connect(
+    url: fishjamUrlFromId('your-fishjam-id'),
+    token: peerToken,
+    peerMetadata: {'name': 'Alice', 'handRaised': false},
+  );
+}
+```
+
+## Update metadata during the call
+
+`updatePeerMetadata` replaces the whole object, so send every field again, including the ones that didn't change:
+
+```dart
+void raiseHand(FishjamClient client) {
+  client.updatePeerMetadata({'name': 'Alice', 'handRaised': true});
+}
+```
+
+Call it while the client is in a room.
+Before joining and during a reconnect, it throws a `StateError`.
+
+## Read another peer's metadata
+
+Each [`Peer`](https://pub.dev/documentation/fishjam_client/latest/fishjam_client/Peer-class.html) has a `metadata` with two parts:
+
+- `peer` is what that peer's app set when joining or updating.
+- `server` is what your backend set when it created the peer.
+
+Both can hold any JSON, so check the shape when you read a field. A [pattern](https://dart.dev/language/patterns) does it in one step:
+
+```dart
+String? displayName(Peer peer) => switch (peer.metadata.peer) {
+  {'name': final String name} => name,
+  _ => null,
+};
+```
+
+The peer's app can't change `server`, so it's the place for trusted data like a role or a verified name.
+See [server setup](../backend/server-setup#metadata) for how to set it.
+Read it the same way:
+
+```dart
+String? role(Peer peer) => switch (peer.metadata.server) {
+  {'role': final String role} => role,
+  _ => null,
+};
+```
+
+## React to changes
+
+`remotePeers` already holds the latest metadata, so a widget that rebuilds on client events shows it on its own.
+To act on a change, for example to play a sound when someone raises their hand, listen for the `PeerUpdated` event:
+
+```dart
+import 'dart:async';
+
+StreamSubscription<FishjamEvent> watchHands(FishjamClient client) {
+  return client.events.listen((event) {
+    if (event case PeerUpdated(:final peer)) {
+      if (peer.metadata.peer case {'handRaised': true}) {
+        debugPrint('${displayName(peer)} raised their hand');
+      }
+    }
+  });
+}
+```
+
+The event arrives for every metadata update, so compare the field with what you had before if you want to act only once.
+
+## See also
+
+- [Connecting](./connecting) - join a room and listen to room events
+- [Display media of other peers](./display-other-peers) - show each peer's video
+- [Metadata](../client/metadata) - the same task in React and React Native
+- [Metadata on iOS and Android](../native/metadata) - the same task in Swift and Kotlin

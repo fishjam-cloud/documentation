@@ -1,0 +1,293 @@
+---
+type: tutorial
+sidebar_position: 3
+description: Step-by-step guide to building a Flutter video call app for iOS and Android with Fishjam.
+sidebar_custom_props:
+  group: "Quick starts"
+---
+
+# Flutter Quick Start
+
+This tutorial will guide you through integrating Fishjam into your Flutter application step by step.  
+By the end, you'll have a working video streaming app and understand the core concepts.
+
+## What you'll build
+
+A simple Flutter app for iOS and Android that can join video calls and stream audio/video between participants.
+
+## What you'll learn
+
+- How to add the Fishjam SDK to a Flutter app
+- How to join a room with a token from the Sandbox API
+- How to start the camera and the microphone
+- How to show your own video and the video of other participants
+- How to leave the room
+
+## Prerequisites
+
+- [Flutter](https://docs.flutter.dev/get-started) 3.47 or later, set up for iOS or Android
+- Access to the [Fishjam Dashboard](https://fishjam.io/app)
+- Two devices to call between: iPhones, Android phones or Android emulators
+
+<Steps>
+
+## Step 1: Create the app and install the SDK
+
+Create a new app, and add the Fishjam SDK and the `http` package:
+
+```bash
+flutter create video_call
+cd video_call
+flutter pub add fishjam_client http
+```
+
+Tell iOS why the app uses the camera and the microphone. Add this to `ios/Runner/Info.plist`, inside the `<dict>` element:
+
+```xml title="ios/Runner/Info.plist"
+<key>NSCameraUsageDescription</key>
+<string>The camera is used in video calls.</string>
+<key>NSMicrophoneUsageDescription</key>
+<string>The microphone is used in calls.</string>
+```
+
+For Android, add the permissions to `android/app/src/main/AndroidManifest.xml`, above the `<application>` element:
+
+```xml title="android/app/src/main/AndroidManifest.xml"
+<uses-feature android:name="android.hardware.camera" android:required="false" />
+<uses-permission android:name="android.permission.INTERNET" />
+<uses-permission android:name="android.permission.CAMERA" />
+<uses-permission android:name="android.permission.RECORD_AUDIO" />
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+<uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+```
+
+For more detail, see [Installation](../how-to/flutter/installation).
+
+## Step 2: Get your Fishjam ID and Sandbox API URL
+
+1. Log in to the [Fishjam Dashboard](https://fishjam.io/app) and copy your **Fishjam ID**.
+2. Open the [Sandbox tab](https://fishjam.io/app/sandbox) and copy your **Sandbox API URL** from the **Sandbox API** section.
+
+Replace everything in `lib/main.dart` with the imports and these two values:
+
+```dart title="lib/main.dart"
+import 'dart:convert';
+
+import 'package:fishjam_client/fishjam_client.dart';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+
+const fishjamId = 'your-fishjam-id';
+const sandboxApiUrl = 'your-sandbox-api-url';
+```
+
+The Fishjam ID tells the client which Fishjam instance to connect to.
+The Sandbox API creates rooms and **Peer Tokens** for you while you develop, so you don't need a backend yet.
+
+:::danger
+The Sandbox API has no authentication: anyone who knows its URL can create rooms and peers.
+Don't ship it in a production app. See [the server setup guide](../how-to/backend/server-setup) for what to use instead.
+:::
+
+## Step 3: Show the connection status
+
+`ConnectionStatus` tells you whether the app is connecting, connected or disconnected.
+Add a widget that shows it to `lib/main.dart`:
+
+```dart title="lib/main.dart"
+class StatusText extends StatelessWidget {
+  const StatusText({super.key, required this.status});
+
+  final ConnectionStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(switch (status) {
+      ConnectionStatus.idle || ConnectionStatus.disconnected => 'Not connected',
+      ConnectionStatus.connecting ||
+      ConnectionStatus.authenticated => 'Connecting…',
+      ConnectionStatus.joined => 'Connected',
+      ConnectionStatus.reconnecting => 'Reconnecting…',
+    });
+  }
+}
+```
+
+## Step 4: Build the screen
+
+`FishjamClient` is the connection to the room, and `remotePeers` holds every other peer with their tracks.
+The client sends an event whenever something changes, so a `StreamBuilder` on `events` keeps the screen up to date.
+
+The screen shows the status and a button to join or leave the room, then your camera and the camera of each remote peer.
+Each video needs an `RTCView` on the screen. The other peers' audio plays automatically.
+
+The `_join` method stays empty for now, and you fill it in next:
+
+```dart title="lib/main.dart"
+void main() => runApp(const MaterialApp(home: CallScreen()));
+
+class CallScreen extends StatefulWidget {
+  const CallScreen({super.key});
+
+  @override
+  State<CallScreen> createState() => _CallScreenState();
+}
+
+class _CallScreenState extends State<CallScreen> {
+  final _client = FishjamClient();
+  MediaStream? _media;
+  bool _joining = false;
+
+  Future<void> _join() async {
+    // You'll fill this in next.
+  }
+
+  Future<void> _leave() async {
+    await _client.leave();
+    setState(_stopDevices);
+  }
+
+  void _stopDevices() {
+    for (final track in _media?.getTracks() ?? <MediaStreamTrack>[]) {
+      track.stop();
+    }
+    _media = null;
+  }
+
+  @override
+  void dispose() {
+    _stopDevices();
+    _client.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: StreamBuilder(
+          stream: _client.events,
+          builder: (context, _) {
+            final inRoom =
+                _client.status == ConnectionStatus.joined ||
+                _client.status == ConnectionStatus.reconnecting;
+            return ListView(
+              children: [
+                StatusText(status: _client.status),
+                FilledButton(
+                  onPressed: _joining ? null : (inRoom ? _leave : _join),
+                  child: Text(inRoom ? 'Leave the room' : 'Join the room'),
+                ),
+                if (_media != null)
+                  SizedBox(
+                    height: 240,
+                    child: RTCView(mediaStream: _media, mirror: true),
+                  ),
+                for (final peer in _client.remotePeers.values)
+                  for (final track in peer.tracks.values)
+                    if (track.metadata?.type == TrackType.camera)
+                      SizedBox(
+                        height: 240,
+                        child: RTCView(mediaStream: track.stream),
+                      ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+```
+
+## Step 5: Join a room
+
+First, add a function that gets a token from the Sandbox API:
+
+```dart title="lib/main.dart"
+Future<String> getSandboxPeerToken({
+  required String roomName,
+  required String peerName,
+}) async {
+  final url = Uri.parse(sandboxApiUrl)
+      .replace(queryParameters: {'roomName': roomName, 'peerName': peerName});
+  final response = await http.get(url);
+  if (response.statusCode != 200) {
+    throw Exception('The Sandbox API returned ${response.statusCode}');
+  }
+  return jsonDecode(response.body)['peerToken'] as String;
+}
+```
+
+Then replace the empty `_join` method of `_CallScreenState`.
+It gets a token for the `quick-start` room, opens the camera and the microphone, joins the room, and publishes both tracks:
+
+```dart title="lib/main.dart"
+Future<void> _join() async {
+  setState(() => _joining = true);
+  try {
+    final peerToken = await getSandboxPeerToken(
+      roomName: 'quick-start',
+      peerName: 'user-${DateTime.now().millisecondsSinceEpoch}',
+    );
+
+    _stopDevices();
+    final media = await navigator.mediaDevices.getUserMedia({
+      'audio': true,
+      'video': {'facingMode': 'user'},
+    });
+    _media = media;
+
+    await _client.connect(url: fishjamUrlFromId(fishjamId), token: peerToken);
+    await _client.addTrack(
+      media.getVideoTracks().first,
+      metadata: const TrackMetadata(type: TrackType.camera),
+    );
+    await _client.addTrack(
+      media.getAudioTracks().first,
+      metadata: const TrackMetadata(type: TrackType.microphone),
+    );
+  } catch (e) {
+    debugPrint("Couldn't join the room: $e");
+    await _client.leave();
+    _stopDevices();
+  }
+  if (mounted) setState(() => _joining = false);
+}
+```
+
+Every device that joins the room named `quick-start` ends up in the same call.
+
+## Step 6: Run it
+
+Connect a phone and run the app:
+
+```bash
+flutter run
+```
+
+To run it on an iPhone, first open `ios/Runner.xcworkspace` in Xcode and set your team and your own bundle identifier under **Signing & Capabilities** of the **Runner** target.
+The iOS simulator has no camera, so use an iPhone.
+
+Tap **Join the room**, then do the same on another phone.
+Each one shows its own camera and the camera of the other.
+Tap **Leave the room** to hang up.
+
+</Steps>
+
+## Next steps
+
+Now that you have a basic app working, explore these how-to guides:
+
+- [Managing devices](../how-to/flutter/managing-devices) - mute, switch cameras, and change the audio output
+- [Display media of other peers](../how-to/flutter/display-other-peers) - show turned-off cameras and who is speaking
+- [Screen sharing](../how-to/flutter/screen-sharing) - share the screen next to the camera
+- [Background calls](../how-to/flutter/background-calls) - keep the call running in the background
+- [Reconnect](../how-to/flutter/reconnection) - handle network changes
+- [Explore the Flutter example](../examples/flutter)
+
+Or learn more about Fishjam concepts:
+
+- [Understanding Fishjam architecture](../explanation/architecture)
+- [Rooms](../explanation/rooms)

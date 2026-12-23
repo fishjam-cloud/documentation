@@ -1,52 +1,78 @@
 #!/usr/bin/env node
-// Checks that the Swift and Kotlin code on the native docs pages matches the
-// compiled snippets in snippets/native/.
+// Checks that the code on the native and Flutter docs pages matches the
+// compiled snippets in snippets/native/ and snippets/flutter/.
 //
-// Every ```swift and ```kotlin block on a page must be a copy of a
+// Every Swift, Kotlin and Dart block on a page must be a copy of a
 // `// docs:start NAME` … `// docs:end NAME` region in the page's snippet file
-// (connecting.mdx → ios/Connecting.swift and android/Connecting.kt). Blocks
-// titled with a build file, such as ```swift title="Package.swift", are
-// skipped. Every region must also appear on its page, and every snippet file
-// must belong to a page.
+// (connecting.mdx → ios/Connecting.swift, android/Connecting.kt and
+// lib/connecting.dart). Every region must also appear on its page, and every
+// snippet file must belong to a page.
 //
-//   node scripts/check_native_snippets.mjs
+// Files of the Flutter Android project, such as AndroidManifest.xml, are
+// shared: a block on any page can show their regions, and every region must
+// be on some page. In XML the markers are `<!-- docs:start NAME -->`.
+//
+// Blocks titled with a file these projects don't build, such as
+// ```swift title="Package.swift", are skipped.
+//
+//   node scripts/check_snippets.mjs [native|flutter]
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const root = join(import.meta.dirname, "..");
-const snippetsDir = join(root, "snippets/native");
-
-const pages = [
-  ...readdirSync(join(root, "docs/how-to/native"), { recursive: true })
-    .filter((name) => /\.mdx?$/.test(name))
-    .map((name) => join(root, "docs/how-to/native", name)),
-  join(root, "docs/tutorials/native-quick-start.mdx"),
-  join(root, "docs/examples/native.mdx"),
-];
-
-// Blocks with one of these titles show a build file, which the snippet
-// projects can't compile.
-const buildFileTitle = /\btitle=["']?(Package\.swift|[^"'\s]*\.gradle\.kts)\b/;
-
-const readText = (file) => readFileSync(file, "utf8").replace(/\r\n/g, "\n");
-
-// Page file names whose snippet file isn't the page name in PascalCase.
-const snippetNames = {
-  "native-quick-start": "QuickStart",
-  "voip-calls": "VoIPCalls",
-};
-
-const languages = [
-  { fence: "swift", dir: "ios", extension: "swift" },
-  { fence: "kotlin", dir: "android", extension: "kt" },
-];
 
 const toPascalCase = (name) =>
   name
     .split("-")
     .map((part) => part[0].toUpperCase() + part.slice(1))
     .join("");
+
+const toSnakeCase = (name) => name.replaceAll("-", "_");
+
+const suites = {
+  native: {
+    snippetsDir: "snippets/native",
+    pagesDir: "docs/how-to/native",
+    extraPages: [
+      "docs/tutorials/native-quick-start.mdx",
+      "docs/examples/native.mdx",
+    ],
+    skippedTitle: /\btitle=["']?(Package\.swift|[^"'\s]*\.gradle\.kts)\b/,
+    toFileName: toPascalCase,
+    // Page file names whose snippet file isn't the page name in PascalCase.
+    snippetNames: {
+      "native-quick-start": "QuickStart",
+      "voip-calls": "VoIPCalls",
+    },
+    languages: [
+      { fence: "swift", dir: "ios", extension: "swift", indent: 4 },
+      { fence: "kotlin", dir: "android", extension: "kt", indent: 4 },
+    ],
+    sharedFiles: [],
+  },
+  flutter: {
+    snippetsDir: "snippets/flutter",
+    pagesDir: "docs/how-to/flutter",
+    extraPages: [
+      "docs/tutorials/flutter-quick-start.mdx",
+      "docs/examples/flutter.mdx",
+    ],
+    skippedTitle: /\btitle=["']?[^"'\s]*Info\.plist\b/,
+    toFileName: toSnakeCase,
+    snippetNames: { "flutter-quick-start": "quick_start" },
+    languages: [{ fence: "dart", dir: "lib", extension: "dart", indent: 2 }],
+    sharedFiles: [
+      { fence: "xml", file: "android/app/src/main/AndroidManifest.xml" },
+      {
+        fence: "kotlin",
+        file: "android/app/src/main/kotlin/com/example/docs_snippets/MainActivity.kt",
+      },
+    ],
+  },
+};
+
+const readText = (file) => readFileSync(file, "utf8").replace(/\r\n/g, "\n");
 
 // Strips trailing spaces and surrounding blank lines, and removes the
 // indentation the lines share.
@@ -61,14 +87,14 @@ const normalize = (lines) => {
   return trimmed.map((line) => line.slice(indent)).join("\n");
 };
 
-const markerPattern = /^\s*\/\/ docs:(start|end) (\S+)\s*$/;
+const markerPattern = /^\s*(?:\/\/|<!--) docs:(start|end) (\S+)(?:\s*-->)?\s*$/;
 const stubPattern = /^(\s*)\/\/ docs:stub (.+)$/;
 
 // Reads the regions of a snippet file. A region can come in several parts
 // with the same name, which are joined. A `// docs:stub TEXT` line right
 // before a region makes regions around it show it with an empty body, as a
 // tutorial step that a later step fills in.
-const readRegions = (file) => {
+const readRegions = (file, indentSize = 0) => {
   const lines = readText(file).split("\n");
   const where = (index) => `${relative(root, file)}:${index + 1}`;
   const ranges = new Map(); // name -> [{ from, to }], content line indices
@@ -106,7 +132,8 @@ const readRegions = (file) => {
       .flatMap(({ from, to }) => lines.slice(from, to + 1))
       .filter((line) => !isMarker(line) && line.trim() !== "");
     const indent = body[0].match(/^ */)[0];
-    return [body[0], `${indent}    // ${stubs.get(name)}`, body.at(-1)];
+    const stub = `${indent}${" ".repeat(indentSize)}// ${stubs.get(name)}`;
+    return [body[0], stub, body.at(-1)];
   };
 
   const render = (name) => {
@@ -140,7 +167,7 @@ const readRegions = (file) => {
   return { regions, errors };
 };
 
-const readBlocks = (file, fence) => {
+const readBlocks = (file, fence, skippedTitle) => {
   const blocks = [];
   const lines = readText(file).split("\n");
   for (let index = 0; index < lines.length; index++) {
@@ -158,7 +185,7 @@ const readBlocks = (file, fence) => {
     ) {
       body.push(lines[index]);
     }
-    if (language === fence && !buildFileTitle.test(meta)) {
+    if (language === fence && !skippedTitle.test(meta)) {
       blocks.push({ line: start + 1, code: normalize(body) });
     }
   }
@@ -197,35 +224,22 @@ const matchRegions = (code, regions) => {
   return null;
 };
 
-const errors = [];
-const checkedSnippets = new Set();
+const checkSuite = (suite) => {
+  const errors = [];
+  const checkedSnippets = new Set();
+  const snippetsDir = join(root, suite.snippetsDir);
+  const pagesDir = join(root, suite.pagesDir);
+  const pages = [
+    ...readdirSync(pagesDir, { recursive: true })
+      .filter((name) => /\.mdx?$/.test(name))
+      .map((name) => join(pagesDir, name)),
+    ...suite.extraPages.map((name) => join(root, name)),
+  ];
 
-for (const page of pages) {
-  const pageName = page
-    .split("/")
-    .at(-1)
-    .replace(/\.mdx?$/, "");
-  const snippetName = snippetNames[pageName] ?? toPascalCase(pageName);
-
-  for (const { fence, dir, extension } of languages) {
-    const blocks = readBlocks(page, fence);
-    const snippetFile = join(snippetsDir, dir, `${snippetName}.${extension}`);
-
-    if (!existsSync(snippetFile)) {
-      if (blocks.length) {
-        errors.push(
-          `${relative(root, page)}: has ${fence} code but ${relative(root, snippetFile)} doesn't exist`,
-        );
-      }
-      continue;
-    }
-
-    checkedSnippets.add(snippetFile);
-    const { regions, errors: regionErrors } = readRegions(snippetFile);
-    errors.push(...regionErrors);
-    const used = new Set();
-
-    for (const { line, code } of blocks) {
+  // Compares the blocks of a page with the regions of a snippet file, and
+  // records the regions the page shows in `used`.
+  const checkBlocks = (page, fence, snippetFile, regions, used) => {
+    for (const { line, code } of readBlocks(page, fence, suite.skippedTitle)) {
       const match = matchRegions(code, regions);
       if (match) {
         match.forEach((name) => used.add(name));
@@ -235,38 +249,100 @@ for (const page of pages) {
         );
       }
     }
+  };
 
+  for (const page of pages) {
+    const pageName = page
+      .split("/")
+      .at(-1)
+      .replace(/\.mdx?$/, "");
+    const snippetName =
+      suite.snippetNames[pageName] ?? suite.toFileName(pageName);
+
+    for (const { fence, dir, extension, indent } of suite.languages) {
+      const snippetFile = join(snippetsDir, dir, `${snippetName}.${extension}`);
+
+      if (!existsSync(snippetFile)) {
+        if (readBlocks(page, fence, suite.skippedTitle).length) {
+          errors.push(
+            `${relative(root, page)}: has ${fence} code but ${relative(root, snippetFile)} doesn't exist`,
+          );
+        }
+        continue;
+      }
+
+      checkedSnippets.add(snippetFile);
+      const { regions, errors: regionErrors } = readRegions(
+        snippetFile,
+        indent,
+      );
+      errors.push(...regionErrors);
+      const used = new Set();
+      checkBlocks(page, fence, snippetFile, regions, used);
+
+      for (const name of regions.keys()) {
+        if (!used.has(name) && !name.endsWith(" (empty)")) {
+          errors.push(
+            `${relative(root, snippetFile)}: region "${name}" isn't on ${relative(root, page)}`,
+          );
+        }
+      }
+    }
+  }
+
+  for (const { fence, file } of suite.sharedFiles) {
+    const sharedFile = join(snippetsDir, file);
+    const { regions, errors: regionErrors } = readRegions(sharedFile);
+    errors.push(...regionErrors);
+    const used = new Set();
+    for (const page of pages) {
+      checkBlocks(page, fence, sharedFile, regions, used);
+    }
     for (const name of regions.keys()) {
-      if (!used.has(name) && !name.endsWith(" (empty)")) {
+      if (!used.has(name)) {
         errors.push(
-          `${relative(root, snippetFile)}: region "${name}" isn't on ${relative(root, page)}`,
+          `${relative(root, sharedFile)}: region "${name}" isn't on any page`,
         );
       }
     }
   }
-}
 
-for (const { dir, extension } of languages) {
-  for (const name of readdirSync(join(snippetsDir, dir))) {
-    const file = join(snippetsDir, dir, name);
-    const isSnippet =
-      name.endsWith(`.${extension}`) && name !== "Package.swift";
-    if (isSnippet && !checkedSnippets.has(file)) {
-      errors.push(
-        `${relative(root, file)}: no docs page uses this snippet file`,
-      );
+  for (const { dir, extension } of suite.languages) {
+    for (const name of readdirSync(join(snippetsDir, dir))) {
+      const file = join(snippetsDir, dir, name);
+      const isSnippet =
+        name.endsWith(`.${extension}`) && name !== "Package.swift";
+      if (isSnippet && !checkedSnippets.has(file)) {
+        errors.push(
+          `${relative(root, file)}: no docs page uses this snippet file`,
+        );
+      }
     }
   }
-}
 
-if (errors.length) {
-  console.error(errors.join("\n"));
+  return { errors, pageCount: pages.length };
+};
+
+const requested = process.argv.slice(2);
+const unknown = requested.filter((name) => !Object.hasOwn(suites, name));
+if (unknown.length) {
   console.error(
-    `\n${errors.length} problem(s). Change the code in the snippet file first, compile it, then copy the region to the page.`,
+    `Unknown snippets: ${unknown.join(", ")}. Use ${Object.keys(suites).join(" or ")}.`,
   );
   process.exit(1);
 }
 
-console.log(
-  `The Swift and Kotlin code on ${pages.length} native pages matches snippets/native/.`,
-);
+for (const name of requested.length ? requested : Object.keys(suites)) {
+  const { errors, pageCount } = checkSuite(suites[name]);
+  if (errors.length) {
+    console.error(errors.join("\n"));
+    console.error(
+      `\n${errors.length} problem(s). Change the code in the snippet file first, compile it, then copy the region to the page.`,
+    );
+    process.exitCode = 1;
+  } else {
+    console.log(
+      `The code on ${pageCount} ${name} pages matches ${suites[name].snippetsDir}/.`,
+    );
+  }
+}

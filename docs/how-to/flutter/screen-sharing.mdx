@@ -1,0 +1,106 @@
+---
+title: Screen sharing
+sidebar_label: Screen sharing
+sidebar_position: 6
+description: Share the screen in a Fishjam room from a Flutter app on iOS and Android.
+sidebar_custom_props:
+  group: "Media"
+---
+
+# Screen sharing
+
+A peer can share its screen next to its camera.
+The screen goes to the room as a separate video track.
+
+What gets shared depends on the platform:
+
+- **iOS** records your own app. When the user switches to another app, the other peers don't see it.
+- **Android** shares the whole screen. On Android 14 and later, the user can choose a single app.
+
+## Set up Android
+
+Android needs a running foreground service to capture the screen.
+Add the service and its permissions to your manifest, as in [Background calls](./background-calls#declare-the-android-service).
+
+iOS needs no setup.
+
+## Start sharing
+
+To ask for permission to capture the screen on Android, you need `Helper` from [`flutter_webrtc`](https://pub.dev/packages/flutter_webrtc).
+Add the package with `flutter pub add flutter_webrtc`, then add these imports:
+
+```dart
+import 'dart:io';
+
+import 'package:fishjam_client/fishjam_client.dart';
+import 'package:flutter_webrtc/flutter_webrtc.dart' show Helper;
+```
+
+On Android, ask the user first, then start the service, then capture the screen:
+
+```dart
+Future<MediaStream> startScreenShare(FishjamClient client) async {
+  if (Platform.isAndroid) {
+    final allowed = await Helper.requestCapturePermission();
+    if (!allowed) throw Exception("The user didn't allow screen capture");
+
+    await ForegroundService.instance.start(
+      const ForegroundServiceConfig(
+        enableCamera: true,
+        enableMicrophone: true,
+        enableScreenSharing: true,
+      ),
+    );
+    // `start` completes slightly before Android applies the new service type.
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+  }
+
+  final screen = await navigator.mediaDevices.getDisplayMedia({'video': true});
+  await client.addTrack(
+    screen.getVideoTracks().first,
+    metadata: const TrackMetadata(type: TrackType.screenShareVideo),
+  );
+  return screen;
+}
+```
+
+Keep the wait before `getDisplayMedia`: without it, Android can refuse the capture because the service isn't ready yet.
+
+If you already run the service for [background calls](./background-calls), this call updates it, so pass the same settings plus `enableScreenSharing`.
+
+On iOS, the system asks the user when `getDisplayMedia` runs, and the call completes before they answer.
+The other peers see the screen once the user allows it.
+If the user refuses, the track stays in the room without any video.
+
+## Stop sharing
+
+Remove the track from the room and stop the capture:
+
+```dart
+Future<void> stopScreenShare(FishjamClient client, MediaStream screen) async {
+  final tracks = client.localPeer?.tracks.values ?? <LocalTrackContext>[];
+  for (final track in tracks) {
+    if (track.metadata?.type == TrackType.screenShareVideo) {
+      await client.removeTrack(track.trackId);
+    }
+  }
+  for (final track in screen.getTracks()) {
+    await track.stop();
+  }
+}
+```
+
+Leaving the room doesn't stop the capture, so call this before you leave.
+
+The Android service keeps running. If you started it only to share the screen, stop it with `ForegroundService.instance.stop()`.
+
+On recent Android versions, sharing also ends when the user locks the phone.
+Your app gets no event for that, and the track stays in the room without new frames.
+Keep the button that stops sharing on the screen, so the user can stop and share again.
+
+## See also
+
+- [Display media of other peers](./display-other-peers) - show the screens the other peers share
+- [Background calls](./background-calls) - keep the call running while the user is in another app
+- [Screen sharing](../client/screensharing) - the same task in React Native
+- [Screen sharing on iOS and Android](../native/screen-sharing) - the same task in Swift and Kotlin
