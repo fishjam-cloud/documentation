@@ -1,0 +1,169 @@
+---
+title: Display media of other peers
+sidebar_label: Display media of other peers
+sidebar_position: 4
+description: Render the video of other peers in a native iOS (Swift) or Android (Kotlin) app, and show who is speaking.
+sidebar_custom_props:
+  group: "Media"
+---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
+# Display media of other peers
+
+This guide shows how to render the video of the other peers in a room and show who's speaking.
+
+## Get the peers in the room
+
+`roomState` holds the local peer and the remote peers.
+Your camera preview is there even before you join, as long as the camera is on.
+Each peer has one track for each source:
+
+- `cameraTrack` and `microphoneTrack`
+- `screenShareVideoTrack` and `screenShareAudioTrack`
+- `customVideoTracks` and `customAudioTracks`, which are lists, because a peer can publish any number of [custom sources](./custom-sources)
+
+List the peers and give each one a tile.
+The local camera goes first, as a preview that's mirrored when the front camera is on:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+struct PeersView: View {
+    @ObservedObject var client: FishjamClient
+
+    var body: some View {
+        ScrollView {
+            if let preview = client.roomState.localPeer?.cameraTrack?.videoTrack {
+                VideoView(
+                    track: preview,
+                    mirror: client.currentCamera?.front == true
+                )
+                .frame(height: 200)
+            }
+            ForEach(client.roomState.remotePeers, id: \.id) { peer in
+                PeerTile(peer: peer, speaking: client.voiceActivity[peer.id] == true)
+            }
+        }
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+@Composable
+fun Peers(client: FishjamClient) {
+    val room by client.roomState.collectAsState()
+    val speaking by client.voiceActivity.collectAsState()
+    val currentCamera by client.currentCamera.collectAsState()
+
+    LazyColumn {
+        room.localPeer?.cameraTrack?.videoTrack?.let { preview ->
+            item {
+                VideoView(
+                    track = preview,
+                    modifier = Modifier.fillMaxWidth().height(200.dp),
+                    mirror = currentCamera?.front == true
+                )
+            }
+        }
+        items(room.remotePeers, key = { it.id }) { peer ->
+            PeerTile(peer, speaking = speaking[peer.id] == true)
+        }
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+## Render a peer's video
+
+`VideoView` draws a video track.
+It's a SwiftUI view on iOS and a composable on Android.
+A track's `videoTrack` is empty until its media reaches the device, so check for it before you render:
+
+<Tabs groupId="native">
+  <TabItem value="ios" label="iOS (Swift)">
+
+```swift
+struct PeerTile: View {
+    let peer: PeerWithTracks
+    let speaking: Bool
+
+    var body: some View {
+        ZStack {
+            if let camera = peer.cameraTrack,
+               let video = camera.videoTrack,
+               camera.metadata?.paused != true {
+                VideoView(track: video)
+            } else {
+                Text("Camera off")
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 200)
+        .background(Color.black)
+        .border(speaking ? Color.green : Color.clear, width: 3)
+    }
+}
+```
+
+  </TabItem>
+  <TabItem value="android" label="Android (Kotlin)">
+
+```kotlin
+@Composable
+fun PeerTile(peer: PeerWithTracks, speaking: Boolean) {
+    val camera = peer.cameraTrack
+    val video = camera?.videoTrack
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(200.dp)
+            .background(Color.Black)
+            .border(3.dp, if (speaking) Color.Green else Color.Transparent),
+        contentAlignment = Alignment.Center
+    ) {
+        if (video != null && camera.metadata?.paused != true) {
+            VideoView(
+                track = video,
+                modifier = Modifier.fillMaxWidth()
+            )
+        } else {
+            Text("Camera off", color = Color.White)
+        }
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+By default, `VideoView` fills the view and crops the edges. To show the whole frame, set `objectFit` to `contain`.
+`mirror` flips the video horizontally, which suits a preview of the front camera.
+
+When a peer turns their camera off, the track stays in the room with `metadata.paused` set to `true`.
+The `PeerTile` example above checks for it and shows **Camera off**.
+
+Render a peer's `screenShareVideoTrack` with `VideoView` the same way.
+
+Remote audio plays automatically and needs no view.
+
+## Show who's speaking
+
+`voiceActivity` is a property of the client that tells you who's speaking right now.
+It maps each peer's ID, including yours, to `true` while that peer speaks.
+For the other peers, the server detects speech in their audio. For you, the SDK follows your microphone level.
+
+In the examples above, the list reads `voiceActivity` and passes `speaking` to each `PeerTile`, which draws a green border while it's `true`.
+
+## See also
+
+- [Connecting](./connecting) - join a room and follow its events
+- [Display media of other peers](../client/list-other-peers) - the same task in React and React Native
