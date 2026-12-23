@@ -1,0 +1,125 @@
+---
+title: Picture in Picture
+sidebar_label: Picture in Picture
+sidebar_position: 12
+description: Show a peer's video in a floating Picture in Picture window when the user leaves your Flutter app.
+sidebar_custom_props:
+  group: "Calls"
+---
+
+# Picture in Picture
+
+With **Picture in Picture**, a video from the call stays on screen in a small floating window while the user is in another app.
+
+## Configure the app
+
+On iOS, add the `audio` background mode, and on Android, set up the foreground service, both as in [Background calls](./background-calls).
+They keep the call running while the window is open.
+
+Android needs two more changes.
+In `android/app/src/main/AndroidManifest.xml`, add `android:supportsPictureInPicture="true"` to the `<activity>` element of `MainActivity`.
+Then make `MainActivity` extend `FlutterFragmentActivity`. Keep the `package` line at the top of your file:
+
+```kotlin title="MainActivity.kt"
+import io.flutter.embedding.android.FlutterFragmentActivity
+
+class MainActivity : FlutterFragmentActivity()
+```
+
+Picture in Picture needs iOS 15 or Android 8 (API level 26). It doesn't work on the iOS simulator.
+
+## Show a video in the window
+
+Render the video with [`PictureInPictureView`](https://pub.dev/documentation/fishjam_client/latest/fishjam_client/PictureInPictureView-class.html) in place of `RTCView`, and pass it `pipOptions`:
+
+```dart
+class PeerVideo extends StatelessWidget {
+  const PeerVideo({super.key, required this.track});
+
+  final RemoteTrackContext track;
+
+  @override
+  Widget build(BuildContext context) {
+    return PictureInPictureView(
+      mediaStream: track.stream,
+      pipOptions: const PictureInPictureOptions(),
+    );
+  }
+}
+```
+
+The window opens when the user leaves your app, and closes when they come back.
+
+If several videos are on the screen, pass `pipOptions` to only one of them, such as the peer the user is focused on.
+
+On Android 8 to 11, the window doesn't open on its own. Open it from a button, as shown in [Open the window yourself](#open-the-window-yourself).
+
+## Change how the window behaves
+
+Set [`PictureInPictureOptions`](https://pub.dev/documentation/fishjam_client/latest/fishjam_client/PictureInPictureOptions-class.html) to change the window:
+
+```dart
+PictureInPictureView(
+  mediaStream: cameraOff ? null : track.stream,
+  pipOptions: const PictureInPictureOptions(
+    startAutomatically: false,
+    fallbackLabel: 'Camera off',
+    allowsCameraInBackground: true,
+  ),
+)
+```
+
+- `startAutomatically` set to `false` keeps the window from opening when the user leaves your app.
+- `fallbackLabel` is the text to show when `mediaStream` is `null`, as here when the peer turns their camera off.
+- `allowsCameraInBackground` keeps the user's own camera running on iOS while the window is open.
+  It needs iOS 16 or later and the `voip` background mode.
+  On iOS 16 and 17, it also needs the `com.apple.developer.avfoundation.multitasking-camera-access` entitlement, which you request from Apple.
+  On Android, the [foreground service](./background-calls#declare-the-android-service) keeps the camera running.
+
+## Open the window yourself
+
+Pass a [`PictureInPictureController`](https://pub.dev/documentation/fishjam_client/latest/fishjam_client/PictureInPictureController-class.html) to the view and call `start`, for example from a button:
+
+```dart
+class PeerVideoWithButton extends StatefulWidget {
+  const PeerVideoWithButton({super.key, required this.track});
+
+  final RemoteTrackContext track;
+
+  @override
+  State<PeerVideoWithButton> createState() => _PeerVideoWithButtonState();
+}
+
+class _PeerVideoWithButtonState extends State<PeerVideoWithButton> {
+  final _pip = PictureInPictureController();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        SizedBox(
+          height: 240,
+          child: PictureInPictureView(
+            mediaStream: widget.track.stream,
+            controller: _pip,
+            pipOptions: const PictureInPictureOptions(),
+          ),
+        ),
+        FilledButton(
+          onPressed: _pip.start,
+          child: const Text('Picture in Picture'),
+        ),
+      ],
+    );
+  }
+}
+```
+
+On iOS, `stop` closes the window. On Android, it does nothing, because only the user can close the window there.
+
+## See also
+
+- [Background calls](./background-calls) - keep the call running while the app is in the background
+- [Display media of other peers](./display-other-peers) - find the video of each peer
+- [Picture in Picture](../client/picture-in-picture) - the same task in React Native
+- [Picture in Picture on iOS and Android](../native/picture-in-picture) - the same task in Swift and Kotlin

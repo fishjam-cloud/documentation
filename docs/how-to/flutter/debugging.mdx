@@ -1,0 +1,53 @@
+---
+title: Debugging
+sidebar_label: Debugging
+sidebar_position: 14
+description: Turn on SDK debug logs and read WebRTC statistics in a Flutter app.
+sidebar_custom_props:
+  group: "Troubleshooting"
+---
+
+# Debugging
+
+When a call misbehaves, the SDK's logs and the WebRTC statistics usually show why.
+This guide shows how to turn on the logs and read the statistics.
+
+## Turn on debug logs
+
+Turn on `debug` when you create the client:
+
+```dart
+final client = FishjamClient(debug: true);
+```
+
+The SDK logs with [`dart:developer`](https://api.flutter.dev/flutter/dart-developer/log.html), so read the logs in the [Logging view](https://docs.flutter.dev/tools/devtools/logging) of Flutter DevTools.
+Every line from the SDK starts with `[FISHJAM]`.
+
+## Read WebRTC statistics
+
+`getStatistics` returns the WebRTC statistics of the connection.
+Each [`RtcStats`](https://pub.dev/documentation/fishjam_client/latest/fishjam_client/RtcStats-class.html) has an `id`, a `type` such as `inbound-rtp` or `outbound-rtp`, and its fields in `values`, as in the browser's [RTCStatsReport](https://developer.mozilla.org/en-US/docs/Web/API/RTCStatsReport).
+
+This logs how many bytes each incoming stream has received:
+
+```dart
+Future<void> logReceivedBytes(FishjamClient client) async {
+  for (final stat in await client.getStatistics()) {
+    if (stat.type == 'inbound-rtp') {
+      debugPrint('${stat.values['kind']}: ${stat.values['bytesReceived']}');
+    }
+  }
+}
+```
+
+To get the statistics of a single track, pass its media track:
+
+```dart
+final statistics = await client.getStatistics(track.track);
+```
+
+## See also
+
+- [Reconnect](./reconnection) - follow the connection when the network drops
+- [Debug logging](../client/debug-logging) - the same task in React
+- [Debugging on iOS and Android](../native/debugging) - the same task in Swift and Kotlin

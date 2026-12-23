@@ -1,0 +1,184 @@
+---
+title: Background calls
+sidebar_label: Background calls
+sidebar_position: 11
+description: Keep a Fishjam call running when the user leaves your Flutter app, with CallKit on iOS and a foreground service on Android.
+sidebar_custom_props:
+  group: "Calls"
+---
+
+# Background calls
+
+When the user switches to another app or locks the phone, the system suspends your app and the call stops.
+To keep it going, tell the system that a call is in progress.
+iOS uses background modes, and **CallKit** to show the call in the system call UI. Android uses a **foreground service** with a notification.
+
+## Configure iOS
+
+Add the `audio` and `voip` background modes to `ios/Runner/Info.plist`:
+
+```xml title="ios/Runner/Info.plist"
+<key>UIBackgroundModes</key>
+<array>
+    <string>audio</string>
+    <string>voip</string>
+</array>
+```
+
+In the background, iOS pauses the camera, so a video call sends only audio.
+To keep the camera running, use [Picture in Picture](./picture-in-picture#change-how-the-window-behaves) with `allowsCameraInBackground`.
+
+## Declare the Android service
+
+Add these permissions to `android/app/src/main/AndroidManifest.xml`, next to the ones from [Installation](./installation#set-up-android):
+
+```xml title="android/app/src/main/AndroidManifest.xml"
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+```
+
+Then declare the SDK's service inside the `<application>` element:
+
+```xml title="android/app/src/main/AndroidManifest.xml"
+<service
+    android:name="io.fishjam.client.foregroundservice.FishjamForegroundService"
+    android:foregroundServiceType="camera|microphone|mediaProjection"
+    android:exported="false"
+    android:stopWithTask="true" />
+```
+
+If your app doesn't share the screen, leave out `mediaProjection` and its permission.
+`stopWithTask` stops the service when the user swipes your app away.
+
+## Start the call
+
+Open the camera and microphone, start [`ForegroundService`](https://pub.dev/documentation/fishjam_client/latest/fishjam_client/ForegroundService-class.html) and [`CallKit`](https://pub.dev/documentation/fishjam_client/latest/fishjam_client/CallKit-class.html), then connect.
+`ForegroundService` only acts on Android and `CallKit` only on iOS, so you can call both everywhere:
+
+```dart
+Future<MediaStream> startCall(FishjamClient client, String peerToken) async {
+  final media = await navigator.mediaDevices.getUserMedia({
+    'audio': true,
+    'video': {'facingMode': 'user', 'width': 1280, 'height': 720},
+  });
+
+  try {
+    await ForegroundService.instance.start(
+      const ForegroundServiceConfig(
+        enableCamera: true,
+        enableMicrophone: true,
+        notificationTitle: 'Team standup',
+        notificationContent: 'Tap to return to the call.',
+      ),
+    );
+    await CallKit.instance.startSession(
+      const CallKitConfig(displayName: 'Team standup', isVideo: true),
+    );
+
+    await client.connect(
+      url: fishjamUrlFromId('your-fishjam-id'),
+      token: peerToken,
+    );
+    await client.addTrack(
+      media.getVideoTracks().first,
+      metadata: const TrackMetadata(type: TrackType.camera),
+    );
+    await client.addTrack(
+      media.getAudioTracks().first,
+      metadata: const TrackMetadata(type: TrackType.microphone),
+    );
+  } catch (_) {
+    await endCall(client, media);
+    rethrow;
+  }
+  return media;
+}
+```
+
+The order matters:
+
+- The service can only keep a device running if the user has already allowed access to it, so open the devices before you start it.
+- CallKit takes over the audio of the phone. If you start it in the middle of a call, your microphone goes silent.
+
+If any step fails, `endCall` from the next section cleans up.
+Keep the returned stream: you need it to end the call.
+
+On Android 13 and later, the first `start` asks the user to allow notifications.
+If they refuse, the service still runs, but the notification is hidden.
+
+## End the call
+
+Leave the room, stop the service and the CallKit session, and turn off the devices:
+
+```dart
+Future<void> endCall(FishjamClient client, MediaStream media) async {
+  await client.leave();
+  await ForegroundService.instance.stop();
+  await CallKit.instance.endSession();
+  for (final track in media.getTracks()) {
+    await track.stop();
+  }
+}
+```
+
+## Handle the system call UI
+
+On iOS, the user can mute the call or end it from the system call UI.
+The SDK doesn't apply these changes for you, so listen to `actions` and apply them yourself:
+
+```dart
+import 'dart:async';
+
+StreamSubscription<CallKitAction> handleCallKit(
+  FishjamClient client,
+  MediaStream media,
+) {
+  return CallKit.instance.actions.listen((action) async {
+    switch (action) {
+      case CallKitEnded():
+        await endCall(client, media);
+      case CallKitMuted(:final isMuted):
+        await setMuted(client, media.getAudioTracks().first, muted: isMuted);
+      default:
+        break;
+    }
+  });
+}
+
+Future<void> setMuted(
+  FishjamClient client,
+  MediaStreamTrack microphone, {
+  required bool muted,
+}) async {
+  final metadata = TrackMetadata(type: TrackType.microphone, paused: muted);
+  final tracks = client.localPeer?.tracks.values ?? <LocalTrackContext>[];
+  final track = tracks
+      .where((track) => track.metadata?.type == TrackType.microphone)
+      .firstOrNull;
+
+  if (track != null) {
+    await client.replaceTrack(track.trackId, muted ? null : microphone);
+    client.updateTrackMetadata(track.trackId, metadata);
+  } else if (!muted) {
+    await client.addTrack(microphone, metadata: metadata);
+  }
+}
+```
+
+Start listening before you call `startSession`, and cancel the subscription when the call ends.
+
+If CallKit refuses to start the call, you get a `CallKitFailed` action.
+
+:::note
+Test background calls on an iPhone. CallKit calls don't get audio on the simulator.
+:::
+
+## See also
+
+- [Picture in Picture](./picture-in-picture) - show the call in a floating window while the app is in the background
+- [Screen sharing](./screen-sharing) - share the screen with the same Android service
+- [Background calls](../client/background-streaming) - the same task in React Native
+- [Background calls on iOS and Android](../native/background-calls) - the same task in Swift and Kotlin

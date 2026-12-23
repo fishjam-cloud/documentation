@@ -1,0 +1,202 @@
+---
+title: Managing devices
+sidebar_label: Managing devices
+sidebar_position: 5
+description: Mute the microphone, turn the camera on and off, switch cameras, and choose the audio output in a Flutter app.
+sidebar_custom_props:
+  group: "Media"
+---
+
+# Managing devices
+
+This guide covers the controls of a call screen: microphone and camera buttons, the camera switch and the audio output.
+To turn the devices on for the first time, see [Streaming media](./start-streaming).
+
+## Mute the microphone
+
+To mute a published track, replace its media with `null`.
+To unmute it, put the media back.
+Update the track's metadata too, so the other peers can show that you're muted:
+
+```dart
+LocalTrackContext? findLocalTrack(FishjamClient client, TrackType type) {
+  final tracks = client.localPeer?.tracks.values ?? <LocalTrackContext>[];
+  return tracks.where((track) => track.metadata?.type == type).firstOrNull;
+}
+
+Future<void> toggleMicrophone(
+  FishjamClient client,
+  MediaStreamTrack microphone,
+) async {
+  final track = findLocalTrack(client, TrackType.microphone);
+  if (track == null) {
+    await client.addTrack(
+      microphone,
+      metadata: const TrackMetadata(type: TrackType.microphone),
+    );
+    return;
+  }
+
+  final mute = !track.isMuted;
+  await client.replaceTrack(track.trackId, mute ? null : microphone);
+  client.updateTrackMetadata(
+    track.trackId,
+    TrackMetadata(type: TrackType.microphone, paused: mute),
+  );
+}
+```
+
+The track stays in the room the whole time, and the microphone stays open, so unmuting is instant.
+
+[`LocalTrackContext`](https://pub.dev/documentation/fishjam_client/latest/fishjam_client/LocalTrackContext-class.html) has `isMuted` to label the button.
+The button works only while the client is in a room:
+
+```dart
+class MicrophoneButton extends StatelessWidget {
+  const MicrophoneButton({
+    super.key,
+    required this.client,
+    required this.microphone,
+  });
+
+  final FishjamClient client;
+  final MediaStreamTrack microphone;
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder(
+      stream: client.events,
+      builder: (context, _) {
+        final track = findLocalTrack(client, TrackType.microphone);
+        final muted = track?.isMuted ?? true;
+        return FilledButton(
+          onPressed: client.status == ConnectionStatus.joined
+              ? () => toggleMicrophone(client, microphone)
+              : null,
+          child: Text(muted ? 'Unmute' : 'Mute'),
+        );
+      },
+    );
+  }
+}
+```
+
+## Turn the camera on and off
+
+For the camera, also stop the device, so the camera indicator of the phone goes off:
+
+```dart
+Future<void> turnCameraOff(
+  FishjamClient client,
+  MediaStreamTrack camera,
+) async {
+  final track = findLocalTrack(client, TrackType.camera);
+  if (track != null) {
+    await client.replaceTrack(track.trackId, null);
+    client.updateTrackMetadata(
+      track.trackId,
+      const TrackMetadata(type: TrackType.camera, paused: true),
+    );
+  }
+  await camera.stop();
+}
+```
+
+A stopped track can't be started again.
+To turn the camera back on while you're in the room, open it again and put the new track in place of the old one:
+
+```dart
+Future<MediaStream> turnCameraOn(FishjamClient client) async {
+  final media = await navigator.mediaDevices.getUserMedia({
+    'video': {'facingMode': 'user', 'width': 1280, 'height': 720},
+  });
+  final camera = media.getVideoTracks().first;
+  const metadata = TrackMetadata(type: TrackType.camera);
+
+  final track = findLocalTrack(client, TrackType.camera);
+  if (track == null) {
+    await client.addTrack(camera, metadata: metadata);
+  } else {
+    await client.replaceTrack(track.trackId, camera);
+    client.updateTrackMetadata(track.trackId, metadata);
+  }
+  return media;
+}
+```
+
+Show the returned stream in your preview, and stop its tracks when the call ends.
+
+## Switch between cameras
+
+[`Helper.switchCamera`](https://pub.dev/documentation/flutter_webrtc/latest/flutter_webrtc/Helper/switchCamera.html) flips between the front and back camera.
+It comes from [`flutter_webrtc`](https://pub.dev/packages/flutter_webrtc), the package the SDK uses for media.
+Add it with `flutter pub add flutter_webrtc`, then pass it the video track of the camera:
+
+```dart
+import 'package:flutter_webrtc/flutter_webrtc.dart' show Helper;
+
+Future<bool> switchCamera(MediaStreamTrack camera) =>
+    Helper.switchCamera(camera);
+```
+
+The other peers see the new camera right away, with no change to the published track.
+The result is `true` when the front camera is now in use. Set the `mirror` of your preview's `RTCView` to it.
+
+## Handle refused permissions
+
+`getUserMedia` throws when the user refuses access, as shown in [Streaming media](./start-streaming#turn-on-the-camera-and-microphone).
+After a refusal, the system may not ask again, so tell the user to allow access in the settings of the phone.
+
+## Choose the audio output
+
+[`AudioOutputManager`](https://pub.dev/documentation/fishjam_client/latest/fishjam_client/AudioOutputManager-class.html) controls where the call plays.
+What an app can choose differs between iOS and Android, so each has its own methods. Calling the ones of the other platform throws an `UnsupportedError`.
+
+On iOS, calls play through the earpiece when no headset is connected.
+Switch to the speaker and back:
+
+```dart
+Future<void> setSpeaker({required bool enabled}) {
+  return AudioOutputManager.instance.ios.overrideAudioOutput(
+    enabled ? IosAudioOutputOverride.speaker : IosAudioOutputOverride.none,
+  );
+}
+```
+
+On Android, list the outputs and let the user select one:
+
+```dart
+Future<void> showAudioOutputs(BuildContext context) async {
+  final manager = AudioOutputManager.instance;
+  final outputs = await manager.getAvailableAudioOutputs();
+  if (!context.mounted) return;
+
+  await showModalBottomSheet<void>(
+    context: context,
+    builder: (context) => ListView(
+      children: [
+        for (final output in outputs)
+          ListTile(
+            title: Text(output.name),
+            onTap: () {
+              manager.android.selectAudioOutput(output.id);
+              Navigator.pop(context);
+            },
+          ),
+      ],
+    ),
+  );
+}
+```
+
+`selectAudioOutput` throws an `AudioOutputException` when it can't switch.
+You can ignore its `superseded` code: it means a newer selection replaced this one.
+
+`getCurrentAudioOutput` returns the output in use, and `onAudioOutputChanged` tells you when it changes, for example when the user connects a headset.
+
+## See also
+
+- [Streaming media](./start-streaming) - turn the devices on and publish them
+- [Display media of other peers](./display-other-peers) - show which peers turned their camera off
+- [Managing devices](../client/managing-devices) - the same task in React and React Native
+- [Managing devices on iOS and Android](../native/managing-devices) - the same task in Swift and Kotlin

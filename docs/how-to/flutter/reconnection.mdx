@@ -1,0 +1,103 @@
+---
+title: Reconnect
+sidebar_label: Reconnect
+sidebar_position: 10
+description: Show the reconnection status and tune or turn off automatic reconnection in a Flutter app.
+sidebar_custom_props:
+  group: "Room & peers"
+---
+
+# Reconnect
+
+When the connection to the room drops, for example when the phone switches from Wi-Fi to mobile data, the client rejoins on its own.
+This guide shows how to tell the user what's happening and how to change the retry settings.
+
+## Show the reconnection status
+
+`isReconnecting` is `true` from the moment the connection drops until the client is back in the room or gives up:
+
+```dart
+class ReconnectionBanner extends StatelessWidget {
+  const ReconnectionBanner({super.key, required this.client});
+
+  final FishjamClient client;
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder(
+      stream: client.events,
+      builder: (context, _) => client.isReconnecting
+          ? const Text('Connection lost. Reconnecting…')
+          : const SizedBox.shrink(),
+    );
+  }
+}
+```
+
+Once the client rejoins, it publishes your tracks again with new IDs, so look tracks up in `localPeer` when you need an ID.
+A track that was muted when the connection dropped isn't published again. To unmute it, call `addTrack`.
+
+[Data channels](./text-chat) close with the old connection, so create them again.
+
+## Listen to reconnection events
+
+To act once at each step, listen for the reconnection events:
+
+```dart
+import 'dart:async';
+
+StreamSubscription<FishjamEvent> logReconnection(FishjamClient client) {
+  return client.events.listen((event) {
+    switch (event) {
+      case ReconnectionStarted():
+        debugPrint('Connection lost, reconnecting');
+      case Reconnected():
+        debugPrint('Back in the room');
+      case ReconnectionFailed():
+        debugPrint("Couldn't reconnect");
+      default:
+        break;
+    }
+  });
+}
+```
+
+After `ReconnectionFailed`, the client sends `Disconnected` and the call is over.
+
+When the client rejoins, it also sends `PeerLeft` for the remote peers, and lists them again in a new `Joined` event.
+Don't treat these events as peers hanging up.
+
+## Change the retry settings
+
+Pass a [`ReconnectConfig`](https://pub.dev/documentation/fishjam_client/latest/fishjam_client/ReconnectConfig-class.html) to `FishjamClient`.
+`maxAttempts` is how many times the client tries on one network.
+Attempt N waits `initialDelay + delay × (N − 1)`, so the settings below wait 1, 2, 3, 4 and 5 seconds:
+
+```dart
+final client = FishjamClient(
+  reconnect: const ReconnectConfig(
+    maxAttempts: 5,
+    initialDelay: Duration(seconds: 1),
+    delay: Duration(seconds: 1),
+  ),
+);
+```
+
+When the device's network changes, the attempt count starts over, up to three times `maxAttempts` in total.
+
+When the device has no network at all, the client waits, so it doesn't use up its attempts.
+It tries again as soon as the network is back, and gives up if the device stays offline longer than `offlineTimeout`, 60 seconds by default.
+
+## Turn reconnection off
+
+```dart
+final client = FishjamClient(reconnect: ReconnectConfig.disabled);
+```
+
+With reconnection off, a dropped connection ends the call and the client sends `Disconnected`.
+
+## See also
+
+- [Connecting](./connecting) - the connection status and the other room events
+- [Reconnect](../client/reconnection-handling) - the same task in React Native
+- [Reconnect on iOS and Android](../native/reconnection) - the same task in Swift and Kotlin

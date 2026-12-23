@@ -54,7 +54,7 @@ Check that every Swift and Kotlin block on the pages matches a region, that
 every region is on its page, and that every snippet file belongs to a page:
 
 ```bash
-node scripts/check_native_snippets.mjs
+node scripts/check_snippets.mjs native
 ```
 
 Compile the iOS snippets (needs Xcode):

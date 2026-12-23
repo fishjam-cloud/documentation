@@ -1,0 +1,102 @@
+---
+title: Display media of other peers
+sidebar_label: Display media of other peers
+sidebar_position: 4
+description: Render the video of other peers in a Flutter app, and show who is speaking.
+sidebar_custom_props:
+  group: "Media"
+---
+
+# Display media of other peers
+
+This guide shows how to render the video of the other peers in a room and show who's speaking.
+
+## Get the peers in the room
+
+`remotePeers` maps the ID of every other peer in the room to a [`Peer`](https://pub.dev/documentation/fishjam_client/latest/fishjam_client/Peer-class.html).
+List them in a widget that rebuilds on every client event, and give each one a tile:
+
+```dart
+class PeerList extends StatelessWidget {
+  const PeerList({super.key, required this.client});
+
+  final FishjamClient client;
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder(
+      stream: client.events,
+      builder: (context, _) => ListView(
+        children: [
+          for (final peer in client.remotePeers.values)
+            PeerTile(key: ValueKey(peer.id), peer: peer),
+        ],
+      ),
+    );
+  }
+}
+```
+
+## Render a peer's video
+
+A peer's `tracks` hold everything it publishes, and `metadata.type` tells you what each track is.
+Find the camera track and pass its `stream` to [`RTCView`](https://pub.dev/documentation/fishjam_client/latest/fishjam_client/RTCView-class.html):
+
+```dart
+class PeerTile extends StatelessWidget {
+  const PeerTile({super.key, required this.peer});
+
+  final Peer peer;
+
+  RemoteTrackContext? _track(TrackType type) => peer.tracks.values
+      .where((track) => track.metadata?.type == type)
+      .firstOrNull;
+
+  @override
+  Widget build(BuildContext context) {
+    final camera = _track(TrackType.camera);
+    final cameraOn = camera != null && !camera.metadata!.paused;
+    final microphone = _track(TrackType.microphone);
+    final speaking = microphone?.vadStatus == VadStatus.speech;
+
+    return Container(
+      height: 240,
+      foregroundDecoration: BoxDecoration(
+        border: speaking ? Border.all(color: Colors.green, width: 3) : null,
+      ),
+      child: cameraOn
+          ? RTCView(
+              mediaStream: camera.stream,
+              objectFit: RTCViewObjectFit.cover,
+            )
+          : const Center(child: Text('Camera off')),
+    );
+  }
+}
+```
+
+`stream` is `null` until the video reaches the device, and `RTCView` stays empty until then.
+
+`RTCViewObjectFit.cover` fills the view and crops the edges.
+Without it, `RTCView` shows the whole frame.
+
+When a peer turns their camera off, the track stays in the room with `metadata.paused` set to `true`.
+The tile checks for it and shows **Camera off**.
+
+To show a peer's shared screen, look for the track with the type `TrackType.screenShareVideo` and render it the same way.
+
+Remote audio plays automatically and needs no widget.
+
+## Show who's speaking
+
+The server detects speech in each peer's audio and reports it in `vadStatus` of the microphone track.
+In the tile above, `speaking` is `true` while the peer talks, and draws a green border.
+
+To show that you are speaking, pass the ID of your microphone track to `getLocalTrackAudioLevel`. It returns the current level, from 0 to 1.
+
+## See also
+
+- [Connecting](./connecting) - join a room and follow its events
+- [Metadata](./metadata) - show each peer's name
+- [Display media of other peers](../client/list-other-peers) - the same task in React and React Native
+- [Display other peers on iOS and Android](../native/display-other-peers) - the same task in Swift and Kotlin

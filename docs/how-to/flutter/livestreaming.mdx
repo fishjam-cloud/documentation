@@ -1,0 +1,154 @@
+---
+title: Livestreaming
+sidebar_label: Livestreaming
+sidebar_position: 13
+description: Publish a livestream from a Flutter app and watch one, with tokens from the Sandbox API or your backend.
+sidebar_custom_props:
+  group: "Livestreaming"
+---
+
+# Livestreaming
+
+A livestream has one streamer and any number of viewers.
+This guide shows how to publish one from your app and how to watch one.
+Neither side joins a room, so you don't need a `FishjamClient`: the streamer and the viewer connect to the livestream directly.
+
+## Get the tokens
+
+The streamer needs a **streamer token**, and each viewer of a private livestream needs a **viewer token**.
+In production, your backend creates a `livestream` room and both tokens, as shown in [production livestreaming](../../tutorials/livestreaming#production-livestreaming-with-server-sdks).
+
+While you develop, the [Sandbox API](../backend/sandbox-api-testing) can create them.
+It has no authentication, so don't use it in a production app.
+The code uses the [`http`](https://pub.dev/packages/http) package, which you add with `flutter pub add http`:
+
+```dart
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+const sandboxApiUrl = 'your-sandbox-api-url';
+
+Future<String> getSandboxStreamerToken(String roomName) async {
+  final url = Uri.parse('$sandboxApiUrl/livestream?roomName=$roomName');
+  final response = await http.get(url);
+  if (response.statusCode != 200) {
+    throw Exception('The Sandbox API returned ${response.statusCode}');
+  }
+  return jsonDecode(response.body)['streamerToken'] as String;
+}
+
+Future<String> getSandboxViewerToken(String roomName) async {
+  final url = Uri.parse('$sandboxApiUrl/$roomName/livestream-viewer-token');
+  final response = await http.get(url);
+  if (response.statusCode != 200) {
+    throw Exception('The Sandbox API returned ${response.statusCode}');
+  }
+  return jsonDecode(response.body)['token'] as String;
+}
+```
+
+## Publish a livestream
+
+Open the camera and microphone as in [Streaming media](./start-streaming#turn-on-the-camera-and-microphone), and pass the stream to [`publishLivestream`](https://pub.dev/documentation/fishjam_client/latest/fishjam_client/publishLivestream.html):
+
+```dart
+Future<PublishLivestreamResult> goLive(
+  MediaStream media,
+  String streamerToken,
+) {
+  return publishLivestream(
+    media,
+    url: Uri.parse('https://fishjam.io/api/v1/live/api/whip'),
+    token: streamerToken,
+  );
+}
+```
+
+It sends the first video and the first audio track of the stream, so a stream with only audio works too.
+
+`publishLivestream` throws a [`LivestreamException`](https://pub.dev/documentation/fishjam_client/latest/fishjam_client/LivestreamException-class.html) when it can't start.
+After that, the `connectionState` stream of the result tells you how the stream is doing.
+
+To end the livestream, stop publishing:
+
+```dart
+await livestream.stopPublishing();
+```
+
+If the connection drops, the SDK doesn't reconnect. Stop publishing, then call `publishLivestream` again.
+
+The camera and microphone stay on until you [turn them off](./start-streaming#turn-the-devices-off).
+
+## Watch a livestream
+
+[`receiveLivestream`](https://pub.dev/documentation/fishjam_client/latest/fishjam_client/receiveLivestream.html) connects with a viewer token and returns the `stream` to show in an `RTCView`.
+The audio plays on its own:
+
+```dart
+class LivestreamPlayer extends StatefulWidget {
+  const LivestreamPlayer({super.key, required this.viewerToken});
+
+  final String viewerToken;
+
+  @override
+  State<LivestreamPlayer> createState() => _LivestreamPlayerState();
+}
+
+class _LivestreamPlayerState extends State<LivestreamPlayer> {
+  ReceiveLivestreamResult? _livestream;
+
+  @override
+  void initState() {
+    super.initState();
+    _watch();
+  }
+
+  Future<void> _watch() async {
+    try {
+      final livestream = await receiveLivestream(
+        url: Uri.parse('https://fishjam.io/api/v1/live/api/whep'),
+        token: widget.viewerToken,
+      );
+      if (mounted) {
+        setState(() => _livestream = livestream);
+      } else {
+        await livestream.stop();
+      }
+    } on LivestreamException catch (e) {
+      debugPrint("Couldn't play the livestream: ${e.error.name}");
+    }
+  }
+
+  @override
+  void dispose() {
+    _livestream?.stop();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final livestream = _livestream;
+    if (livestream == null) return const Text('Connecting…');
+    return RTCView(mediaStream: livestream.stream);
+  }
+}
+```
+
+`receiveLivestream` completes once the video or audio arrives.
+It throws a `LivestreamException` when it can't play the stream, and `error` says why, for example `unauthorized` when the viewer token is rejected.
+
+A [public livestream](../../explanation/livestreams#public-livestreams) needs no viewer token.
+Add the room ID to the URL instead:
+
+```dart
+final livestream = await receiveLivestream(
+  url: Uri.parse('https://fishjam.io/api/v1/live/api/whep/$roomId'),
+);
+```
+
+## See also
+
+- [Livestreams](../../explanation/livestreams) - private and public livestreams
+- [Livestreaming](../../tutorials/livestreaming) - the same task in React and React Native
+- [Livestreaming on iOS and Android](../native/livestreaming) - the same task in Swift and Kotlin

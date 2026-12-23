@@ -1,0 +1,71 @@
+---
+title: Installation
+sidebar_label: Installation
+sidebar_position: 1
+description: Add the Fishjam SDK to a Flutter app, and set up camera and microphone access on iOS and Android.
+sidebar_custom_props:
+  group: "Getting started"
+---
+
+# Installation
+
+This guide shows how to add the Fishjam SDK to a Flutter app for iOS and Android.
+
+The SDK needs Flutter 3.47 or later.
+It supports iOS 15 and later, and Android 7.0 (API level 24) and later.
+
+## Add the package
+
+The SDK is published on pub.dev as [`fishjam_client`](https://pub.dev/packages/fishjam_client).
+Add it to your app:
+
+```bash
+flutter pub add fishjam_client
+```
+
+Every code sample in these guides uses this import:
+
+```dart
+import 'package:fishjam_client/fishjam_client.dart';
+```
+
+## Set up iOS
+
+iOS asks the user before an app can use the camera or the microphone, and shows your reason in the prompt.
+Add both reasons to `ios/Runner/Info.plist`:
+
+```xml title="ios/Runner/Info.plist"
+<key>NSCameraUsageDescription</key>
+<string>The camera is used in video calls.</string>
+<key>NSMicrophoneUsageDescription</key>
+<string>The microphone is used in calls.</string>
+```
+
+Without them, iOS closes the app the first time it opens the camera or microphone.
+
+## Set up Android
+
+Add these permissions to `android/app/src/main/AndroidManifest.xml`, above the `<application>` element:
+
+```xml title="android/app/src/main/AndroidManifest.xml"
+<uses-feature android:name="android.hardware.camera" android:required="false" />
+<uses-permission android:name="android.permission.INTERNET" />
+<uses-permission android:name="android.permission.CAMERA" />
+<uses-permission android:name="android.permission.RECORD_AUDIO" />
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+<uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+```
+
+A new Flutter project declares `INTERNET` only for debug and profile builds, so without this line the release build can't connect.
+
+You don't need a separate package to ask for the camera and microphone.
+The system asks the user when your app opens them.
+
+## Next steps
+
+- [Connecting](./connecting) - create the client and join a room
+- [Streaming media](./start-streaming) - turn on the camera and microphone
+- [Flutter Quick Start](../../tutorials/flutter-quick-start) - build a working video call app step by step
+- [Installation](../client/installation) - the same task in React and React Native
+- [Installation on iOS and Android](../native/installation) - the same task in Swift and Kotlin

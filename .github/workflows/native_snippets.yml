@@ -6,7 +6,7 @@ on:
       - "docs/how-to/native/**"
       - "docs/tutorials/native-quick-start.mdx"
       - "docs/examples/native.mdx"
-      - "scripts/check_native_snippets.mjs"
+      - "scripts/check_snippets.mjs"
       - ".github/workflows/native_snippets.yml"
   # Also on main, so the caches are saved and PRs that merge separately are checked together.
   push:
@@ -16,7 +16,7 @@ on:
       - "docs/how-to/native/**"
       - "docs/tutorials/native-quick-start.mdx"
       - "docs/examples/native.mdx"
-      - "scripts/check_native_snippets.mjs"
+      - "scripts/check_snippets.mjs"
       - ".github/workflows/native_snippets.yml"
 jobs:
   pages_match_snippets:
@@ -27,7 +27,7 @@ jobs:
         with:
           node-version: "lts/*"
       - name: Check the pages match the snippets
-        run: node scripts/check_native_snippets.mjs
+        run: node scripts/check_snippets.mjs native
 
   android:
     runs-on: ubuntu-latest

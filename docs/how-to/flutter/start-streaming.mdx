@@ -1,0 +1,116 @@
+---
+title: Streaming media
+sidebar_label: Streaming media
+sidebar_position: 3
+description: Turn on the camera and microphone in a Flutter app and publish them to a Fishjam room.
+sidebar_custom_props:
+  group: "Getting started"
+---
+
+# Streaming media
+
+This guide shows how to turn on the camera and microphone and send them to the other peers.
+For muting, switching cameras and audio output, see [Managing devices](./managing-devices).
+
+Before you start, add the camera and microphone setup from [Installation](./installation#set-up-ios) to your app.
+
+## Turn on the camera and microphone
+
+`getUserMedia` opens the devices and returns a `MediaStream` with one video and one audio track.
+The first time, the system asks the user for access:
+
+```dart
+Future<MediaStream?> openCameraAndMicrophone() async {
+  try {
+    return await navigator.mediaDevices.getUserMedia({
+      'audio': true,
+      'video': {'facingMode': 'user', 'width': 1280, 'height': 720},
+    });
+  } catch (e) {
+    debugPrint("Couldn't open the camera and microphone: $e");
+    return null;
+  }
+}
+```
+
+`facingMode` picks the front camera.
+`width` and `height` ask for a 720p picture.
+
+If the user refuses, `getUserMedia` throws a `String`, so catch it with a plain `catch`. An `on Exception` clause would miss it.
+
+For an audio-only call, open just the microphone:
+
+```dart
+final media = await navigator.mediaDevices.getUserMedia({'audio': true});
+```
+
+## Show your camera
+
+[`RTCView`](https://pub.dev/documentation/fishjam_client/latest/fishjam_client/RTCView-class.html) draws the video of a `MediaStream`.
+`mirror` flips it horizontally, as people expect from their own front camera:
+
+```dart
+class CameraPreview extends StatelessWidget {
+  const CameraPreview({super.key, required this.media});
+
+  final MediaStream media;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 240,
+      child: RTCView(mediaStream: media, mirror: true),
+    );
+  }
+}
+```
+
+The preview works before you join a room.
+
+## Publish them in the room
+
+Once `connect` completes, publish each track with [`addTrack`](https://pub.dev/documentation/fishjam_client/latest/fishjam_client/FishjamClient/addTrack.html):
+
+```dart
+Future<void> publish(FishjamClient client, MediaStream media) async {
+  await client.addTrack(
+    media.getVideoTracks().first,
+    metadata: const TrackMetadata(type: TrackType.camera),
+  );
+  await client.addTrack(
+    media.getAudioTracks().first,
+    metadata: const TrackMetadata(type: TrackType.microphone),
+  );
+}
+```
+
+The `type` in [`TrackMetadata`](https://pub.dev/documentation/fishjam_client/latest/fishjam_client/TrackMetadata-class.html) tells the other peers what they're receiving.
+Set it on every track, so apps built with any Fishjam SDK can tell a camera from a shared screen.
+
+`addTrack` throws a `StateError` when the client isn't in a room.
+
+## Turn the devices off
+
+The devices belong to your app, so `leave` and `dispose` keep them on.
+Stop the tracks when the call ends:
+
+```dart
+Future<void> stopDevices(MediaStream media) async {
+  for (final track in media.getTracks()) {
+    await track.stop();
+  }
+}
+```
+
+To use the devices again, call `getUserMedia` again.
+
+:::tip[Testing on the iOS simulator]
+The iOS simulator has no camera. To test video, use an iPhone.
+:::
+
+## See also
+
+- [Managing devices](./managing-devices) - mute, switch cameras and pick the audio output
+- [Display media of other peers](./display-other-peers) - render the other peers' video
+- [Streaming media](../client/start-streaming) - the same task in React and React Native
+- [Streaming media on iOS and Android](../native/start-streaming) - the same task in Swift and Kotlin
